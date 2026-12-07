@@ -140,7 +140,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('cheatsheet.htm
 </div><!--header-->
 <div class="contents">
 <div class="textblock"><p><a class="anchor" id="md__c_1_2_users_2_david_pfister_2_git_hub_2sandbox_2metafor_8f_2_8dox_2articles_2cheatsheet"></a></p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md14"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md15"></a>
 Commands</h1>
 <table class="markdownTable">
 <tr class="markdownTableHead">
@@ -168,10 +168,10 @@ Commands</h1>
 </table>
 <p>An input is a source file, a folder (searched recursively for <span class="tt">.f90</span>, <span class="tt">.f95</span>, <span class="tt">.f03</span>, <span class="tt">.f08</span>, <span class="tt">.f18</span> and <span class="tt">.f23</span> files, skipping hidden folders and <span class="tt">build/</span>) or an <span class="tt">fpm.toml</span>. The default output folder is <span class="tt">generated</span>.</p>
 <p>Patterns: <span class="tt">module::type</span>, with <span class="tt">*</span> for any characters and <span class="tt">?</span> for one. A pattern without <span class="tt">::</span> matches the module name. Patterns compare in lower case.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md15"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md16"></a>
 Runtime API</h1>
 <div class="fragment"><div class="line"><span class="keywordtype">use </span>metafor</div>
-</div><!-- fragment --><h2 class="doxsection"><a class="anchor" id="autotoc_md16"></a>
+</div><!-- fragment --><h2 class="doxsection"><a class="anchor" id="autotoc_md17"></a>
 Types</h2>
 <table class="markdownTable">
 <tr class="markdownTableHead">
@@ -191,7 +191,7 @@ Types</h2>
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone"><span class="tt">find_type(name)</span>  </td><td class="markdownTableBodyNone">Descriptor for <span class="tt">type</span> or <span class="tt">module::type</span>, or null  </td></tr>
 </table>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md17"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md18"></a>
 Fields</h2>
 <table class="markdownTable">
 <tr class="markdownTableHead">
@@ -215,7 +215,7 @@ Fields</h2>
 </table>
 <p><span class="tt">value_t</span>: <span class="tt">vdefined</span>, <span class="tt">vrank</span>, and the pointer of that rank, <span class="tt">vscalar</span> or <span class="tt">vr1</span> to <span class="tt">vr7</span>, all <span class="tt">class(*)</span>.</p>
 <p><span class="tt">field_info</span>: <span class="tt">name</span>, <span class="tt">declaration</span>, <span class="tt">type_name</span>, <span class="tt">kind</span>, <span class="tt">owner</span>, <span class="tt">rank</span>, <span class="tt">flags</span>.</p>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md18"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md19"></a>
 Bindings</h2>
 <table class="markdownTable">
 <tr class="markdownTableHead">
@@ -230,7 +230,7 @@ Bindings</h2>
 <td class="markdownTableBodyNone"><span class="tt">call evaluate(obj, name, res [, a1, ..., a8] [, stat=st])</span>  </td><td class="markdownTableBodyNone"><span class="tt">res = objname(a1, ...)</span>  </td></tr>
 </table>
 <p><span class="tt">binding_info</span>: <span class="tt">name</span>, <span class="tt">kind</span>, <span class="tt">callable</span>, <span class="tt">generic</span>, <span class="tt">min_args</span>, <span class="tt">max_args</span>. The result variable <span class="tt">res</span> is <span class="tt">class(*), allocatable</span>, with the rank of the result.</p>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md19"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md20"></a>
 Status codes</h2>
 <table class="markdownTable">
 <tr class="markdownTableHead">
@@ -257,7 +257,7 @@ Status codes</h2>
 <td class="markdownTableBodyNone"><span class="tt">META_BAD_RESULT</span>  </td><td class="markdownTableBodyNone">The result variable has the wrong rank  </td></tr>
 </table>
 <p>Without <span class="tt">stat</span>, a failure stops the program, except in <span class="tt">get</span>.</p>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md20"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md21"></a>
 Constants</h2>
 <table class="markdownTable">
 <tr class="markdownTableHead">
@@ -273,19 +273,19 @@ Constants</h2>
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone"><span class="tt">MAX_ARGUMENTS</span>  </td><td class="markdownTableBodyNone">Most arguments after the object (8)  </td></tr>
 </table>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md21"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md22"></a>
 Recipes</h1>
 <p>Test a flag:</p>
 <div class="fragment"><div class="line"><span class="keywordflow">if</span> (iand(f(i)%flags, <a class="code hl_variable" href="group__group__runtime.html#gac2b1cf30b1c7f808ec16cc1ef49459df">field_settable</a>) /= 0) <span class="keyword">call </span><a class="code hl_function" href="group__group__runtime.html#ga69c9570d50dabeb0960e4a986abe341b">set</a>(obj, f(i)%name, x)</div>
-<div class="ttc" id="agroup__group__runtime_html_ga69c9570d50dabeb0960e4a986abe341b"><div class="ttname"><a href="group__group__runtime.html#ga69c9570d50dabeb0960e4a986abe341b">metafor::set</a></div><div class="ttdeci">subroutine, public set(obj, name, value, stat)</div><div class="ttdoc">Sets a field of an object, by name.</div><div class="ttdef"><b>Definition</b> <a href="metafor_8f90_source.html#l00817">metafor.f90:818</a></div></div>
+<div class="ttc" id="agroup__group__runtime_html_ga69c9570d50dabeb0960e4a986abe341b"><div class="ttname"><a href="group__group__runtime.html#ga69c9570d50dabeb0960e4a986abe341b">metafor::set</a></div><div class="ttdeci">subroutine, public set(obj, name, value, stat)</div><div class="ttdoc">Sets a field of an object, by name.</div><div class="ttdef"><b>Definition</b> <a href="metafor_8f90_source.html#l00842">metafor.f90:843</a></div></div>
 <div class="ttc" id="agroup__group__runtime_html_gac2b1cf30b1c7f808ec16cc1ef49459df"><div class="ttname"><a href="group__group__runtime.html#gac2b1cf30b1c7f808ec16cc1ef49459df">metafor::field_settable</a></div><div class="ttdeci">integer, parameter, public field_settable</div><div class="ttdoc">Field flag: the component can be set with set.</div><div class="ttdef"><b>Definition</b> <a href="metafor_8f90_source.html#l00167">metafor.f90:167</a></div></div>
 </div><!-- fragment --><p>Print every field:</p>
 <div class="fragment"><div class="line">f = <a class="code hl_function" href="group__group__runtime.html#ga1172289c28125031f2254fd4f3f0e56f">fields</a>(obj)</div>
 <div class="line"><span class="keywordflow">do</span> i = 1, <span class="keyword">size</span>(f)</div>
 <div class="line">    print <span class="stringliteral">&#39;(a,&quot; = &quot;,a)&#39;</span>, f(i)%name, <a class="code hl_function" href="group__group__runtime.html#gaa2fc63dc0eb3e377509b308636c67960">value_text</a>(<a class="code hl_interface" href="interfacemetafor_1_1get.html">get</a>(obj, i))</div>
 <div class="line"><span class="keyword">end </span>do</div>
-<div class="ttc" id="agroup__group__runtime_html_ga1172289c28125031f2254fd4f3f0e56f"><div class="ttname"><a href="group__group__runtime.html#ga1172289c28125031f2254fd4f3f0e56f">metafor::fields</a></div><div class="ttdeci">type(field_info) function, dimension(:), allocatable, public fields(obj)</div><div class="ttdoc">Returns the fields of an object.</div><div class="ttdef"><b>Definition</b> <a href="metafor_8f90_source.html#l00658">metafor.f90:659</a></div></div>
-<div class="ttc" id="agroup__group__runtime_html_gaa2fc63dc0eb3e377509b308636c67960"><div class="ttname"><a href="group__group__runtime.html#gaa2fc63dc0eb3e377509b308636c67960">metafor::value_text</a></div><div class="ttdeci">character(:) function, allocatable, public value_text(v)</div><div class="ttdoc">Returns a short text for a value.</div><div class="ttdef"><b>Definition</b> <a href="metafor_8f90_source.html#l01381">metafor.f90:1382</a></div></div>
+<div class="ttc" id="agroup__group__runtime_html_ga1172289c28125031f2254fd4f3f0e56f"><div class="ttname"><a href="group__group__runtime.html#ga1172289c28125031f2254fd4f3f0e56f">metafor::fields</a></div><div class="ttdeci">type(field_info) function, dimension(:), allocatable, public fields(obj)</div><div class="ttdoc">Returns the fields of an object.</div><div class="ttdef"><b>Definition</b> <a href="metafor_8f90_source.html#l00671">metafor.f90:672</a></div></div>
+<div class="ttc" id="agroup__group__runtime_html_gaa2fc63dc0eb3e377509b308636c67960"><div class="ttname"><a href="group__group__runtime.html#gaa2fc63dc0eb3e377509b308636c67960">metafor::value_text</a></div><div class="ttdeci">character(:) function, allocatable, public value_text(v)</div><div class="ttdoc">Returns a short text for a value.</div><div class="ttdef"><b>Definition</b> <a href="metafor_8f90_source.html#l01441">metafor.f90:1442</a></div></div>
 <div class="ttc" id="ainterfacemetafor_1_1get_html"><div class="ttname"><a href="interfacemetafor_1_1get.html">metafor::get</a></div><div class="ttdoc">Returns a field of an object, by name or by position.</div><div class="ttdef"><b>Definition</b> <a href="metafor_8f90_source.html#l00446">metafor.f90:446</a></div></div>
 </div><!-- fragment --><p>Call only what can be called:</p>
 <div class="fragment"><div class="line">b = <a class="code hl_function" href="group__group__runtime.html#gaa2a17d951340fb7859a1dae1a4b2228d">bindings</a>(obj)</div>
@@ -293,8 +293,8 @@ Recipes</h1>
 <div class="line">    <span class="keywordflow">if</span> (b(i)%callable .and. b(i)%kind == <a class="code hl_variable" href="group__group__runtime.html#gabfd32aac62f1da66bb89846d7a00ffdd">binding_subroutine</a> .and. b(i)%min_args == 0) &amp;</div>
 <div class="line">        <span class="keyword">call </span><a class="code hl_function" href="group__group__runtime.html#ga2fbb680680d57c75f2eaf188dc1350fa">invoke</a>(obj, b(i)%name)</div>
 <div class="line"><span class="keyword">end </span>do</div>
-<div class="ttc" id="agroup__group__runtime_html_ga2fbb680680d57c75f2eaf188dc1350fa"><div class="ttname"><a href="group__group__runtime.html#ga2fbb680680d57c75f2eaf188dc1350fa">metafor::invoke</a></div><div class="ttdeci">subroutine, public invoke(obj, name, a1, a2, a3, a4, a5, a6, a7, a8, stat)</div><div class="ttdoc">Calls a subroutine binding by name.</div><div class="ttdef"><b>Definition</b> <a href="metafor_8f90_source.html#l00924">metafor.f90:925</a></div></div>
-<div class="ttc" id="agroup__group__runtime_html_gaa2a17d951340fb7859a1dae1a4b2228d"><div class="ttname"><a href="group__group__runtime.html#gaa2a17d951340fb7859a1dae1a4b2228d">metafor::bindings</a></div><div class="ttdeci">type(binding_info) function, dimension(:), allocatable, public bindings(obj)</div><div class="ttdoc">Returns the bindings of an object.</div><div class="ttdef"><b>Definition</b> <a href="metafor_8f90_source.html#l00852">metafor.f90:853</a></div></div>
+<div class="ttc" id="agroup__group__runtime_html_ga2fbb680680d57c75f2eaf188dc1350fa"><div class="ttname"><a href="group__group__runtime.html#ga2fbb680680d57c75f2eaf188dc1350fa">metafor::invoke</a></div><div class="ttdeci">subroutine, public invoke(obj, name, a1, a2, a3, a4, a5, a6, a7, a8, stat)</div><div class="ttdoc">Calls a subroutine binding by name.</div><div class="ttdef"><b>Definition</b> <a href="metafor_8f90_source.html#l00955">metafor.f90:956</a></div></div>
+<div class="ttc" id="agroup__group__runtime_html_gaa2a17d951340fb7859a1dae1a4b2228d"><div class="ttname"><a href="group__group__runtime.html#gaa2a17d951340fb7859a1dae1a4b2228d">metafor::bindings</a></div><div class="ttdeci">type(binding_info) function, dimension(:), allocatable, public bindings(obj)</div><div class="ttdoc">Returns the bindings of an object.</div><div class="ttdef"><b>Definition</b> <a href="metafor_8f90_source.html#l00879">metafor.f90:880</a></div></div>
 <div class="ttc" id="agroup__group__runtime_html_gabfd32aac62f1da66bb89846d7a00ffdd"><div class="ttname"><a href="group__group__runtime.html#gabfd32aac62f1da66bb89846d7a00ffdd">metafor::binding_subroutine</a></div><div class="ttdeci">integer, parameter, public binding_subroutine</div><div class="ttdoc">Binding kind: a subroutine, called with invoke.</div><div class="ttdef"><b>Definition</b> <a href="metafor_8f90_source.html#l00185">metafor.f90:185</a></div></div>
 </div><!-- fragment --><p>Read a value of a known type:</p>
 <div class="fragment"><div class="line">v = <a class="code hl_interface" href="interfacemetafor_1_1get.html">get</a>(obj, <span class="stringliteral">&#39;radius&#39;</span>)</div>
@@ -302,7 +302,7 @@ Recipes</h1>
 <div class="line"><span class="keywordflow">type is</span> (real(dp))</div>
 <div class="line">    print *, r</div>
 <div class="line"><span class="keyword">end </span>select</div>
-</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md22"></a>
+</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md23"></a>
 Requirements and limits</h1>
 <ul>
 <li>Free-form sources only; preprocessor macros are not expanded.</li>

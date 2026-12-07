@@ -993,140 +993,147 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('metafor__ast_8
 <div class="foldopen" id="foldopen00855" data-start="" data-end="">
 <div class="line"><a id="l00855" name="l00855"></a><span class="lineno"><a class="line" href="group__group__ast.html#ga79b9d233dc246b2785285b3d56559b11">  855</a></span>    <span class="keyword">integer </span><span class="keyword">function </span><a class="code hl_function" href="group__group__ast.html#ga79b9d233dc246b2785285b3d56559b11">new_node</a>(kind, line, col) <span class="keyword">result</span>(id)</div>
 <div class="line"><a id="l00856" name="l00856"></a><span class="lineno">  856</span>        <span class="keywordtype">integer</span>, <span class="keywordtype">intent(in)</span> :: kind, line, col</div>
-<div class="line"><a id="l00857" name="l00857"></a><span class="lineno">  857</span>        <span class="keywordtype">type</span>(<a class="code hl_struct" href="structmetafor__ast_1_1node__t.html">node_t</a>), <span class="keywordtype">allocatable</span> :: tmp(:)</div>
-<div class="line"><a id="l00858" name="l00858"></a><span class="lineno">  858</span>        <span class="keywordtype">integer</span> :: i, k, ln, cl</div>
-<div class="line"><a id="l00859" name="l00859"></a><span class="lineno">  859</span>        <span class="comment">! Copy the arguments first: callers often pass components of nodes</span></div>
-<div class="line"><a id="l00860" name="l00860"></a><span class="lineno">  860</span>        <span class="comment">! (nodes(s)%line), which the growth below would leave dangling.</span></div>
-<div class="line"><a id="l00861" name="l00861"></a><span class="lineno">  861</span>        k = kind</div>
-<div class="line"><a id="l00862" name="l00862"></a><span class="lineno">  862</span>        ln = line</div>
-<div class="line"><a id="l00863" name="l00863"></a><span class="lineno">  863</span>        cl = col</div>
-<div class="line"><a id="l00864" name="l00864"></a><span class="lineno">  864</span>        <span class="keywordflow">if</span> (.not. <span class="keyword">allocated</span>(<a class="code hl_variable" href="group__group__ast.html#ga18f490067bbdacdff41b24b05e001dcf">nodes</a>)) <span class="keywordflow">then</span></div>
-<div class="line"><a id="l00865" name="l00865"></a><span class="lineno">  865</span>            <span class="keyword">allocate</span>(<a class="code hl_variable" href="group__group__ast.html#ga18f490067bbdacdff41b24b05e001dcf">nodes</a>(0:1023))</div>
-<div class="line"><a id="l00866" name="l00866"></a><span class="lineno">  866</span>            <a class="code hl_variable" href="group__group__ast.html#ga18f490067bbdacdff41b24b05e001dcf">nodes</a>(0)%name = <span class="stringliteral">&#39;&#39;</span></div>
-<div class="line"><a id="l00867" name="l00867"></a><span class="lineno">  867</span><span class="keywordflow">        end if</span></div>
-<div class="line"><a id="l00868" name="l00868"></a><span class="lineno">  868</span>        <span class="keywordflow">if</span> (count == ubound(<a class="code hl_variable" href="group__group__ast.html#ga18f490067bbdacdff41b24b05e001dcf">nodes</a>, 1)) <span class="keywordflow">then</span></div>
-<div class="line"><a id="l00869" name="l00869"></a><span class="lineno">  869</span>            <span class="comment">! Grow the pool, moving (not copying) the allocatable components</span></div>
-<div class="line"><a id="l00870" name="l00870"></a><span class="lineno">  870</span>            <span class="comment">! node by node: a whole-array assignment deep-copies them through</span></div>
-<div class="line"><a id="l00871" name="l00871"></a><span class="lineno">  871</span>            <span class="comment">! a temporary, which overflows the stack on large sources.</span></div>
-<div class="line"><a id="l00872" name="l00872"></a><span class="lineno">  872</span>            <span class="keyword">allocate</span>(tmp(0:2 * <span class="keyword">size</span>(<a class="code hl_variable" href="group__group__ast.html#ga18f490067bbdacdff41b24b05e001dcf">nodes</a>) - 1))</div>
-<div class="line"><a id="l00873" name="l00873"></a><span class="lineno">  873</span>            <span class="keywordflow">do</span> i = 0, count</div>
-<div class="line"><a id="l00874" name="l00874"></a><span class="lineno">  874</span>                <span class="keyword">call </span>move_node(<a class="code hl_variable" href="group__group__ast.html#ga18f490067bbdacdff41b24b05e001dcf">nodes</a>(i), tmp(i))</div>
-<div class="line"><a id="l00875" name="l00875"></a><span class="lineno">  875</span><span class="keywordflow">            end do</span></div>
-<div class="line"><a id="l00876" name="l00876"></a><span class="lineno">  876</span>            <span class="keyword">call </span>move_alloc(tmp, <a class="code hl_variable" href="group__group__ast.html#ga18f490067bbdacdff41b24b05e001dcf">nodes</a>)</div>
-<div class="line"><a id="l00877" name="l00877"></a><span class="lineno">  877</span><span class="keywordflow">        end if</span></div>
-<div class="line"><a id="l00878" name="l00878"></a><span class="lineno">  878</span>        count = count + 1</div>
-<div class="line"><a id="l00879" name="l00879"></a><span class="lineno">  879</span>        id = count</div>
-<div class="line"><a id="l00880" name="l00880"></a><span class="lineno">  880</span>        <a class="code hl_variable" href="group__group__ast.html#ga18f490067bbdacdff41b24b05e001dcf">nodes</a>(id)%kind = k</div>
-<div class="line"><a id="l00881" name="l00881"></a><span class="lineno">  881</span>        <a class="code hl_variable" href="group__group__ast.html#ga18f490067bbdacdff41b24b05e001dcf">nodes</a>(id)%line = ln</div>
-<div class="line"><a id="l00882" name="l00882"></a><span class="lineno">  882</span>        <a class="code hl_variable" href="group__group__ast.html#ga18f490067bbdacdff41b24b05e001dcf">nodes</a>(id)%col = cl</div>
-<div class="line"><a id="l00883" name="l00883"></a><span class="lineno">  883</span>        <a class="code hl_variable" href="group__group__ast.html#ga18f490067bbdacdff41b24b05e001dcf">nodes</a>(id)%name = <span class="stringliteral">&#39;&#39;</span></div>
+<div class="line"><a id="l00857" name="l00857"></a><span class="lineno">  857</span>        <span class="comment">!private</span></div>
+<div class="line"><a id="l00858" name="l00858"></a><span class="lineno">  858</span>        <span class="keywordtype">type</span>(<a class="code hl_struct" href="structmetafor__ast_1_1node__t.html">node_t</a>), <span class="keywordtype">allocatable</span> :: tmp(:)</div>
+<div class="line"><a id="l00859" name="l00859"></a><span class="lineno">  859</span>        <span class="keywordtype">integer</span> :: i, k, ln, cl</div>
+<div class="line"><a id="l00860" name="l00860"></a><span class="lineno">  860</span> </div>
+<div class="line"><a id="l00861" name="l00861"></a><span class="lineno">  861</span>        <span class="comment">! Copy the arguments first: callers often pass components of nodes</span></div>
+<div class="line"><a id="l00862" name="l00862"></a><span class="lineno">  862</span>        <span class="comment">! (nodes(s)%line), which the growth below would leave dangling.</span></div>
+<div class="line"><a id="l00863" name="l00863"></a><span class="lineno">  863</span>        k = kind</div>
+<div class="line"><a id="l00864" name="l00864"></a><span class="lineno">  864</span>        ln = line</div>
+<div class="line"><a id="l00865" name="l00865"></a><span class="lineno">  865</span>        cl = col</div>
+<div class="line"><a id="l00866" name="l00866"></a><span class="lineno">  866</span>        <span class="keywordflow">if</span> (.not. <span class="keyword">allocated</span>(<a class="code hl_variable" href="group__group__ast.html#ga18f490067bbdacdff41b24b05e001dcf">nodes</a>)) <span class="keywordflow">then</span></div>
+<div class="line"><a id="l00867" name="l00867"></a><span class="lineno">  867</span>            <span class="keyword">allocate</span>(<a class="code hl_variable" href="group__group__ast.html#ga18f490067bbdacdff41b24b05e001dcf">nodes</a>(0:1023))</div>
+<div class="line"><a id="l00868" name="l00868"></a><span class="lineno">  868</span>            <a class="code hl_variable" href="group__group__ast.html#ga18f490067bbdacdff41b24b05e001dcf">nodes</a>(0)%name = <span class="stringliteral">&#39;&#39;</span></div>
+<div class="line"><a id="l00869" name="l00869"></a><span class="lineno">  869</span><span class="keywordflow">        end if</span></div>
+<div class="line"><a id="l00870" name="l00870"></a><span class="lineno">  870</span>        <span class="keywordflow">if</span> (count == ubound(<a class="code hl_variable" href="group__group__ast.html#ga18f490067bbdacdff41b24b05e001dcf">nodes</a>, 1)) <span class="keywordflow">then</span></div>
+<div class="line"><a id="l00871" name="l00871"></a><span class="lineno">  871</span>            <span class="comment">! Grow the pool, moving (not copying) the allocatable components</span></div>
+<div class="line"><a id="l00872" name="l00872"></a><span class="lineno">  872</span>            <span class="comment">! node by node: a whole-array assignment deep-copies them through</span></div>
+<div class="line"><a id="l00873" name="l00873"></a><span class="lineno">  873</span>            <span class="comment">! a temporary, which overflows the stack on large sources.</span></div>
+<div class="line"><a id="l00874" name="l00874"></a><span class="lineno">  874</span>            <span class="keyword">allocate</span>(tmp(0:2 * <span class="keyword">size</span>(<a class="code hl_variable" href="group__group__ast.html#ga18f490067bbdacdff41b24b05e001dcf">nodes</a>) - 1))</div>
+<div class="line"><a id="l00875" name="l00875"></a><span class="lineno">  875</span>            <span class="keywordflow">do</span> i = 0, count</div>
+<div class="line"><a id="l00876" name="l00876"></a><span class="lineno">  876</span>                <span class="keyword">call </span>move_node(<a class="code hl_variable" href="group__group__ast.html#ga18f490067bbdacdff41b24b05e001dcf">nodes</a>(i), tmp(i))</div>
+<div class="line"><a id="l00877" name="l00877"></a><span class="lineno">  877</span><span class="keywordflow">            end do</span></div>
+<div class="line"><a id="l00878" name="l00878"></a><span class="lineno">  878</span>            <span class="keyword">call </span>move_alloc(tmp, <a class="code hl_variable" href="group__group__ast.html#ga18f490067bbdacdff41b24b05e001dcf">nodes</a>)</div>
+<div class="line"><a id="l00879" name="l00879"></a><span class="lineno">  879</span><span class="keywordflow">        end if</span></div>
+<div class="line"><a id="l00880" name="l00880"></a><span class="lineno">  880</span>        count = count + 1</div>
+<div class="line"><a id="l00881" name="l00881"></a><span class="lineno">  881</span>        id = count</div>
+<div class="line"><a id="l00882" name="l00882"></a><span class="lineno">  882</span>        <a class="code hl_variable" href="group__group__ast.html#ga18f490067bbdacdff41b24b05e001dcf">nodes</a>(id)%kind = k</div>
+<div class="line"><a id="l00883" name="l00883"></a><span class="lineno">  883</span>        <a class="code hl_variable" href="group__group__ast.html#ga18f490067bbdacdff41b24b05e001dcf">nodes</a>(id)%line = ln</div>
+<div class="line"><a id="l00884" name="l00884"></a><span class="lineno">  884</span>        <a class="code hl_variable" href="group__group__ast.html#ga18f490067bbdacdff41b24b05e001dcf">nodes</a>(id)%col = cl</div>
+<div class="line"><a id="l00885" name="l00885"></a><span class="lineno">  885</span>        <a class="code hl_variable" href="group__group__ast.html#ga18f490067bbdacdff41b24b05e001dcf">nodes</a>(id)%name = <span class="stringliteral">&#39;&#39;</span></div>
 </div>
-<div class="line"><a id="l00884" name="l00884"></a><span class="lineno">  884</span>    <span class="keyword">end function</span></div>
-<div class="line"><a id="l00885" name="l00885"></a><span class="lineno">  885</span> </div>
-<div class="line"><a id="l00886" name="l00886"></a><span class="lineno">  886</span>    <span class="comment">! Move node src into dst, leaving the allocatable components of src</span></div>
-<div class="line"><a id="l00887" name="l00887"></a><span class="lineno">  887</span>    <span class="comment">! deallocated.</span></div>
-<div class="line"><a id="l00888" name="l00888"></a><span class="lineno">  888</span>    <span class="keyword">subroutine </span>move_node(src, dst)</div>
-<div class="line"><a id="l00889" name="l00889"></a><span class="lineno">  889</span>        <span class="keywordtype">type</span>(<a class="code hl_struct" href="structmetafor__ast_1_1node__t.html">node_t</a>), <span class="keywordtype">intent(inout)</span> :: src, dst</div>
-<div class="line"><a id="l00890" name="l00890"></a><span class="lineno">  890</span>        dst%kind = src%kind</div>
-<div class="line"><a id="l00891" name="l00891"></a><span class="lineno">  891</span>        dst%op = src%op</div>
-<div class="line"><a id="l00892" name="l00892"></a><span class="lineno">  892</span>        dst%line = src%line</div>
-<div class="line"><a id="l00893" name="l00893"></a><span class="lineno">  893</span>        dst%col = src%col</div>
-<div class="line"><a id="l00894" name="l00894"></a><span class="lineno">  894</span>        dst%a = src%a</div>
-<div class="line"><a id="l00895" name="l00895"></a><span class="lineno">  895</span>        dst%b = src%b</div>
-<div class="line"><a id="l00896" name="l00896"></a><span class="lineno">  896</span>        dst%c = src%c</div>
-<div class="line"><a id="l00897" name="l00897"></a><span class="lineno">  897</span>        dst%d = src%d</div>
-<div class="line"><a id="l00898" name="l00898"></a><span class="lineno">  898</span>        dst%e = src%e</div>
-<div class="line"><a id="l00899" name="l00899"></a><span class="lineno">  899</span>        dst%f = src%f</div>
-<div class="line"><a id="l00900" name="l00900"></a><span class="lineno">  900</span>        dst%ival = src%ival</div>
-<div class="line"><a id="l00901" name="l00901"></a><span class="lineno">  901</span>        dst%rval = src%rval</div>
-<div class="line"><a id="l00902" name="l00902"></a><span class="lineno">  902</span>        dst%nk = src%nk</div>
-<div class="line"><a id="l00903" name="l00903"></a><span class="lineno">  903</span>        dst%label = src%label</div>
-<div class="line"><a id="l00904" name="l00904"></a><span class="lineno">  904</span>        dst%branches = src%branches</div>
-<div class="line"><a id="l00905" name="l00905"></a><span class="lineno">  905</span>        <span class="keywordflow">if</span> (<span class="keyword">allocated</span>(src%name)) <span class="keyword">call </span>move_alloc(src%name, dst%name)</div>
-<div class="line"><a id="l00906" name="l00906"></a><span class="lineno">  906</span>        <span class="keywordflow">if</span> (<span class="keyword">allocated</span>(src%kids)) <span class="keyword">call </span>move_alloc(src%kids, dst%kids)</div>
-<div class="line"><a id="l00907" name="l00907"></a><span class="lineno">  907</span>    <span class="keyword">end subroutine</span></div>
-<div class="line"><a id="l00908" name="l00908"></a><span class="lineno">  908</span><span class="comment"></span> </div>
-<div class="line"><a id="l00909" name="l00909"></a><span class="lineno">  909</span><span class="comment">    !&gt; Appends a child to a node.</span></div>
-<div class="line"><a id="l00910" name="l00910"></a><span class="lineno">  910</span><span class="comment">    !!</span></div>
-<div class="line"><a id="l00911" name="l00911"></a><span class="lineno">  911</span><span class="comment">    !! @param[in] parent</span></div>
-<div class="line"><a id="l00912" name="l00912"></a><span class="lineno">  912</span><span class="comment">    !!   The id of the parent.</span></div>
-<div class="line"><a id="l00913" name="l00913"></a><span class="lineno">  913</span><span class="comment">    !! @param[in] child</span></div>
-<div class="line"><a id="l00914" name="l00914"></a><span class="lineno">  914</span><span class="comment">    !!   The id of the child.</span></div>
-<div class="line"><a id="l00915" name="l00915"></a><span class="lineno">  915</span><span class="comment">    !!</span></div>
-<div class="line"><a id="l00916" name="l00916"></a><span class="lineno">  916</span><span class="comment">    !! @ingroup group_ast</span></div>
-<div class="foldopen" id="foldopen00917" data-start="" data-end="">
-<div class="line"><a id="l00917" name="l00917"></a><span class="lineno"><a class="line" href="group__group__ast.html#gafe72ab17549294b23b83f1af8c0c0e14">  917</a></span>    <span class="keyword">subroutine </span><a class="code hl_function" href="group__group__ast.html#gafe72ab17549294b23b83f1af8c0c0e14">add_kid</a>(parent, child)</div>
-<div class="line"><a id="l00918" name="l00918"></a><span class="lineno">  918</span>        <span class="keywordtype">integer</span>, <span class="keywordtype">intent(in)</span> :: parent, child</div>
-<div class="line"><a id="l00919" name="l00919"></a><span class="lineno">  919</span>        <span class="keywordtype">integer</span>, <span class="keywordtype">allocatable</span> :: tmp(:)</div>
-<div class="line"><a id="l00920" name="l00920"></a><span class="lineno">  920</span>        associate(p =&gt; <a class="code hl_variable" href="group__group__ast.html#ga18f490067bbdacdff41b24b05e001dcf">nodes</a>(parent))</div>
-<div class="line"><a id="l00921" name="l00921"></a><span class="lineno">  921</span>            <span class="keywordflow">if</span> (.not. <span class="keyword">allocated</span>(p%kids)) <span class="keyword">allocate</span>(p%kids(4))</div>
-<div class="line"><a id="l00922" name="l00922"></a><span class="lineno">  922</span>            <span class="keywordflow">if</span> (p%nk == <span class="keyword">size</span>(p%kids)) <span class="keywordflow">then</span></div>
-<div class="line"><a id="l00923" name="l00923"></a><span class="lineno">  923</span>                <span class="keyword">allocate</span>(tmp(2 * <span class="keyword">size</span>(p%kids)))</div>
-<div class="line"><a id="l00924" name="l00924"></a><span class="lineno">  924</span>                tmp(1:p%nk) = p%kids(1:p%nk)</div>
-<div class="line"><a id="l00925" name="l00925"></a><span class="lineno">  925</span>                <span class="keyword">call </span>move_alloc(tmp, p%kids)</div>
-<div class="line"><a id="l00926" name="l00926"></a><span class="lineno">  926</span><span class="keywordflow">            end if</span></div>
-<div class="line"><a id="l00927" name="l00927"></a><span class="lineno">  927</span>            p%nk = p%nk + 1</div>
-<div class="line"><a id="l00928" name="l00928"></a><span class="lineno">  928</span>            p%kids(p%nk) = child</div>
-<div class="line"><a id="l00929" name="l00929"></a><span class="lineno">  929</span>        <span class="keyword">end </span>associate</div>
+<div class="line"><a id="l00886" name="l00886"></a><span class="lineno">  886</span>    <span class="keyword">end function</span></div>
+<div class="line"><a id="l00887" name="l00887"></a><span class="lineno">  887</span> </div>
+<div class="line"><a id="l00888" name="l00888"></a><span class="lineno">  888</span>    <span class="comment">! Move node src into dst, leaving the allocatable components of src</span></div>
+<div class="line"><a id="l00889" name="l00889"></a><span class="lineno">  889</span>    <span class="comment">! deallocated.</span></div>
+<div class="line"><a id="l00890" name="l00890"></a><span class="lineno">  890</span>    <span class="keyword">subroutine </span>move_node(src, dst)</div>
+<div class="line"><a id="l00891" name="l00891"></a><span class="lineno">  891</span>        <span class="keywordtype">type</span>(<a class="code hl_struct" href="structmetafor__ast_1_1node__t.html">node_t</a>), <span class="keywordtype">intent(inout)</span> :: src, dst</div>
+<div class="line"><a id="l00892" name="l00892"></a><span class="lineno">  892</span> </div>
+<div class="line"><a id="l00893" name="l00893"></a><span class="lineno">  893</span>        dst%kind = src%kind</div>
+<div class="line"><a id="l00894" name="l00894"></a><span class="lineno">  894</span>        dst%op = src%op</div>
+<div class="line"><a id="l00895" name="l00895"></a><span class="lineno">  895</span>        dst%line = src%line</div>
+<div class="line"><a id="l00896" name="l00896"></a><span class="lineno">  896</span>        dst%col = src%col</div>
+<div class="line"><a id="l00897" name="l00897"></a><span class="lineno">  897</span>        dst%a = src%a</div>
+<div class="line"><a id="l00898" name="l00898"></a><span class="lineno">  898</span>        dst%b = src%b</div>
+<div class="line"><a id="l00899" name="l00899"></a><span class="lineno">  899</span>        dst%c = src%c</div>
+<div class="line"><a id="l00900" name="l00900"></a><span class="lineno">  900</span>        dst%d = src%d</div>
+<div class="line"><a id="l00901" name="l00901"></a><span class="lineno">  901</span>        dst%e = src%e</div>
+<div class="line"><a id="l00902" name="l00902"></a><span class="lineno">  902</span>        dst%f = src%f</div>
+<div class="line"><a id="l00903" name="l00903"></a><span class="lineno">  903</span>        dst%ival = src%ival</div>
+<div class="line"><a id="l00904" name="l00904"></a><span class="lineno">  904</span>        dst%rval = src%rval</div>
+<div class="line"><a id="l00905" name="l00905"></a><span class="lineno">  905</span>        dst%nk = src%nk</div>
+<div class="line"><a id="l00906" name="l00906"></a><span class="lineno">  906</span>        dst%label = src%label</div>
+<div class="line"><a id="l00907" name="l00907"></a><span class="lineno">  907</span>        dst%branches = src%branches</div>
+<div class="line"><a id="l00908" name="l00908"></a><span class="lineno">  908</span>        <span class="keywordflow">if</span> (<span class="keyword">allocated</span>(src%name)) <span class="keyword">call </span>move_alloc(src%name, dst%name)</div>
+<div class="line"><a id="l00909" name="l00909"></a><span class="lineno">  909</span>        <span class="keywordflow">if</span> (<span class="keyword">allocated</span>(src%kids)) <span class="keyword">call </span>move_alloc(src%kids, dst%kids)</div>
+<div class="line"><a id="l00910" name="l00910"></a><span class="lineno">  910</span>    <span class="keyword">end subroutine</span></div>
+<div class="line"><a id="l00911" name="l00911"></a><span class="lineno">  911</span><span class="comment"></span> </div>
+<div class="line"><a id="l00912" name="l00912"></a><span class="lineno">  912</span><span class="comment">    !&gt; Appends a child to a node.</span></div>
+<div class="line"><a id="l00913" name="l00913"></a><span class="lineno">  913</span><span class="comment">    !!</span></div>
+<div class="line"><a id="l00914" name="l00914"></a><span class="lineno">  914</span><span class="comment">    !! @param[in] parent</span></div>
+<div class="line"><a id="l00915" name="l00915"></a><span class="lineno">  915</span><span class="comment">    !!   The id of the parent.</span></div>
+<div class="line"><a id="l00916" name="l00916"></a><span class="lineno">  916</span><span class="comment">    !! @param[in] child</span></div>
+<div class="line"><a id="l00917" name="l00917"></a><span class="lineno">  917</span><span class="comment">    !!   The id of the child.</span></div>
+<div class="line"><a id="l00918" name="l00918"></a><span class="lineno">  918</span><span class="comment">    !!</span></div>
+<div class="line"><a id="l00919" name="l00919"></a><span class="lineno">  919</span><span class="comment">    !! @ingroup group_ast</span></div>
+<div class="foldopen" id="foldopen00920" data-start="" data-end="">
+<div class="line"><a id="l00920" name="l00920"></a><span class="lineno"><a class="line" href="group__group__ast.html#gafe72ab17549294b23b83f1af8c0c0e14">  920</a></span>    <span class="keyword">subroutine </span><a class="code hl_function" href="group__group__ast.html#gafe72ab17549294b23b83f1af8c0c0e14">add_kid</a>(parent, child)</div>
+<div class="line"><a id="l00921" name="l00921"></a><span class="lineno">  921</span>        <span class="keywordtype">integer</span>, <span class="keywordtype">intent(in)</span> :: parent, child</div>
+<div class="line"><a id="l00922" name="l00922"></a><span class="lineno">  922</span>        <span class="comment">!private</span></div>
+<div class="line"><a id="l00923" name="l00923"></a><span class="lineno">  923</span>        <span class="keywordtype">integer</span>, <span class="keywordtype">allocatable</span> :: tmp(:)</div>
+<div class="line"><a id="l00924" name="l00924"></a><span class="lineno">  924</span> </div>
+<div class="line"><a id="l00925" name="l00925"></a><span class="lineno">  925</span>        associate(p =&gt; <a class="code hl_variable" href="group__group__ast.html#ga18f490067bbdacdff41b24b05e001dcf">nodes</a>(parent))</div>
+<div class="line"><a id="l00926" name="l00926"></a><span class="lineno">  926</span>            <span class="keywordflow">if</span> (.not. <span class="keyword">allocated</span>(p%kids)) <span class="keyword">allocate</span>(p%kids(4))</div>
+<div class="line"><a id="l00927" name="l00927"></a><span class="lineno">  927</span>            <span class="keywordflow">if</span> (p%nk == <span class="keyword">size</span>(p%kids)) <span class="keywordflow">then</span></div>
+<div class="line"><a id="l00928" name="l00928"></a><span class="lineno">  928</span>                <span class="keyword">allocate</span>(tmp(2 * <span class="keyword">size</span>(p%kids)))</div>
+<div class="line"><a id="l00929" name="l00929"></a><span class="lineno">  929</span>                tmp(1:p%nk) = p%kids(1:p%nk)</div>
+<div class="line"><a id="l00930" name="l00930"></a><span class="lineno">  930</span>                <span class="keyword">call </span>move_alloc(tmp, p%kids)</div>
+<div class="line"><a id="l00931" name="l00931"></a><span class="lineno">  931</span><span class="keywordflow">            end if</span></div>
+<div class="line"><a id="l00932" name="l00932"></a><span class="lineno">  932</span>            p%nk = p%nk + 1</div>
+<div class="line"><a id="l00933" name="l00933"></a><span class="lineno">  933</span>            p%kids(p%nk) = child</div>
+<div class="line"><a id="l00934" name="l00934"></a><span class="lineno">  934</span>        <span class="keyword">end </span>associate</div>
 </div>
-<div class="line"><a id="l00930" name="l00930"></a><span class="lineno">  930</span>    <span class="keyword">end subroutine</span></div>
-<div class="line"><a id="l00931" name="l00931"></a><span class="lineno">  931</span><span class="comment"></span> </div>
-<div class="line"><a id="l00932" name="l00932"></a><span class="lineno">  932</span><span class="comment">    !&gt; Returns the number of children of a node.</span></div>
-<div class="line"><a id="l00933" name="l00933"></a><span class="lineno">  933</span><span class="comment">    !!</span></div>
-<div class="line"><a id="l00934" name="l00934"></a><span class="lineno">  934</span><span class="comment">    !! @param[in] id</span></div>
-<div class="line"><a id="l00935" name="l00935"></a><span class="lineno">  935</span><span class="comment">    !!   The id of the node.</span></div>
-<div class="line"><a id="l00936" name="l00936"></a><span class="lineno">  936</span><span class="comment">    !! @return The number of children.</span></div>
-<div class="line"><a id="l00937" name="l00937"></a><span class="lineno">  937</span><span class="comment">    !!</span></div>
-<div class="line"><a id="l00938" name="l00938"></a><span class="lineno">  938</span><span class="comment">    !! @ingroup group_ast</span></div>
-<div class="foldopen" id="foldopen00939" data-start="" data-end="">
-<div class="line"><a id="l00939" name="l00939"></a><span class="lineno"><a class="line" href="group__group__ast.html#gac9de7d12e4373245d6e6aadc5e1a84ac">  939</a></span>    <span class="keywordtype">pure</span> <span class="keyword">integer </span><span class="keyword">function </span><a class="code hl_function" href="group__group__ast.html#gac9de7d12e4373245d6e6aadc5e1a84ac">nkids</a>(id)</div>
-<div class="line"><a id="l00940" name="l00940"></a><span class="lineno">  940</span>        <span class="keywordtype">integer</span>, <span class="keywordtype">intent(in)</span> :: id</div>
-<div class="line"><a id="l00941" name="l00941"></a><span class="lineno">  941</span>        <a class="code hl_function" href="group__group__ast.html#gac9de7d12e4373245d6e6aadc5e1a84ac">nkids</a> = <a class="code hl_variable" href="group__group__ast.html#ga18f490067bbdacdff41b24b05e001dcf">nodes</a>(id)%nk</div>
+<div class="line"><a id="l00935" name="l00935"></a><span class="lineno">  935</span>    <span class="keyword">end subroutine</span></div>
+<div class="line"><a id="l00936" name="l00936"></a><span class="lineno">  936</span><span class="comment"></span> </div>
+<div class="line"><a id="l00937" name="l00937"></a><span class="lineno">  937</span><span class="comment">    !&gt; Returns the number of children of a node.</span></div>
+<div class="line"><a id="l00938" name="l00938"></a><span class="lineno">  938</span><span class="comment">    !!</span></div>
+<div class="line"><a id="l00939" name="l00939"></a><span class="lineno">  939</span><span class="comment">    !! @param[in] id</span></div>
+<div class="line"><a id="l00940" name="l00940"></a><span class="lineno">  940</span><span class="comment">    !!   The id of the node.</span></div>
+<div class="line"><a id="l00941" name="l00941"></a><span class="lineno">  941</span><span class="comment">    !! @return The number of children.</span></div>
+<div class="line"><a id="l00942" name="l00942"></a><span class="lineno">  942</span><span class="comment">    !!</span></div>
+<div class="line"><a id="l00943" name="l00943"></a><span class="lineno">  943</span><span class="comment">    !! @ingroup group_ast</span></div>
+<div class="foldopen" id="foldopen00944" data-start="" data-end="">
+<div class="line"><a id="l00944" name="l00944"></a><span class="lineno"><a class="line" href="group__group__ast.html#gac9de7d12e4373245d6e6aadc5e1a84ac">  944</a></span>    <span class="keywordtype">pure</span> <span class="keyword">integer </span><span class="keyword">function </span><a class="code hl_function" href="group__group__ast.html#gac9de7d12e4373245d6e6aadc5e1a84ac">nkids</a>(id)</div>
+<div class="line"><a id="l00945" name="l00945"></a><span class="lineno">  945</span>        <span class="keywordtype">integer</span>, <span class="keywordtype">intent(in)</span> :: id</div>
+<div class="line"><a id="l00946" name="l00946"></a><span class="lineno">  946</span> </div>
+<div class="line"><a id="l00947" name="l00947"></a><span class="lineno">  947</span>        <a class="code hl_function" href="group__group__ast.html#gac9de7d12e4373245d6e6aadc5e1a84ac">nkids</a> = <a class="code hl_variable" href="group__group__ast.html#ga18f490067bbdacdff41b24b05e001dcf">nodes</a>(id)%nk</div>
 </div>
-<div class="line"><a id="l00942" name="l00942"></a><span class="lineno">  942</span>    <span class="keyword">end function</span></div>
-<div class="line"><a id="l00943" name="l00943"></a><span class="lineno">  943</span><span class="comment"></span> </div>
-<div class="line"><a id="l00944" name="l00944"></a><span class="lineno">  944</span><span class="comment">    !&gt; Returns a child of a node.</span></div>
-<div class="line"><a id="l00945" name="l00945"></a><span class="lineno">  945</span><span class="comment">    !!</span></div>
-<div class="line"><a id="l00946" name="l00946"></a><span class="lineno">  946</span><span class="comment">    !! @param[in] id</span></div>
-<div class="line"><a id="l00947" name="l00947"></a><span class="lineno">  947</span><span class="comment">    !!   The id of the node.</span></div>
-<div class="line"><a id="l00948" name="l00948"></a><span class="lineno">  948</span><span class="comment">    !! @param[in] i</span></div>
-<div class="line"><a id="l00949" name="l00949"></a><span class="lineno">  949</span><span class="comment">    !!   The position of the child, from 1 to @ref metafor_ast::nkids</span></div>
-<div class="line"><a id="l00950" name="l00950"></a><span class="lineno">  950</span><span class="comment">    !!   &quot;nkids(id)&quot;.</span></div>
-<div class="line"><a id="l00951" name="l00951"></a><span class="lineno">  951</span><span class="comment">    !! @return The id of the child.</span></div>
-<div class="line"><a id="l00952" name="l00952"></a><span class="lineno">  952</span><span class="comment">    !!</span></div>
-<div class="line"><a id="l00953" name="l00953"></a><span class="lineno">  953</span><span class="comment">    !! @ingroup group_ast</span></div>
-<div class="foldopen" id="foldopen00954" data-start="" data-end="">
-<div class="line"><a id="l00954" name="l00954"></a><span class="lineno"><a class="line" href="group__group__ast.html#ga38c306d0987804f40a8bd191d950e9e7">  954</a></span>    <span class="keywordtype">pure</span> <span class="keyword">integer </span><span class="keyword">function </span><a class="code hl_function" href="group__group__ast.html#ga38c306d0987804f40a8bd191d950e9e7">kid</a>(id, i)</div>
-<div class="line"><a id="l00955" name="l00955"></a><span class="lineno">  955</span>        <span class="keywordtype">integer</span>, <span class="keywordtype">intent(in)</span> :: id, i</div>
-<div class="line"><a id="l00956" name="l00956"></a><span class="lineno">  956</span>        <a class="code hl_function" href="group__group__ast.html#ga38c306d0987804f40a8bd191d950e9e7">kid</a> = <a class="code hl_variable" href="group__group__ast.html#ga18f490067bbdacdff41b24b05e001dcf">nodes</a>(id)%kids(i)</div>
+<div class="line"><a id="l00948" name="l00948"></a><span class="lineno">  948</span>    <span class="keyword">end function</span></div>
+<div class="line"><a id="l00949" name="l00949"></a><span class="lineno">  949</span><span class="comment"></span> </div>
+<div class="line"><a id="l00950" name="l00950"></a><span class="lineno">  950</span><span class="comment">    !&gt; Returns a child of a node.</span></div>
+<div class="line"><a id="l00951" name="l00951"></a><span class="lineno">  951</span><span class="comment">    !!</span></div>
+<div class="line"><a id="l00952" name="l00952"></a><span class="lineno">  952</span><span class="comment">    !! @param[in] id</span></div>
+<div class="line"><a id="l00953" name="l00953"></a><span class="lineno">  953</span><span class="comment">    !!   The id of the node.</span></div>
+<div class="line"><a id="l00954" name="l00954"></a><span class="lineno">  954</span><span class="comment">    !! @param[in] i</span></div>
+<div class="line"><a id="l00955" name="l00955"></a><span class="lineno">  955</span><span class="comment">    !!   The position of the child, from 1 to @ref metafor_ast::nkids</span></div>
+<div class="line"><a id="l00956" name="l00956"></a><span class="lineno">  956</span><span class="comment">    !!   &quot;nkids(id)&quot;.</span></div>
+<div class="line"><a id="l00957" name="l00957"></a><span class="lineno">  957</span><span class="comment">    !! @return The id of the child.</span></div>
+<div class="line"><a id="l00958" name="l00958"></a><span class="lineno">  958</span><span class="comment">    !!</span></div>
+<div class="line"><a id="l00959" name="l00959"></a><span class="lineno">  959</span><span class="comment">    !! @ingroup group_ast</span></div>
+<div class="foldopen" id="foldopen00960" data-start="" data-end="">
+<div class="line"><a id="l00960" name="l00960"></a><span class="lineno"><a class="line" href="group__group__ast.html#ga38c306d0987804f40a8bd191d950e9e7">  960</a></span>    <span class="keywordtype">pure</span> <span class="keyword">integer </span><span class="keyword">function </span><a class="code hl_function" href="group__group__ast.html#ga38c306d0987804f40a8bd191d950e9e7">kid</a>(id, i)</div>
+<div class="line"><a id="l00961" name="l00961"></a><span class="lineno">  961</span>        <span class="keywordtype">integer</span>, <span class="keywordtype">intent(in)</span> :: id, i</div>
+<div class="line"><a id="l00962" name="l00962"></a><span class="lineno">  962</span> </div>
+<div class="line"><a id="l00963" name="l00963"></a><span class="lineno">  963</span>        <a class="code hl_function" href="group__group__ast.html#ga38c306d0987804f40a8bd191d950e9e7">kid</a> = <a class="code hl_variable" href="group__group__ast.html#ga18f490067bbdacdff41b24b05e001dcf">nodes</a>(id)%kids(i)</div>
 </div>
-<div class="line"><a id="l00957" name="l00957"></a><span class="lineno">  957</span>    <span class="keyword">end function</span></div>
-<div class="line"><a id="l00958" name="l00958"></a><span class="lineno">  958</span><span class="comment"></span> </div>
-<div class="line"><a id="l00959" name="l00959"></a><span class="lineno">  959</span><span class="comment">    !&gt; Returns the number of nodes created.</span></div>
-<div class="line"><a id="l00960" name="l00960"></a><span class="lineno">  960</span><span class="comment">    !!</span></div>
-<div class="line"><a id="l00961" name="l00961"></a><span class="lineno">  961</span><span class="comment">    !! @return The largest node id in use; ids run from 1 to this value.</span></div>
-<div class="line"><a id="l00962" name="l00962"></a><span class="lineno">  962</span><span class="comment">    !!</span></div>
-<div class="line"><a id="l00963" name="l00963"></a><span class="lineno">  963</span><span class="comment">    !! @ingroup group_ast</span></div>
-<div class="foldopen" id="foldopen00964" data-start="" data-end="">
-<div class="line"><a id="l00964" name="l00964"></a><span class="lineno"><a class="line" href="group__group__ast.html#ga54c195ab5eae615b7aaebece6ca24825">  964</a></span>    <span class="keywordtype">pure</span> <span class="keyword">integer </span><span class="keyword">function </span><a class="code hl_function" href="group__group__ast.html#ga54c195ab5eae615b7aaebece6ca24825">node_count</a>()</div>
-<div class="line"><a id="l00965" name="l00965"></a><span class="lineno">  965</span>        <a class="code hl_function" href="group__group__ast.html#ga54c195ab5eae615b7aaebece6ca24825">node_count</a> = count</div>
-</div>
-<div class="line"><a id="l00966" name="l00966"></a><span class="lineno">  966</span>    <span class="keyword">end function</span></div>
-<div class="line"><a id="l00967" name="l00967"></a><span class="lineno">  967</span><span class="comment"></span> </div>
-<div class="line"><a id="l00968" name="l00968"></a><span class="lineno">  968</span><span class="comment">    !&gt; Forgets every node.</span></div>
+<div class="line"><a id="l00964" name="l00964"></a><span class="lineno">  964</span>    <span class="keyword">end function</span></div>
+<div class="line"><a id="l00965" name="l00965"></a><span class="lineno">  965</span><span class="comment"></span> </div>
+<div class="line"><a id="l00966" name="l00966"></a><span class="lineno">  966</span><span class="comment">    !&gt; Returns the number of nodes created.</span></div>
+<div class="line"><a id="l00967" name="l00967"></a><span class="lineno">  967</span><span class="comment">    !!</span></div>
+<div class="line"><a id="l00968" name="l00968"></a><span class="lineno">  968</span><span class="comment">    !! @return The largest node id in use; ids run from 1 to this value.</span></div>
 <div class="line"><a id="l00969" name="l00969"></a><span class="lineno">  969</span><span class="comment">    !!</span></div>
-<div class="line"><a id="l00970" name="l00970"></a><span class="lineno">  970</span><span class="comment">    !! The pool is freed and the next node created gets id 1. Ids kept from</span></div>
-<div class="line"><a id="l00971" name="l00971"></a><span class="lineno">  971</span><span class="comment">    !! before become invalid.</span></div>
-<div class="line"><a id="l00972" name="l00972"></a><span class="lineno">  972</span><span class="comment">    !!</span></div>
-<div class="line"><a id="l00973" name="l00973"></a><span class="lineno">  973</span><span class="comment">    !! @ingroup group_ast</span></div>
-<div class="foldopen" id="foldopen00974" data-start="" data-end="">
-<div class="line"><a id="l00974" name="l00974"></a><span class="lineno"><a class="line" href="group__group__ast.html#ga5ad6a6fb91b5a7c1af2a551ee75a2ff9">  974</a></span>    <span class="keyword">subroutine </span><a class="code hl_function" href="group__group__ast.html#ga5ad6a6fb91b5a7c1af2a551ee75a2ff9">reset_nodes</a>()</div>
-<div class="line"><a id="l00975" name="l00975"></a><span class="lineno">  975</span>        <span class="keywordflow">if</span> (<span class="keyword">allocated</span>(<a class="code hl_variable" href="group__group__ast.html#ga18f490067bbdacdff41b24b05e001dcf">nodes</a>)) <span class="keyword">deallocate</span>(<a class="code hl_variable" href="group__group__ast.html#ga18f490067bbdacdff41b24b05e001dcf">nodes</a>)</div>
-<div class="line"><a id="l00976" name="l00976"></a><span class="lineno">  976</span>        count = 0</div>
+<div class="line"><a id="l00970" name="l00970"></a><span class="lineno">  970</span><span class="comment">    !! @ingroup group_ast</span></div>
+<div class="foldopen" id="foldopen00971" data-start="" data-end="">
+<div class="line"><a id="l00971" name="l00971"></a><span class="lineno"><a class="line" href="group__group__ast.html#ga54c195ab5eae615b7aaebece6ca24825">  971</a></span>    <span class="keywordtype">pure</span> <span class="keyword">integer </span><span class="keyword">function </span><a class="code hl_function" href="group__group__ast.html#ga54c195ab5eae615b7aaebece6ca24825">node_count</a>()</div>
+<div class="line"><a id="l00972" name="l00972"></a><span class="lineno">  972</span>        <a class="code hl_function" href="group__group__ast.html#ga54c195ab5eae615b7aaebece6ca24825">node_count</a> = count</div>
 </div>
-<div class="line"><a id="l00977" name="l00977"></a><span class="lineno">  977</span>    <span class="keyword">end subroutine</span></div>
-<div class="line"><a id="l00978" name="l00978"></a><span class="lineno">  978</span> </div>
-<div class="line"><a id="l00979" name="l00979"></a><span class="lineno">  979</span><span class="keyword">end module</span></div>
+<div class="line"><a id="l00973" name="l00973"></a><span class="lineno">  973</span>    <span class="keyword">end function</span></div>
+<div class="line"><a id="l00974" name="l00974"></a><span class="lineno">  974</span><span class="comment"></span> </div>
+<div class="line"><a id="l00975" name="l00975"></a><span class="lineno">  975</span><span class="comment">    !&gt; Forgets every node.</span></div>
+<div class="line"><a id="l00976" name="l00976"></a><span class="lineno">  976</span><span class="comment">    !!</span></div>
+<div class="line"><a id="l00977" name="l00977"></a><span class="lineno">  977</span><span class="comment">    !! The pool is freed and the next node created gets id 1. Ids kept from</span></div>
+<div class="line"><a id="l00978" name="l00978"></a><span class="lineno">  978</span><span class="comment">    !! before become invalid.</span></div>
+<div class="line"><a id="l00979" name="l00979"></a><span class="lineno">  979</span><span class="comment">    !!</span></div>
+<div class="line"><a id="l00980" name="l00980"></a><span class="lineno">  980</span><span class="comment">    !! @ingroup group_ast</span></div>
+<div class="foldopen" id="foldopen00981" data-start="" data-end="">
+<div class="line"><a id="l00981" name="l00981"></a><span class="lineno"><a class="line" href="group__group__ast.html#ga5ad6a6fb91b5a7c1af2a551ee75a2ff9">  981</a></span>    <span class="keyword">subroutine </span><a class="code hl_function" href="group__group__ast.html#ga5ad6a6fb91b5a7c1af2a551ee75a2ff9">reset_nodes</a>()</div>
+<div class="line"><a id="l00982" name="l00982"></a><span class="lineno">  982</span>        <span class="keywordflow">if</span> (<span class="keyword">allocated</span>(<a class="code hl_variable" href="group__group__ast.html#ga18f490067bbdacdff41b24b05e001dcf">nodes</a>)) <span class="keyword">deallocate</span>(<a class="code hl_variable" href="group__group__ast.html#ga18f490067bbdacdff41b24b05e001dcf">nodes</a>)</div>
+<div class="line"><a id="l00983" name="l00983"></a><span class="lineno">  983</span>        count = 0</div>
+</div>
+<div class="line"><a id="l00984" name="l00984"></a><span class="lineno">  984</span>    <span class="keyword">end subroutine</span></div>
+<div class="line"><a id="l00985" name="l00985"></a><span class="lineno">  985</span> </div>
+<div class="line"><a id="l00986" name="l00986"></a><span class="lineno">  986</span><span class="keyword">end module</span></div>
 <div class="ttc" id="agroup__group__ast__attrs_html_ga079fab6dcd0cb7d5d6fe1c7955b6fb18"><div class="ttname"><a href="group__group__ast__attrs.html#ga079fab6dcd0cb7d5d6fe1c7955b6fb18">metafor_ast::decl_class</a></div><div class="ttdeci">integer, parameter, public decl_class</div><div class="ttdoc">Declared with CLASS rather than TYPE.</div><div class="ttdef"><b>Definition</b> <a href="#l00450">metafor_ast.f90:450</a></div></div>
 <div class="ttc" id="agroup__group__ast__attrs_html_ga0c71abf3b8e2bdf1d60aadde85904041"><div class="ttname"><a href="group__group__ast__attrs.html#ga0c71abf3b8e2bdf1d60aadde85904041">metafor_ast::base_implicit</a></div><div class="ttdeci">integer, parameter, public base_implicit</div><div class="ttdoc">No type was declared (an attribute statement alone).</div><div class="ttdef"><b>Definition</b> <a href="#l00416">metafor_ast.f90:416</a></div></div>
 <div class="ttc" id="agroup__group__ast__attrs_html_ga0f409d66a726188fbaa60016520419c6"><div class="ttname"><a href="group__group__ast__attrs.html#ga0f409d66a726188fbaa60016520419c6">metafor_ast::bind_private</a></div><div class="ttdeci">integer, parameter, public bind_private</div><div class="ttdoc">Binding attribute PRIVATE.</div><div class="ttdef"><b>Definition</b> <a href="#l00584">metafor_ast.f90:584</a></div></div>
@@ -1293,12 +1300,12 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('metafor__ast_8
 <div class="ttc" id="agroup__group__ast__ops_html_gadbc647127a23e4f0f71f1b3a5deb7de1"><div class="ttname"><a href="group__group__ast__ops.html#gadbc647127a23e4f0f71f1b3a5deb7de1">metafor_ast::op_div</a></div><div class="ttdeci">integer, parameter, public op_div</div><div class="ttdoc">Operator /.</div><div class="ttdef"><b>Definition</b> <a href="#l00350">metafor_ast.f90:350</a></div></div>
 <div class="ttc" id="agroup__group__ast__ops_html_gae946b0d67fa3f8cb4963f9d1c5781f58"><div class="ttname"><a href="group__group__ast__ops.html#gae946b0d67fa3f8cb4963f9d1c5781f58">metafor_ast::op_add</a></div><div class="ttdeci">integer, parameter, public op_add</div><div class="ttdoc">Operator +.</div><div class="ttdef"><b>Definition</b> <a href="#l00350">metafor_ast.f90:350</a></div></div>
 <div class="ttc" id="agroup__group__ast_html_ga18f490067bbdacdff41b24b05e001dcf"><div class="ttname"><a href="group__group__ast.html#ga18f490067bbdacdff41b24b05e001dcf">metafor_ast::nodes</a></div><div class="ttdeci">type(node_t), dimension(:), allocatable, public nodes</div><div class="ttdoc">The node pool: node id is nodes(id); node 0 is the null node.</div><div class="ttdef"><b>Definition</b> <a href="#l00834">metafor_ast.f90:834</a></div></div>
-<div class="ttc" id="agroup__group__ast_html_ga38c306d0987804f40a8bd191d950e9e7"><div class="ttname"><a href="group__group__ast.html#ga38c306d0987804f40a8bd191d950e9e7">metafor_ast::kid</a></div><div class="ttdeci">pure integer function, public kid(id, i)</div><div class="ttdoc">Returns a child of a node.</div><div class="ttdef"><b>Definition</b> <a href="#l00954">metafor_ast.f90:955</a></div></div>
-<div class="ttc" id="agroup__group__ast_html_ga54c195ab5eae615b7aaebece6ca24825"><div class="ttname"><a href="group__group__ast.html#ga54c195ab5eae615b7aaebece6ca24825">metafor_ast::node_count</a></div><div class="ttdeci">pure integer function, public node_count()</div><div class="ttdoc">Returns the number of nodes created.</div><div class="ttdef"><b>Definition</b> <a href="#l00964">metafor_ast.f90:965</a></div></div>
-<div class="ttc" id="agroup__group__ast_html_ga5ad6a6fb91b5a7c1af2a551ee75a2ff9"><div class="ttname"><a href="group__group__ast.html#ga5ad6a6fb91b5a7c1af2a551ee75a2ff9">metafor_ast::reset_nodes</a></div><div class="ttdeci">subroutine, public reset_nodes()</div><div class="ttdoc">Forgets every node.</div><div class="ttdef"><b>Definition</b> <a href="#l00974">metafor_ast.f90:975</a></div></div>
+<div class="ttc" id="agroup__group__ast_html_ga38c306d0987804f40a8bd191d950e9e7"><div class="ttname"><a href="group__group__ast.html#ga38c306d0987804f40a8bd191d950e9e7">metafor_ast::kid</a></div><div class="ttdeci">pure integer function, public kid(id, i)</div><div class="ttdoc">Returns a child of a node.</div><div class="ttdef"><b>Definition</b> <a href="#l00960">metafor_ast.f90:961</a></div></div>
+<div class="ttc" id="agroup__group__ast_html_ga54c195ab5eae615b7aaebece6ca24825"><div class="ttname"><a href="group__group__ast.html#ga54c195ab5eae615b7aaebece6ca24825">metafor_ast::node_count</a></div><div class="ttdeci">pure integer function, public node_count()</div><div class="ttdoc">Returns the number of nodes created.</div><div class="ttdef"><b>Definition</b> <a href="#l00971">metafor_ast.f90:972</a></div></div>
+<div class="ttc" id="agroup__group__ast_html_ga5ad6a6fb91b5a7c1af2a551ee75a2ff9"><div class="ttname"><a href="group__group__ast.html#ga5ad6a6fb91b5a7c1af2a551ee75a2ff9">metafor_ast::reset_nodes</a></div><div class="ttdeci">subroutine, public reset_nodes()</div><div class="ttdoc">Forgets every node.</div><div class="ttdef"><b>Definition</b> <a href="#l00981">metafor_ast.f90:982</a></div></div>
 <div class="ttc" id="agroup__group__ast_html_ga79b9d233dc246b2785285b3d56559b11"><div class="ttname"><a href="group__group__ast.html#ga79b9d233dc246b2785285b3d56559b11">metafor_ast::new_node</a></div><div class="ttdeci">integer function, public new_node(kind, line, col)</div><div class="ttdoc">Creates a node and returns its id.</div><div class="ttdef"><b>Definition</b> <a href="#l00855">metafor_ast.f90:856</a></div></div>
-<div class="ttc" id="agroup__group__ast_html_gac9de7d12e4373245d6e6aadc5e1a84ac"><div class="ttname"><a href="group__group__ast.html#gac9de7d12e4373245d6e6aadc5e1a84ac">metafor_ast::nkids</a></div><div class="ttdeci">pure integer function, public nkids(id)</div><div class="ttdoc">Returns the number of children of a node.</div><div class="ttdef"><b>Definition</b> <a href="#l00939">metafor_ast.f90:940</a></div></div>
-<div class="ttc" id="agroup__group__ast_html_gafe72ab17549294b23b83f1af8c0c0e14"><div class="ttname"><a href="group__group__ast.html#gafe72ab17549294b23b83f1af8c0c0e14">metafor_ast::add_kid</a></div><div class="ttdeci">subroutine, public add_kid(parent, child)</div><div class="ttdoc">Appends a child to a node.</div><div class="ttdef"><b>Definition</b> <a href="#l00917">metafor_ast.f90:918</a></div></div>
+<div class="ttc" id="agroup__group__ast_html_gac9de7d12e4373245d6e6aadc5e1a84ac"><div class="ttname"><a href="group__group__ast.html#gac9de7d12e4373245d6e6aadc5e1a84ac">metafor_ast::nkids</a></div><div class="ttdeci">pure integer function, public nkids(id)</div><div class="ttdoc">Returns the number of children of a node.</div><div class="ttdef"><b>Definition</b> <a href="#l00944">metafor_ast.f90:945</a></div></div>
+<div class="ttc" id="agroup__group__ast_html_gafe72ab17549294b23b83f1af8c0c0e14"><div class="ttname"><a href="group__group__ast.html#gafe72ab17549294b23b83f1af8c0c0e14">metafor_ast::add_kid</a></div><div class="ttdeci">subroutine, public add_kid(parent, child)</div><div class="ttdoc">Appends a child to a node.</div><div class="ttdef"><b>Definition</b> <a href="#l00920">metafor_ast.f90:921</a></div></div>
 <div class="ttc" id="agroup__group__base_html_ga23991810157c807621fbb3b69e67fc69"><div class="ttname"><a href="group__group__base.html#ga23991810157c807621fbb3b69e67fc69">metafor_base::i8</a></div><div class="ttdeci">integer, parameter, public i8</div><div class="ttdoc">Kind of 64-bit integers (int64).</div><div class="ttdef"><b>Definition</b> <a href="metafor__base_8f90_source.html#l00076">metafor_base.f90:76</a></div></div>
 <div class="ttc" id="agroup__group__base_html_ga37f621cb71613ec9ece912e437d2ff97"><div class="ttname"><a href="group__group__base.html#ga37f621cb71613ec9ece912e437d2ff97">metafor_base::dp</a></div><div class="ttdeci">integer, parameter, public dp</div><div class="ttdoc">Kind of double precision reals (real64).</div><div class="ttdef"><b>Definition</b> <a href="metafor__base_8f90_source.html#l00076">metafor_base.f90:76</a></div></div>
 <div class="ttc" id="astructmetafor__ast_1_1node__t_html"><div class="ttname"><a href="structmetafor__ast_1_1node__t.html">metafor_ast::node_t</a></div><div class="ttdoc">A node of the syntax tree.</div><div class="ttdef"><b>Definition</b> <a href="#l00815">metafor_ast.f90:815</a></div></div>

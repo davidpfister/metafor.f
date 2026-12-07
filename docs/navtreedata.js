@@ -32,16 +32,17 @@ var NAVTREE =
         [ "Building", "index.html#autotoc_md4", [
           [ "Get the code", "index.html#autotoc_md5", null ],
           [ "Build with fpm", "index.html#autotoc_md6", null ],
-          [ "Build with Visual Studio 2019", "index.html#autotoc_md7", null ]
+          [ "Use metafor in an fpm project", "index.html#autotoc_md7", null ],
+          [ "Build with Visual Studio 2019", "index.html#autotoc_md8", null ]
         ] ]
       ] ],
-      [ "Quick Start", "index.html#autotoc_md8", [
-        [ "CLI", "index.html#autotoc_md9", null ],
-        [ "Runtime API", "index.html#autotoc_md10", null ],
-        [ "Examples", "index.html#autotoc_md11", null ]
+      [ "Quick Start", "index.html#autotoc_md9", [
+        [ "CLI", "index.html#autotoc_md10", null ],
+        [ "Runtime API", "index.html#autotoc_md11", null ],
+        [ "Examples", "index.html#autotoc_md12", null ]
       ] ],
-      [ "Contributing", "index.html#autotoc_md12", null ],
-      [ "License", "index.html#autotoc_md13", null ]
+      [ "Contributing", "index.html#autotoc_md13", null ],
+      [ "License", "index.html#autotoc_md14", null ]
     ] ],
     [ "Documentation", "pages.html", "pages" ],
     [ "API", "topics.html", "topics" ],
@@ -53,7 +54,7 @@ var NAVTREEINDEX =
 [
 "cheatsheet.html",
 "group__group__lexer.html#gaf1044ada8ff015d563494ea21a539a6e",
-"topics.html"
+"structmetafor__text__buffer_1_1text__buffer__t.html#aa6c87f93c92e4c9d3b919e1539a3c93b"
 ];
 
 const SYNCONMSG = 'click to disable panel synchronization';

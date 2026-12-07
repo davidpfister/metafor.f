@@ -22,6 +22,7 @@ var searchData=
   ['prockind_5fmodule_5fprocedure_19',['prockind_module_procedure',['../group__group__model.html#ga95aa59a4bc0968e0d6469bd8594f9205',1,'metafor_model']]],
   ['prockind_5fsubroutine_20',['prockind_subroutine',['../group__group__model.html#ga160d48e03229e5d99b5c1d452c13b8e1',1,'metafor_model']]],
   ['project_21',['About the Project',['../index.html#autotoc_md1',1,'']]],
-  ['public_5fcomponents_22',['public_components',['../structmetafor__model_1_1model__t.html#a6c6d1361f03f294aea3e7de66862f21b',1,'metafor_model::model_t']]],
-  ['put_23',['put',['../structmetafor__text__buffer_1_1text__buffer__t.html#aa6c87f93c92e4c9d3b919e1539a3c93b',1,'metafor_text_buffer::text_buffer_t::put()'],['../group__group__text__buffer.html#ga472e8e9fc6ee4b637ab26ee2fb2d2ee1',1,'metafor_text_buffer::put()']]]
+  ['project_22',['Use metafor in an fpm project',['../index.html#autotoc_md7',1,'']]],
+  ['public_5fcomponents_23',['public_components',['../structmetafor__model_1_1model__t.html#a6c6d1361f03f294aea3e7de66862f21b',1,'metafor_model::model_t']]],
+  ['put_24',['put',['../structmetafor__text__buffer_1_1text__buffer__t.html#aa6c87f93c92e4c9d3b919e1539a3c93b',1,'metafor_text_buffer::text_buffer_t::put()'],['../group__group__text__buffer.html#ga472e8e9fc6ee4b637ab26ee2fb2d2ee1',1,'metafor_text_buffer::put()']]]
 ];

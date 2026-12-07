@@ -141,7 +141,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('usage.html',''
 <div class="contents">
 <div class="textblock"><p><a class="anchor" id="md__c_1_2_users_2_david_pfister_2_git_hub_2sandbox_2metafor_8f_2_8dox_2articles_2usage"></a></p>
 <p>This page goes through the whole workflow: write a module, generate its reflection code, build the program, then use the runtime API.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md28"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md29"></a>
 1. Write the types</h1>
 <p>Reflection works on public types of modules. Here is a small module:</p>
 <div class="fragment"><div class="line"><span class="keyword">module</span> shapes</div>
@@ -168,7 +168,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('usage.html',''
 <div class="line">    <span class="comment">! ... interfaces and procedures</span></div>
 <div class="line"><span class="keyword">end module</span></div>
 </div><!-- fragment --><p>Nothing in this module refers to metafor.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md29"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md30"></a>
 2. Generate the reflection code</h1>
 <p>Run the <span class="tt">metafor</span> executable on the sources. It accepts source files, folders (searched recursively for free-form sources, skipping hidden folders and <span class="tt">build/</span>) and <span class="tt">fpm.toml</span> manifests (the source folders of the package):</p>
 <div class="fragment"><div class="line">metafor -o src/generated src/user</div>
@@ -183,7 +183,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('usage.html',''
 <p>To reflect only some types, give patterns in <span class="tt">module::type</span> form, where <span class="tt">*</span> stands for any characters and <span class="tt">?</span> for one. A pattern without <span class="tt">::</span> matches module names:</p>
 <div class="fragment"><div class="line">metafor -o src/generated --include &#39;shapes::*&#39; --exclude &#39;*::*_impl&#39; src/</div>
 <div class="line">metafor --list src/                  # print the types that would be reflected</div>
-</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md30"></a>
+</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md31"></a>
 3. Build</h1>
 <p>Compile the generated folder together with your sources and the <span class="tt">metafor</span> library. With fpm, add metafor as a dependency and keep the generated folder under the library's <span class="tt">source-dir</span>:</p>
 <div class="fragment"><div class="line">name = &quot;myapp&quot;</div>
@@ -197,9 +197,9 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('usage.html',''
 </div><!-- fragment --><p>The generated submodules belong to the module <span class="tt">metafor</span>, which comes from the dependency, and they <span class="tt">use</span> your modules, so fpm orders the compilation by itself.</p>
 <p>To make sure the generated code is not stale, run the check in continuous integration. It writes nothing, lists the files that would change, and exits with status 1 when some would:</p>
 <div class="fragment"><div class="line">metafor --check -o src/generated src/user</div>
-</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md31"></a>
+</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md32"></a>
 4. Use the runtime API</h1>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md32"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md33"></a>
 Types</h2>
 <div class="fragment"><div class="line"><span class="keywordtype">use </span>metafor</div>
 <div class="line"><span class="keywordtype">use </span>shapes, <span class="keywordtype">only</span>: circle_t, dp</div>
@@ -212,13 +212,13 @@ Types</h2>
 <div class="line">print <span class="stringliteral">&#39;(l1)&#39;</span>, <a class="code hl_function" href="group__group__runtime.html#ga12e741f9c6fb0416a8329b9aedca0e22">is_registered</a>(c)               <span class="comment">! T</span></div>
 <div class="line">print <span class="stringliteral">&#39;(*(a,1x))&#39;</span>, <a class="code hl_function" href="group__group__runtime.html#ga72ea8c7cf4868139ba103208963da5fd">registered_types</a>()        <span class="comment">! every reflected type, module::type</span></div>
 
-<div class="ttc" id="agroup__group__runtime_html_ga12e741f9c6fb0416a8329b9aedca0e22"><div class="ttname"><a href="group__group__runtime.html#ga12e741f9c6fb0416a8329b9aedca0e22">metafor::is_registered</a></div><div class="ttdeci">logical function, public is_registered(obj)</div><div class="ttdoc">Tests whether the dynamic type of an object is reflected.</div><div class="ttdef"><b>Definition</b> <a href="metafor_8f90_source.html#l00590">metafor.f90:591</a></div></div>
-<div class="ttc" id="agroup__group__runtime_html_ga3b1df31aed835d18865665aed66057d8"><div class="ttname"><a href="group__group__runtime.html#ga3b1df31aed835d18865665aed66057d8">metafor::extends_type</a></div><div class="ttdeci">logical function, public extends_type(obj, name)</div><div class="ttdoc">Tests whether the dynamic type of an object is a given type or extends it.</div><div class="ttdef"><b>Definition</b> <a href="metafor_8f90_source.html#l00608">metafor.f90:609</a></div></div>
-<div class="ttc" id="agroup__group__runtime_html_ga4fc554de659660403752b8b30a382737"><div class="ttname"><a href="group__group__runtime.html#ga4fc554de659660403752b8b30a382737">metafor::qualified_type_name</a></div><div class="ttdeci">character(:) function, allocatable, public qualified_type_name(obj)</div><div class="ttdoc">Returns the qualified name of the dynamic type of an object.</div><div class="ttdef"><b>Definition</b> <a href="metafor_8f90_source.html#l00523">metafor.f90:524</a></div></div>
-<div class="ttc" id="agroup__group__runtime_html_ga72ea8c7cf4868139ba103208963da5fd"><div class="ttname"><a href="group__group__runtime.html#ga72ea8c7cf4868139ba103208963da5fd">metafor::registered_types</a></div><div class="ttdeci">character(:) function, dimension(:), allocatable, public registered_types()</div><div class="ttdoc">Returns the names of every reflected type.</div><div class="ttdef"><b>Definition</b> <a href="metafor_8f90_source.html#l00632">metafor.f90:633</a></div></div>
+<div class="ttc" id="agroup__group__runtime_html_ga12e741f9c6fb0416a8329b9aedca0e22"><div class="ttname"><a href="group__group__runtime.html#ga12e741f9c6fb0416a8329b9aedca0e22">metafor::is_registered</a></div><div class="ttdeci">logical function, public is_registered(obj)</div><div class="ttdoc">Tests whether the dynamic type of an object is reflected.</div><div class="ttdef"><b>Definition</b> <a href="metafor_8f90_source.html#l00598">metafor.f90:599</a></div></div>
+<div class="ttc" id="agroup__group__runtime_html_ga3b1df31aed835d18865665aed66057d8"><div class="ttname"><a href="group__group__runtime.html#ga3b1df31aed835d18865665aed66057d8">metafor::extends_type</a></div><div class="ttdeci">logical function, public extends_type(obj, name)</div><div class="ttdoc">Tests whether the dynamic type of an object is a given type or extends it.</div><div class="ttdef"><b>Definition</b> <a href="metafor_8f90_source.html#l00617">metafor.f90:618</a></div></div>
+<div class="ttc" id="agroup__group__runtime_html_ga4fc554de659660403752b8b30a382737"><div class="ttname"><a href="group__group__runtime.html#ga4fc554de659660403752b8b30a382737">metafor::qualified_type_name</a></div><div class="ttdeci">character(:) function, allocatable, public qualified_type_name(obj)</div><div class="ttdoc">Returns the qualified name of the dynamic type of an object.</div><div class="ttdef"><b>Definition</b> <a href="metafor_8f90_source.html#l00525">metafor.f90:526</a></div></div>
+<div class="ttc" id="agroup__group__runtime_html_ga72ea8c7cf4868139ba103208963da5fd"><div class="ttname"><a href="group__group__runtime.html#ga72ea8c7cf4868139ba103208963da5fd">metafor::registered_types</a></div><div class="ttdeci">character(:) function, dimension(:), allocatable, public registered_types()</div><div class="ttdoc">Returns the names of every reflected type.</div><div class="ttdef"><b>Definition</b> <a href="metafor_8f90_source.html#l00643">metafor.f90:644</a></div></div>
 <div class="ttc" id="agroup__group__runtime_html_gabd741af71d31d6198f4df03fe16e6d34"><div class="ttname"><a href="group__group__runtime.html#gabd741af71d31d6198f4df03fe16e6d34">metafor::type_name</a></div><div class="ttdeci">character(:) function, allocatable, public type_name(obj)</div><div class="ttdoc">Returns the name of the dynamic type of an object.</div><div class="ttdef"><b>Definition</b> <a href="metafor_8f90_source.html#l00494">metafor.f90:495</a></div></div>
 </div><!-- fragment --><p><span class="tt">type_name</span> also works on intrinsic values: it returns <span class="tt">integer</span>, <span class="tt">real</span>, <span class="tt">complex</span>, <span class="tt">logical</span> or <span class="tt">character</span>, and <span class="tt">''</span> for a type that is not reflected.</p>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md33"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md34"></a>
 Fields</h2>
 <p><span class="tt">fields</span> describes the public components, inherited ones first:</p>
 <div class="fragment"><div class="line"><span class="keywordtype">type</span>(field_info), <span class="keywordtype">allocatable</span> :: f(:)</div>
@@ -230,7 +230,7 @@ Fields</h2>
 <div class="line"><span class="keywordflow">end do</span>                                <span class="comment">! real(dp) :: center(2) = 0</span></div>
 <div class="line">                                      <span class="comment">! real(dp) :: radius = 1</span></div>
 
-<div class="ttc" id="agroup__group__runtime_html_ga1172289c28125031f2254fd4f3f0e56f"><div class="ttname"><a href="group__group__runtime.html#ga1172289c28125031f2254fd4f3f0e56f">metafor::fields</a></div><div class="ttdeci">type(field_info) function, dimension(:), allocatable, public fields(obj)</div><div class="ttdoc">Returns the fields of an object.</div><div class="ttdef"><b>Definition</b> <a href="metafor_8f90_source.html#l00658">metafor.f90:659</a></div></div>
+<div class="ttc" id="agroup__group__runtime_html_ga1172289c28125031f2254fd4f3f0e56f"><div class="ttname"><a href="group__group__runtime.html#ga1172289c28125031f2254fd4f3f0e56f">metafor::fields</a></div><div class="ttdeci">type(field_info) function, dimension(:), allocatable, public fields(obj)</div><div class="ttdoc">Returns the fields of an object.</div><div class="ttdef"><b>Definition</b> <a href="metafor_8f90_source.html#l00671">metafor.f90:672</a></div></div>
 </div><!-- fragment --><p><span class="tt">get</span> returns a <span class="tt">value_t</span> that <b>points at</b> the component, so the object must be a <span class="tt">TARGET</span>. Read the value with <span class="tt">SELECT TYPE</span> on the pointer of its rank, or turn it into text with <span class="tt">value_text</span>:</p>
 <div class="fragment"><div class="line"><span class="keywordtype">type</span>(value_t) :: v</div>
 <div class="line"> </div>
@@ -243,7 +243,7 @@ Fields</h2>
 <div class="line">v = <a class="code hl_interface" href="interfacemetafor_1_1get.html">get</a>(c, <span class="stringliteral">&#39;center&#39;</span>)                  <span class="comment">! rank 1: v%r1</span></div>
 <div class="line">print <span class="stringliteral">&#39;(a)&#39;</span>, <a class="code hl_function" href="group__group__runtime.html#gaa2fc63dc0eb3e377509b308636c67960">value_text</a>(v)            <span class="comment">! real(2)</span></div>
 
-<div class="ttc" id="agroup__group__runtime_html_gaa2fc63dc0eb3e377509b308636c67960"><div class="ttname"><a href="group__group__runtime.html#gaa2fc63dc0eb3e377509b308636c67960">metafor::value_text</a></div><div class="ttdeci">character(:) function, allocatable, public value_text(v)</div><div class="ttdoc">Returns a short text for a value.</div><div class="ttdef"><b>Definition</b> <a href="metafor_8f90_source.html#l01381">metafor.f90:1382</a></div></div>
+<div class="ttc" id="agroup__group__runtime_html_gaa2fc63dc0eb3e377509b308636c67960"><div class="ttname"><a href="group__group__runtime.html#gaa2fc63dc0eb3e377509b308636c67960">metafor::value_text</a></div><div class="ttdeci">character(:) function, allocatable, public value_text(v)</div><div class="ttdoc">Returns a short text for a value.</div><div class="ttdef"><b>Definition</b> <a href="metafor_8f90_source.html#l01441">metafor.f90:1442</a></div></div>
 <div class="ttc" id="ainterfacemetafor_1_1get_html"><div class="ttname"><a href="interfacemetafor_1_1get.html">metafor::get</a></div><div class="ttdoc">Returns a field of an object, by name or by position.</div><div class="ttdef"><b>Definition</b> <a href="metafor_8f90_source.html#l00446">metafor.f90:446</a></div></div>
 </div><!-- fragment --><p>When the component is an unallocated allocatable or a disassociated pointer, <span class="tt">vdefined</span> is <span class="tt">.false.</span>. <span class="tt">get</span> also accepts a position, in the order of <span class="tt">fields</span>: <span class="tt">v = get(c, 3)</span>.</p>
 <p><span class="tt">set</span> stores a value of the component's type, kind and rank by intrinsic assignment:</p>
@@ -251,8 +251,8 @@ Fields</h2>
 <div class="line"><span class="keyword">call </span><a class="code hl_function" href="group__group__runtime.html#ga69c9570d50dabeb0960e4a986abe341b">set</a>(c, <span class="stringliteral">&#39;center&#39;</span>, [1.0_dp, 2.0_dp])</div>
 <div class="line"><span class="keyword">call </span><a class="code hl_function" href="group__group__runtime.html#ga69c9570d50dabeb0960e4a986abe341b">set</a>(c, <span class="stringliteral">&#39;label&#39;</span>, <span class="stringliteral">&#39;unit circle&#39;</span>)</div>
 
-<div class="ttc" id="agroup__group__runtime_html_ga69c9570d50dabeb0960e4a986abe341b"><div class="ttname"><a href="group__group__runtime.html#ga69c9570d50dabeb0960e4a986abe341b">metafor::set</a></div><div class="ttdeci">subroutine, public set(obj, name, value, stat)</div><div class="ttdoc">Sets a field of an object, by name.</div><div class="ttdef"><b>Definition</b> <a href="metafor_8f90_source.html#l00817">metafor.f90:818</a></div></div>
-</div><!-- fragment --><h2 class="doxsection"><a class="anchor" id="autotoc_md34"></a>
+<div class="ttc" id="agroup__group__runtime_html_ga69c9570d50dabeb0960e4a986abe341b"><div class="ttname"><a href="group__group__runtime.html#ga69c9570d50dabeb0960e4a986abe341b">metafor::set</a></div><div class="ttdeci">subroutine, public set(obj, name, value, stat)</div><div class="ttdoc">Sets a field of an object, by name.</div><div class="ttdef"><b>Definition</b> <a href="metafor_8f90_source.html#l00842">metafor.f90:843</a></div></div>
+</div><!-- fragment --><h2 class="doxsection"><a class="anchor" id="autotoc_md35"></a>
 Bindings</h2>
 <p><span class="tt">invoke</span> calls a subroutine binding, and <span class="tt">evaluate</span> a function binding. The arguments after the passed object can have any type and rank, and they are matched to the binding's dummy arguments by position:</p>
 <div class="fragment"><div class="line"><span class="keywordtype">class</span>(*), <span class="keywordtype">allocatable</span> :: a, pts(:)</div>
@@ -264,7 +264,7 @@ Bindings</h2>
 <div class="line"><span class="keyword">call </span><a class="code hl_interface" href="interfacemetafor_1_1evaluate.html">evaluate</a>(c, <span class="stringliteral">&#39;area&#39;</span>, a)               <span class="comment">! a = c%area()</span></div>
 <div class="line"><span class="keyword">call </span><a class="code hl_interface" href="interfacemetafor_1_1evaluate.html">evaluate</a>(c, <span class="stringliteral">&#39;center_copy&#39;</span>, pts)      <span class="comment">! an array result</span></div>
 
-<div class="ttc" id="agroup__group__runtime_html_ga2fbb680680d57c75f2eaf188dc1350fa"><div class="ttname"><a href="group__group__runtime.html#ga2fbb680680d57c75f2eaf188dc1350fa">metafor::invoke</a></div><div class="ttdeci">subroutine, public invoke(obj, name, a1, a2, a3, a4, a5, a6, a7, a8, stat)</div><div class="ttdoc">Calls a subroutine binding by name.</div><div class="ttdef"><b>Definition</b> <a href="metafor_8f90_source.html#l00924">metafor.f90:925</a></div></div>
+<div class="ttc" id="agroup__group__runtime_html_ga2fbb680680d57c75f2eaf188dc1350fa"><div class="ttname"><a href="group__group__runtime.html#ga2fbb680680d57c75f2eaf188dc1350fa">metafor::invoke</a></div><div class="ttdeci">subroutine, public invoke(obj, name, a1, a2, a3, a4, a5, a6, a7, a8, stat)</div><div class="ttdoc">Calls a subroutine binding by name.</div><div class="ttdef"><b>Definition</b> <a href="metafor_8f90_source.html#l00955">metafor.f90:956</a></div></div>
 <div class="ttc" id="ainterfacemetafor_1_1evaluate_html"><div class="ttname"><a href="interfacemetafor_1_1evaluate.html">metafor::evaluate</a></div><div class="ttdoc">Calls a function binding by name and returns its result.</div><div class="ttdef"><b>Definition</b> <a href="metafor_8f90_source.html#l00472">metafor.f90:472</a></div></div>
 </div><!-- fragment --><p>Points to keep in mind:</p>
 <ul>
@@ -274,7 +274,7 @@ Bindings</h2>
 <li>The result variable of <span class="tt">evaluate</span> is <span class="tt">CLASS(*), ALLOCATABLE</span> and must have the rank of the function result. A <span class="tt">POINTER</span> result is copied.</li>
 <li><span class="tt">bindings(c)</span> tells which bindings can be called (<span class="tt">callable</span>) and how many arguments they take (<span class="tt">min_args</span>, <span class="tt">max_args</span>).</li>
 </ul>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md35"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md36"></a>
 Errors</h2>
 <p>Every procedure that can fail takes an optional <span class="tt">stat</span> argument, given by keyword. With <span class="tt">stat</span>, the call returns a <span class="tt">META_*</span> code; without it, a failure stops the program with a message such as <span class="tt">metafor: invoke "resize": no such binding</span>. <span class="tt">get</span> is the exception: it never stops, and returns an undefined value instead.</p>
 <div class="fragment"><div class="line"><span class="keywordtype">integer</span> :: st</div>
@@ -283,7 +283,7 @@ Errors</h2>
 <div class="line"><span class="keyword">call </span><a class="code hl_function" href="group__group__runtime.html#ga2fbb680680d57c75f2eaf188dc1350fa">invoke</a>(c, <span class="stringliteral">&#39;move&#39;</span>, <span class="stringliteral">&#39;left&#39;</span>, stat=st)   <span class="comment">! st = META_BAD_ARGUMENTS</span></div>
 <div class="line"><span class="keyword">call </span><a class="code hl_interface" href="interfacemetafor_1_1evaluate.html">evaluate</a>(c, <span class="stringliteral">&#39;grow&#39;</span>, a, stat=st)      <span class="comment">! st = META_NOT_CALLABLE (a subroutine)</span></div>
 
-</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md36"></a>
+</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md37"></a>
 5. Inspect what metafor sees</h1>
 <p>The <span class="tt">metafor-ast</span> executable prints what the front end and the model make of a set of sources. Use it to find out why a type or a binding is not reflected:</p>
 <div class="fragment"><div class="line">metafor-ast --list src/          # the files the inputs name</div>

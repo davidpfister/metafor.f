@@ -149,7 +149,7 @@ Introduction</h1>
 <h2 class="doxsection"><a class="anchor" id="autotoc_md1"></a>
 About the Project</h2>
 <center> </center><center> <img src="https://github.com/davidpfister/metafor.f/blob/master/.dox/images/logo.png?raw=true" alt="" width="300" height="300" class="inline"/> </center><center> </center><blockquote class="doxtable">
-<p><b>Status:</b> early work in progress. The front end, the semantic model, the runtime API and the generator that writes the reflection code work; build integration is next. </p>
+<p><b>Status:</b> early work in progress. The front end, the semantic model, the runtime API, the generator that writes the reflection code and a simple fpm integration (response files) work. </p>
 </blockquote>
 <p>Fortran has no reflection: a program cannot list the components of a derived type, look one up by name, or generate code from a type's definition. metafor adds this as a code-generation step:</p>
 <ol type="1">
@@ -183,11 +183,11 @@ About the Project</h2>
 <div class="line"><span class="keyword">call </span><a class="code hl_function" href="group__group__runtime.html#gaa51f419c6f337d9ca19bad48184707e5">create</a>(<span class="stringliteral">&quot;circle_t&quot;</span>, obj)       <span class="comment">! an object made from a type name</span></div>
 <div class="line"><span class="keyword">call </span><a class="code hl_function" href="group__group__runtime.html#gaa51f419c6f337d9ca19bad48184707e5">create</a>(<span class="stringliteral">&quot;circle_t&quot;</span>, obj, 2.0_dp)   <span class="comment">! through the custom constructor</span></div>
 
-<div class="ttc" id="agroup__group__runtime_html_ga2fbb680680d57c75f2eaf188dc1350fa"><div class="ttname"><a href="group__group__runtime.html#ga2fbb680680d57c75f2eaf188dc1350fa">metafor::invoke</a></div><div class="ttdeci">subroutine, public invoke(obj, name, a1, a2, a3, a4, a5, a6, a7, a8, stat)</div><div class="ttdoc">Calls a subroutine binding by name.</div><div class="ttdef"><b>Definition</b> <a href="metafor_8f90_source.html#l00924">metafor.f90:925</a></div></div>
-<div class="ttc" id="agroup__group__runtime_html_ga3b1df31aed835d18865665aed66057d8"><div class="ttname"><a href="group__group__runtime.html#ga3b1df31aed835d18865665aed66057d8">metafor::extends_type</a></div><div class="ttdeci">logical function, public extends_type(obj, name)</div><div class="ttdoc">Tests whether the dynamic type of an object is a given type or extends it.</div><div class="ttdef"><b>Definition</b> <a href="metafor_8f90_source.html#l00608">metafor.f90:609</a></div></div>
-<div class="ttc" id="agroup__group__runtime_html_ga69c9570d50dabeb0960e4a986abe341b"><div class="ttname"><a href="group__group__runtime.html#ga69c9570d50dabeb0960e4a986abe341b">metafor::set</a></div><div class="ttdeci">subroutine, public set(obj, name, value, stat)</div><div class="ttdoc">Sets a field of an object, by name.</div><div class="ttdef"><b>Definition</b> <a href="metafor_8f90_source.html#l00817">metafor.f90:818</a></div></div>
-<div class="ttc" id="agroup__group__runtime_html_ga80e67c035a6033d54c895b6faf25ac85"><div class="ttname"><a href="group__group__runtime.html#ga80e67c035a6033d54c895b6faf25ac85">metafor::field_names</a></div><div class="ttdeci">character(:) function, dimension(:), allocatable, public field_names(obj)</div><div class="ttdoc">Returns the names of the fields of an object.</div><div class="ttdef"><b>Definition</b> <a href="metafor_8f90_source.html#l00694">metafor.f90:695</a></div></div>
-<div class="ttc" id="agroup__group__runtime_html_gaa51f419c6f337d9ca19bad48184707e5"><div class="ttname"><a href="group__group__runtime.html#gaa51f419c6f337d9ca19bad48184707e5">metafor::create</a></div><div class="ttdeci">subroutine, public create(name, res, a1, a2, a3, a4, a5, a6, a7, a8, stat)</div><div class="ttdoc">Creates an object of a type given by name.</div><div class="ttdef"><b>Definition</b> <a href="metafor_8f90_source.html#l00985">metafor.f90:986</a></div></div>
+<div class="ttc" id="agroup__group__runtime_html_ga2fbb680680d57c75f2eaf188dc1350fa"><div class="ttname"><a href="group__group__runtime.html#ga2fbb680680d57c75f2eaf188dc1350fa">metafor::invoke</a></div><div class="ttdeci">subroutine, public invoke(obj, name, a1, a2, a3, a4, a5, a6, a7, a8, stat)</div><div class="ttdoc">Calls a subroutine binding by name.</div><div class="ttdef"><b>Definition</b> <a href="metafor_8f90_source.html#l00955">metafor.f90:956</a></div></div>
+<div class="ttc" id="agroup__group__runtime_html_ga3b1df31aed835d18865665aed66057d8"><div class="ttname"><a href="group__group__runtime.html#ga3b1df31aed835d18865665aed66057d8">metafor::extends_type</a></div><div class="ttdeci">logical function, public extends_type(obj, name)</div><div class="ttdoc">Tests whether the dynamic type of an object is a given type or extends it.</div><div class="ttdef"><b>Definition</b> <a href="metafor_8f90_source.html#l00617">metafor.f90:618</a></div></div>
+<div class="ttc" id="agroup__group__runtime_html_ga69c9570d50dabeb0960e4a986abe341b"><div class="ttname"><a href="group__group__runtime.html#ga69c9570d50dabeb0960e4a986abe341b">metafor::set</a></div><div class="ttdeci">subroutine, public set(obj, name, value, stat)</div><div class="ttdoc">Sets a field of an object, by name.</div><div class="ttdef"><b>Definition</b> <a href="metafor_8f90_source.html#l00842">metafor.f90:843</a></div></div>
+<div class="ttc" id="agroup__group__runtime_html_ga80e67c035a6033d54c895b6faf25ac85"><div class="ttname"><a href="group__group__runtime.html#ga80e67c035a6033d54c895b6faf25ac85">metafor::field_names</a></div><div class="ttdeci">character(:) function, dimension(:), allocatable, public field_names(obj)</div><div class="ttdoc">Returns the names of the fields of an object.</div><div class="ttdef"><b>Definition</b> <a href="metafor_8f90_source.html#l00711">metafor.f90:712</a></div></div>
+<div class="ttc" id="agroup__group__runtime_html_gaa51f419c6f337d9ca19bad48184707e5"><div class="ttname"><a href="group__group__runtime.html#gaa51f419c6f337d9ca19bad48184707e5">metafor::create</a></div><div class="ttdeci">subroutine, public create(name, res, a1, a2, a3, a4, a5, a6, a7, a8, stat)</div><div class="ttdoc">Creates an object of a type given by name.</div><div class="ttdef"><b>Definition</b> <a href="metafor_8f90_source.html#l01018">metafor.f90:1019</a></div></div>
 <div class="ttc" id="agroup__group__runtime_html_gabd741af71d31d6198f4df03fe16e6d34"><div class="ttname"><a href="group__group__runtime.html#gabd741af71d31d6198f4df03fe16e6d34">metafor::type_name</a></div><div class="ttdeci">character(:) function, allocatable, public type_name(obj)</div><div class="ttdoc">Returns the name of the dynamic type of an object.</div><div class="ttdef"><b>Definition</b> <a href="metafor_8f90_source.html#l00494">metafor.f90:495</a></div></div>
 <div class="ttc" id="ainterfacemetafor_1_1evaluate_html"><div class="ttname"><a href="interfacemetafor_1_1evaluate.html">metafor::evaluate</a></div><div class="ttdoc">Calls a function binding by name and returns its result.</div><div class="ttdef"><b>Definition</b> <a href="metafor_8f90_source.html#l00472">metafor.f90:472</a></div></div>
 <div class="ttc" id="ainterfacemetafor_1_1get_html"><div class="ttname"><a href="interfacemetafor_1_1get.html">metafor::get</a></div><div class="ttdoc">Returns a field of an object, by name or by position.</div><div class="ttdef"><b>Definition</b> <a href="metafor_8f90_source.html#l00446">metafor.f90:446</a></div></div>
@@ -227,10 +227,29 @@ Build with fpm</h4>
 <div class="line">fpm test</div>
 <div class="line">fpm run metafor-ast -- --model src         # semantic model of the library</div>
 <div class="line">fpm run metafor -- -o src/generated src/   # write the reflection code</div>
+<div class="line">(fpm run metafor -- -o tests/runtime/src/generated tests/runtime/src/)</div>
 <div class="line">(cd tests/runtime &amp;&amp; fpm test)             # runtime API end to end</div>
+<div class="line">(fpm run metafor -- -o examples/serialization/src/generated examples/serialization/src/)</div>
 <div class="line">(cd examples/serialization &amp;&amp; fpm run)     # JSON and XML serialization example</div>
 </div><!-- fragment --><p><span class="tt">metafor-ast</span> takes source files, folders (searched recursively for free-form sources, skipping hidden folders and <span class="tt">build/</span>) and <span class="tt">fpm.toml</span> manifests (the package's source folders); <span class="tt">--list</span> prints the files found. The front end does not expand preprocessor macros (it skips <span class="tt">#</span> lines with a warning), so sources written with macros, such as this repository's executables and tests, are not parsed.</p>
 <p><span class="tt">metafor</span> takes the same inputs and writes the reflection code of their public types to a folder (<span class="tt">-o DIR</span>, default <span class="tt">generated</span>): one submodule per type and <span class="tt">registry.f90</span>, rewritten only when they change. Compile that folder with the user's sources and the <span class="tt">metafor</span> library. <span class="tt">--include</span> / <span class="tt">--exclude</span> select types by <span class="tt">module::type</span> patterns (<span class="tt">'shapes::*'</span>), <span class="tt">--list</span> prints the types, <span class="tt">--check</span> writes nothing and fails if the folder is out of date (for CI).</p>
+<h4 class="doxsection"><a class="anchor" id="autotoc_md7"></a>
+Use metafor in an fpm project</h4>
+<p>fpm has no pre-build hook, but a response file can run metafor before the build. Install the executable once, from the metafor folder:</p>
+<div class="fragment"><div class="line">fpm install                 # or fpm install --prefix DIR; put its bin folder on the PATH</div>
+</div><!-- fragment --><p>Then add an <span class="tt">fpm.rsp</span> file next to the project's <span class="tt">fpm.toml</span>:</p>
+<div class="fragment"><div class="line">@build</div>
+<div class="line">system metafor --quiet -o src/generated src/user</div>
+<div class="line">option build</div>
+<div class="line"> </div>
+<div class="line">@run</div>
+<div class="line">system metafor --quiet -o src/generated src/user</div>
+<div class="line">option run</div>
+<div class="line"> </div>
+<div class="line">@test</div>
+<div class="line">system metafor --quiet -o src/generated src/user</div>
+<div class="line">option test</div>
+</div><!-- fragment --><p>and build with <span class="tt">fpm @build</span>, <span class="tt">fpm @run</span> or <span class="tt">fpm @test</span> (arguments follow as usual: <span class="tt">fpm @run -- --verbose</span>). metafor rewrites only the files that change, so fpm recompiles only those. fpm goes on with the build when metafor fails, for example on a syntax error in <span class="tt">src/user</span>: read its messages. In CI, run <span class="tt">metafor --check -o src/generated src/user</span>, which exits with 1 when the generated folder is out of date. The <a href="https://github.com/davidpfister/metafor.f/tree/master/examples/serialization">serialization example</a> uses this file. In this repository, <span class="tt">fpm @generate</span> regenerates the code of the runtime tests and of the example with the metafor being developed.</p>
 <p>Building with ifort/ifx requires to specify the compiler name (gfortran by default) </p><div class="fragment"><div class="line">fpm build --compiler ifort</div>
 </div><!-- fragment --><p> Alternatively, the compiler can be set using fpm environment variables. </p><div class="fragment"><div class="line">set FPM_FC=ifort</div>
 </div><!-- fragment --><p>The settings to the cpp preprocessor are specified in the file.</p>
@@ -238,12 +257,12 @@ Build with fpm</h4>
 <div class="line">cpp.suffixes = [&quot;F90&quot;, &quot;f90&quot;]</div>
 <div class="line">cpp.macros = [&quot;_FPM&quot;]</div>
 </div><!-- fragment --><p> The <span class="tt">_FPM</span> macro is used to differentiate the build when compiling with <em>fpm</em> or <em>Visual Studio</em>. This is mostly present to adapt the hard coded paths that differs in both cases.</p>
-<h4 class="doxsection"><a class="anchor" id="autotoc_md7"></a>
+<h4 class="doxsection"><a class="anchor" id="autotoc_md8"></a>
 Build with Visual Studio 2019</h4>
 <p>The project was originally developed on Windows with Visual Studio 2019. The repo contains the solution file (<em>metafor.f.sln</em>) to get you started with Visual Studio 2019.</p>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md8"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md9"></a>
 Quick Start</h2>
-<h3 class="doxsection"><a class="anchor" id="autotoc_md9"></a>
+<h3 class="doxsection"><a class="anchor" id="autotoc_md10"></a>
 CLI</h3>
 <center></center><center><table class="markdownTable">
 <tr class="markdownTableHead">
@@ -271,7 +290,7 @@ CLI</h3>
 </table>
 </center><center></center><p>An input is a source file, a folder (searched recursively for <span class="tt">.f90</span>, <span class="tt">.f95</span>, <span class="tt">.f03</span>, <span class="tt">.f08</span>, <span class="tt">.f18</span> and <span class="tt">.f23</span> files, skipping hidden folders and <span class="tt">build/</span>) or an <span class="tt">fpm.toml</span>. The default output folder is <span class="tt">generated</span>.</p>
 <p>Patterns: <span class="tt">module::type</span>, with <span class="tt">*</span> for any characters and <span class="tt">?</span> for one. A pattern without <span class="tt">::</span> matches the module name. Patterns compare in lower case.</p>
-<h3 class="doxsection"><a class="anchor" id="autotoc_md10"></a>
+<h3 class="doxsection"><a class="anchor" id="autotoc_md11"></a>
 Runtime API</h3>
 <div class="fragment"><div class="line"><span class="keywordtype">use </span>metafor</div>
 </div><!-- fragment --><p>Print every field:</p>
@@ -280,8 +299,8 @@ Runtime API</h3>
 <div class="line">    print <span class="stringliteral">&#39;(a,&quot; = &quot;,a)&#39;</span>, f(i)%name, <a class="code hl_function" href="group__group__runtime.html#gaa2fc63dc0eb3e377509b308636c67960">value_text</a>(<a class="code hl_interface" href="interfacemetafor_1_1get.html">get</a>(obj, i))</div>
 <div class="line"><span class="keywordflow">end do</span></div>
 
-<div class="ttc" id="agroup__group__runtime_html_ga1172289c28125031f2254fd4f3f0e56f"><div class="ttname"><a href="group__group__runtime.html#ga1172289c28125031f2254fd4f3f0e56f">metafor::fields</a></div><div class="ttdeci">type(field_info) function, dimension(:), allocatable, public fields(obj)</div><div class="ttdoc">Returns the fields of an object.</div><div class="ttdef"><b>Definition</b> <a href="metafor_8f90_source.html#l00658">metafor.f90:659</a></div></div>
-<div class="ttc" id="agroup__group__runtime_html_gaa2fc63dc0eb3e377509b308636c67960"><div class="ttname"><a href="group__group__runtime.html#gaa2fc63dc0eb3e377509b308636c67960">metafor::value_text</a></div><div class="ttdeci">character(:) function, allocatable, public value_text(v)</div><div class="ttdoc">Returns a short text for a value.</div><div class="ttdef"><b>Definition</b> <a href="metafor_8f90_source.html#l01381">metafor.f90:1382</a></div></div>
+<div class="ttc" id="agroup__group__runtime_html_ga1172289c28125031f2254fd4f3f0e56f"><div class="ttname"><a href="group__group__runtime.html#ga1172289c28125031f2254fd4f3f0e56f">metafor::fields</a></div><div class="ttdeci">type(field_info) function, dimension(:), allocatable, public fields(obj)</div><div class="ttdoc">Returns the fields of an object.</div><div class="ttdef"><b>Definition</b> <a href="metafor_8f90_source.html#l00671">metafor.f90:672</a></div></div>
+<div class="ttc" id="agroup__group__runtime_html_gaa2fc63dc0eb3e377509b308636c67960"><div class="ttname"><a href="group__group__runtime.html#gaa2fc63dc0eb3e377509b308636c67960">metafor::value_text</a></div><div class="ttdeci">character(:) function, allocatable, public value_text(v)</div><div class="ttdoc">Returns a short text for a value.</div><div class="ttdef"><b>Definition</b> <a href="metafor_8f90_source.html#l01441">metafor.f90:1442</a></div></div>
 </div><!-- fragment --><p>Call only what can be called:</p>
 <div class="fragment"><div class="line">b = <a class="code hl_function" href="group__group__runtime.html#gaa2a17d951340fb7859a1dae1a4b2228d">bindings</a>(obj)</div>
 <div class="line"><span class="keywordflow">do</span> i = 1, <span class="keyword">size</span>(b)</div>
@@ -289,7 +308,7 @@ Runtime API</h3>
 <div class="line">        <span class="keyword">call </span><a class="code hl_function" href="group__group__runtime.html#ga2fbb680680d57c75f2eaf188dc1350fa">invoke</a>(obj, b(i)%name)</div>
 <div class="line"><span class="keywordflow">end do</span></div>
 
-<div class="ttc" id="agroup__group__runtime_html_gaa2a17d951340fb7859a1dae1a4b2228d"><div class="ttname"><a href="group__group__runtime.html#gaa2a17d951340fb7859a1dae1a4b2228d">metafor::bindings</a></div><div class="ttdeci">type(binding_info) function, dimension(:), allocatable, public bindings(obj)</div><div class="ttdoc">Returns the bindings of an object.</div><div class="ttdef"><b>Definition</b> <a href="metafor_8f90_source.html#l00852">metafor.f90:853</a></div></div>
+<div class="ttc" id="agroup__group__runtime_html_gaa2a17d951340fb7859a1dae1a4b2228d"><div class="ttname"><a href="group__group__runtime.html#gaa2a17d951340fb7859a1dae1a4b2228d">metafor::bindings</a></div><div class="ttdeci">type(binding_info) function, dimension(:), allocatable, public bindings(obj)</div><div class="ttdoc">Returns the bindings of an object.</div><div class="ttdef"><b>Definition</b> <a href="metafor_8f90_source.html#l00879">metafor.f90:880</a></div></div>
 <div class="ttc" id="agroup__group__runtime_html_gabfd32aac62f1da66bb89846d7a00ffdd"><div class="ttname"><a href="group__group__runtime.html#gabfd32aac62f1da66bb89846d7a00ffdd">metafor::binding_subroutine</a></div><div class="ttdeci">integer, parameter, public binding_subroutine</div><div class="ttdoc">Binding kind: a subroutine, called with invoke.</div><div class="ttdef"><b>Definition</b> <a href="metafor_8f90_source.html#l00185">metafor.f90:185</a></div></div>
 </div><!-- fragment --><p>Create an object from a type name, like C#'s <span class="tt">Activator.CreateInstance</span>. When the type's module has a custom constructor (a generic interface named after the type), the specific that matches the arguments is called. Without arguments, and with no specific that takes none, the object is default-initialized:</p>
 <div class="fragment"><div class="line"><span class="keywordtype">class</span>(*), <span class="keywordtype">allocatable</span> :: obj</div>
@@ -302,7 +321,7 @@ Runtime API</h3>
 <div class="line">d =&gt; <a class="code hl_function" href="group__group__runtime.html#ga01c22b6fee48ce61c030212ec62504eb">find_type</a>(<span class="stringliteral">&#39;circle_t&#39;</span>)</div>
 <div class="line"><span class="keywordflow">if</span> (<span class="keyword">allocated</span>(d%constructor)) print *, d%constructor%min_args, d%constructor%max_args</div>
 
-<div class="ttc" id="agroup__group__runtime_html_ga01c22b6fee48ce61c030212ec62504eb"><div class="ttname"><a href="group__group__runtime.html#ga01c22b6fee48ce61c030212ec62504eb">metafor::find_type</a></div><div class="ttdeci">class(type_descriptor) function, pointer, public find_type(name)</div><div class="ttdoc">Returns the descriptor of a type, by name.</div><div class="ttdef"><b>Definition</b> <a href="metafor_8f90_source.html#l00564">metafor.f90:565</a></div></div>
+<div class="ttc" id="agroup__group__runtime_html_ga01c22b6fee48ce61c030212ec62504eb"><div class="ttname"><a href="group__group__runtime.html#ga01c22b6fee48ce61c030212ec62504eb">metafor::find_type</a></div><div class="ttdeci">class(type_descriptor) function, pointer, public find_type(name)</div><div class="ttdoc">Returns the descriptor of a type, by name.</div><div class="ttdef"><b>Definition</b> <a href="metafor_8f90_source.html#l00570">metafor.f90:571</a></div></div>
 </div><!-- fragment --><p>Read a value of a known type:</p>
 <div class="fragment"><div class="line">v = <a class="code hl_interface" href="interfacemetafor_1_1get.html">get</a>(obj, <span class="stringliteral">&#39;radius&#39;</span>)</div>
 <div class="line"><span class="keywordflow">select type</span> (r =&gt; v%scalar)</div>
@@ -310,7 +329,7 @@ Runtime API</h3>
 <div class="line">    print *, r</div>
 <div class="line"><span class="keywordflow">end select</span></div>
 
-</div><!-- fragment --><h3 class="doxsection"><a class="anchor" id="autotoc_md11"></a>
+</div><!-- fragment --><h3 class="doxsection"><a class="anchor" id="autotoc_md12"></a>
 Examples</h3>
 <p><a href="https://github.com/davidpfister/metafor.f/tree/master/examples/serialization"><span class="tt">examples/serialization</span></a> writes any reflected type to JSON or XML and reads it back. It uses only <span class="tt">fields</span>, <span class="tt">get</span> and <span class="tt">set</span>; nothing in it is specific to the types it handles.</p>
 <div class="fragment"><div class="line"><span class="keywordtype">use </span>json_serializer, <span class="keywordtype">only</span>: to_json, from_json</div>
@@ -322,11 +341,11 @@ Examples</h3>
 <div class="fragment"><div class="line">cd examples/serialization</div>
 <div class="line">fpm run</div>
 </div><!-- fragment --><p>Its <a href="https://github.com/davidpfister/metafor.f/blob/master/examples/serialization/README.md">README</a> describes the layout, how to regenerate the reflection code and what is supported.</p>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md12"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md13"></a>
 Contributing</h2>
 <p>Contributions are what make the open source community such an amazing place to learn, inspire, and create. Any contributions you make are <b>greatly appreciated</b>. So, thank you for considering contributing to <em>metafor.f</em>. Please review and follow these <a href="https://github.com/davidpfister/metafor.f/tree/master?tab=contributing-ov-file">guidelines</a> to make the contribution process simple and effective for all involved. In return, the developers will help address your problem, evaluate changes, and guide you through your pull requests.</p>
 <p>By contributing to <em>metafor.f</em>, you certify that you own or are allowed to share the content of your contribution under the same license.</p>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md13"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md14"></a>
 License</h2>
 <p>Distributed under the MIT License. The front end (<span class="tt">src/metafor_base.f90</span>, <span class="tt">metafor_lexer.f90</span>, <span class="tt">metafor_parser.f90</span>, <span class="tt">metafor_ast*.f90</span>) is derived from <a href="https://github.com/Beliavsky/sfort">sfort</a> (MIT); <span class="tt">src/metafor_fs.F90</span> (directory listing) comes from <a href="https://github.com/jacobwilliams/fformat">fformat</a> (MIT).</p>
 <p><a href="https://github.com/davidpfister/metafor.f/graphs/contributors"><img src="https://img.shields.io/github/contributors/davidpfister/metafor.f.svg?style=for-the-badge" alt="Contributors" style="pointer-events: none;" class="inline"/></a> <a href="https://github.com/davidpfister/metafor.f/network/members"><img src="https://img.shields.io/github/forks/davidpfister/metafor.f.svg?style=for-the-badge" alt="Forks" style="pointer-events: none;" class="inline"/></a> <a href="https://github.com/davidpfister/metafor.f/stargazers"><img src="https://img.shields.io/github/stars/davidpfister/metafor.f.svg?style=for-the-badge" alt="Stargazers" style="pointer-events: none;" class="inline"/></a> <a href="https://github.com/davidpfister/metafor.f/issues"><img src="https://img.shields.io/github/issues/davidpfister/metafor.f.svg?style=for-the-badge" alt="Issues" style="pointer-events: none;" class="inline"/></a> <a href="https://github.com/davidpfister/metafor.f/master/LICENSE"><img src="https://img.shields.io/github/license/davidpfister/metafor.f.svg?style=for-the-badge" alt="MIT License" style="pointer-events: none;" class="inline"/></a> </p>

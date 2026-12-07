@@ -11,7 +11,7 @@ var searchData=
   ['field_5fpolymorphic_8',['field_polymorphic',['../group__group__runtime.html#ga42d7cf990b7ff190d89c5cc3a44556e8',1,'metafor']]],
   ['field_5fprocedure_9',['field_procedure',['../group__group__runtime.html#ga270362d767fbcfa43fb5f6a91690e093',1,'metafor']]],
   ['field_5fsettable_10',['field_settable',['../group__group__runtime.html#gac2b1cf30b1c7f808ec16cc1ef49459df',1,'metafor']]],
-  ['fields_11',['Fields',['../cheatsheet.html#autotoc_md17',1,'Fields'],['../usage.html#autotoc_md33',1,'Fields']]],
+  ['fields_11',['Fields',['../cheatsheet.html#autotoc_md18',1,'Fields'],['../usage.html#autotoc_md34',1,'Fields']]],
   ['fields_12',['fields',['../group__group__runtime.html#ga1172289c28125031f2254fd4f3f0e56f',1,'metafor']]],
   ['file_13',['file',['../structmetafor__base_1_1diag__t.html#a20c839e7aa01d0e51e06943f208ea6b6',1,'metafor_base::diag_t']]],
   ['file_20system_14',['File system',['../group__group__fs.html',1,'']]],
@@ -29,5 +29,6 @@ var searchData=
   ['fn_5fsimple_26',['fn_simple',['../group__group__ast__attrs.html#ga496aaff84a2f19f7e671844675486968',1,'metafor_ast']]],
   ['fnv1a32_27',['fnv1a32',['../group__group__generator.html#gaa475475048eb51b77a725f5e37d1d192',1,'metafor_generator']]],
   ['fpm_28',['Build with fpm',['../index.html#autotoc_md6',1,'']]],
-  ['fpm_5fsource_5fdirs_29',['fpm_source_dirs',['../group__group__sources.html#gae9270b632583c8af790ab63026584b36',1,'metafor_sources']]]
+  ['fpm_20project_29',['Use metafor in an fpm project',['../index.html#autotoc_md7',1,'']]],
+  ['fpm_5fsource_5fdirs_30',['fpm_source_dirs',['../group__group__sources.html#gae9270b632583c8af790ab63026584b36',1,'metafor_sources']]]
 ];

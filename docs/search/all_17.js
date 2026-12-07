@@ -1,7 +1,7 @@
 var searchData=
 [
   ['s_0',['s',['../structmetafor__model_1_1name__t.html#ab05f0ee4244fcd65373cb4891b311149',1,'metafor_model::name_t::s'],['../structmetafor__text__buffer_1_1text__buffer__t.html#ab05f0ee4244fcd65373cb4891b311149',1,'metafor_text_buffer::text_buffer_t::s']]],
-  ['sees_1',['5. Inspect what metafor sees',['../usage.html#autotoc_md36',1,'']]],
+  ['sees_1',['5. Inspect what metafor sees',['../usage.html#autotoc_md37',1,'']]],
   ['semantic_20model_2',['Semantic model',['../group__group__model.html',1,'']]],
   ['set_3',['set',['../group__group__runtime.html#ga69c9570d50dabeb0960e4a986abe341b',1,'metafor']]],
   ['set_5fsource_5fname_4',['set_source_name',['../group__group__base.html#ga4b610e720f3716116e11328a86cc6655',1,'metafor_base']]],
@@ -14,11 +14,11 @@ var searchData=
   ['sources_11',['Sources',['../group__group__sources.html',1,'']]],
   ['sp_12',['sp',['../group__group__base.html#ga3a8d2952a9fdf37f774cc8218434c45b',1,'metafor_base']]],
   ['spec_5fonly_13',['spec_only',['../group__group__parser.html#ga7bfc5a938dd90d022ea816ba42bac418',1,'metafor_parser']]],
-  ['start_14',['Quick Start',['../index.html#autotoc_md8',1,'']]],
-  ['status_15',['Status',['../introduction.html#autotoc_md27',1,'']]],
-  ['status_20codes_16',['Status codes',['../cheatsheet.html#autotoc_md19',1,'']]],
+  ['start_14',['Quick Start',['../index.html#autotoc_md9',1,'']]],
+  ['status_15',['Status',['../introduction.html#autotoc_md28',1,'']]],
+  ['status_20codes_16',['Status codes',['../cheatsheet.html#autotoc_md20',1,'']]],
   ['str_17',['str',['../structmetafor__lexer_1_1token__list__t.html#a485eb3f3b107b9b5021a82e2046b9970',1,'metafor_lexer::token_list_t']]],
-  ['studio_202019_18',['Build with Visual Studio 2019',['../index.html#autotoc_md7',1,'']]],
+  ['studio_202019_18',['Build with Visual Studio 2019',['../index.html#autotoc_md8',1,'']]],
   ['syntax_20tree_19',['Syntax tree',['../group__group__ast.html',1,'']]],
   ['system_20',['File system',['../group__group__fs.html',1,'']]]
 ];

@@ -140,7 +140,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('introduction.h
 </div><!--header-->
 <div class="contents">
 <div class="textblock"><p><a class="anchor" id="md__c_1_2_users_2_david_pfister_2_git_hub_2sandbox_2metafor_8f_2_8dox_2articles_2introduction"></a></p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md23"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md24"></a>
 What metafor is</h1>
 <p>Fortran has no reflection. A program cannot ask for the name of an object's type, list the components of a derived type, read a component whose name it only knows at run time, or call a type-bound procedure by name. Serializers, printers, comparison routines and bindings to scripting languages end up written by hand, one type at a time, and fall out of date as the types change.</p>
 <p>metafor adds reflection as a code-generation step. It reads the Fortran sources of a program, works out what each module declares, and writes Fortran code that describes the public derived types. The program then <span class="tt">use</span>s the module <span class="tt">metafor</span> and asks questions about its objects at run time:</p>
@@ -154,13 +154,13 @@ What metafor is</h1>
 <div class="line"><span class="keyword">call </span><a class="code hl_function" href="group__group__runtime.html#ga69c9570d50dabeb0960e4a986abe341b">set</a>(c, <span class="stringliteral">&#39;radius&#39;</span>, 2.0_dp)</div>
 <div class="line"><span class="keyword">call </span><a class="code hl_function" href="group__group__runtime.html#ga2fbb680680d57c75f2eaf188dc1350fa">invoke</a>(c, <span class="stringliteral">&#39;move&#39;</span>, 1.0_dp, 2.0_dp) <span class="comment">! call c%move(1.0_dp, 2.0_dp)</span></div>
 <div class="line"><span class="keyword">call </span><a class="code hl_interface" href="interfacemetafor_1_1evaluate.html">evaluate</a>(c, <span class="stringliteral">&#39;area&#39;</span>, a)            ! a = c%area()</div>
-<div class="ttc" id="agroup__group__runtime_html_ga2fbb680680d57c75f2eaf188dc1350fa"><div class="ttname"><a href="group__group__runtime.html#ga2fbb680680d57c75f2eaf188dc1350fa">metafor::invoke</a></div><div class="ttdeci">subroutine, public invoke(obj, name, a1, a2, a3, a4, a5, a6, a7, a8, stat)</div><div class="ttdoc">Calls a subroutine binding by name.</div><div class="ttdef"><b>Definition</b> <a href="metafor_8f90_source.html#l00924">metafor.f90:925</a></div></div>
-<div class="ttc" id="agroup__group__runtime_html_ga69c9570d50dabeb0960e4a986abe341b"><div class="ttname"><a href="group__group__runtime.html#ga69c9570d50dabeb0960e4a986abe341b">metafor::set</a></div><div class="ttdeci">subroutine, public set(obj, name, value, stat)</div><div class="ttdoc">Sets a field of an object, by name.</div><div class="ttdef"><b>Definition</b> <a href="metafor_8f90_source.html#l00817">metafor.f90:818</a></div></div>
-<div class="ttc" id="agroup__group__runtime_html_ga80e67c035a6033d54c895b6faf25ac85"><div class="ttname"><a href="group__group__runtime.html#ga80e67c035a6033d54c895b6faf25ac85">metafor::field_names</a></div><div class="ttdeci">character(:) function, dimension(:), allocatable, public field_names(obj)</div><div class="ttdoc">Returns the names of the fields of an object.</div><div class="ttdef"><b>Definition</b> <a href="metafor_8f90_source.html#l00694">metafor.f90:695</a></div></div>
+<div class="ttc" id="agroup__group__runtime_html_ga2fbb680680d57c75f2eaf188dc1350fa"><div class="ttname"><a href="group__group__runtime.html#ga2fbb680680d57c75f2eaf188dc1350fa">metafor::invoke</a></div><div class="ttdeci">subroutine, public invoke(obj, name, a1, a2, a3, a4, a5, a6, a7, a8, stat)</div><div class="ttdoc">Calls a subroutine binding by name.</div><div class="ttdef"><b>Definition</b> <a href="metafor_8f90_source.html#l00955">metafor.f90:956</a></div></div>
+<div class="ttc" id="agroup__group__runtime_html_ga69c9570d50dabeb0960e4a986abe341b"><div class="ttname"><a href="group__group__runtime.html#ga69c9570d50dabeb0960e4a986abe341b">metafor::set</a></div><div class="ttdeci">subroutine, public set(obj, name, value, stat)</div><div class="ttdoc">Sets a field of an object, by name.</div><div class="ttdef"><b>Definition</b> <a href="metafor_8f90_source.html#l00842">metafor.f90:843</a></div></div>
+<div class="ttc" id="agroup__group__runtime_html_ga80e67c035a6033d54c895b6faf25ac85"><div class="ttname"><a href="group__group__runtime.html#ga80e67c035a6033d54c895b6faf25ac85">metafor::field_names</a></div><div class="ttdeci">character(:) function, dimension(:), allocatable, public field_names(obj)</div><div class="ttdoc">Returns the names of the fields of an object.</div><div class="ttdef"><b>Definition</b> <a href="metafor_8f90_source.html#l00711">metafor.f90:712</a></div></div>
 <div class="ttc" id="agroup__group__runtime_html_gabd741af71d31d6198f4df03fe16e6d34"><div class="ttname"><a href="group__group__runtime.html#gabd741af71d31d6198f4df03fe16e6d34">metafor::type_name</a></div><div class="ttdeci">character(:) function, allocatable, public type_name(obj)</div><div class="ttdoc">Returns the name of the dynamic type of an object.</div><div class="ttdef"><b>Definition</b> <a href="metafor_8f90_source.html#l00494">metafor.f90:495</a></div></div>
 <div class="ttc" id="ainterfacemetafor_1_1evaluate_html"><div class="ttname"><a href="interfacemetafor_1_1evaluate.html">metafor::evaluate</a></div><div class="ttdoc">Calls a function binding by name and returns its result.</div><div class="ttdef"><b>Definition</b> <a href="metafor_8f90_source.html#l00472">metafor.f90:472</a></div></div>
 </div><!-- fragment --><p>The user's code is never modified. The generated code <span class="tt">use</span>s the user's modules, and the user's code <span class="tt">use</span>s <span class="tt">metafor</span>.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md24"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md25"></a>
 How it works</h1>
 <p>metafor runs in three stages:</p>
 <ol type="1">
@@ -172,14 +172,14 @@ How it works</h1>
 <div class="line">                                                               │</div>
 <div class="line">                     program ◄── use metafor ◄── src/generated/*.f90</div>
 </div><!-- fragment --><p>The runtime module <span class="tt">metafor</span> is hand-written and stable. Only the generated submodules change when the types change, and because they are submodules, adding or changing a type recompiles only that type's file and the registry.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md25"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md26"></a>
 What can be reflected</h1>
 <ul>
 <li><b>Types:</b> the public derived types of modules. Types with type parameters, and extensions of such types, are left out.</li>
 <li><b>Fields:</b> the public components of a type, inherited ones first, in the order of a structure constructor. Every field can be read; most can also be set. A field cannot be set when it is a pointer, a polymorphic component, a procedure pointer or a coarray, or when it has a derived type the generated code cannot name.</li>
 <li><b>Bindings:</b> the public type-bound procedures, inherited ones included, with overrides applied. A binding can be called by name when the generated code can match every dummy argument: up to eight arguments after the passed object, of intrinsic types whose kinds it can name, of public derived types, or <span class="tt">CLASS(*)</span>; of rank 0 to 7 or assumed rank. A generic binding is called through those of its specifics that qualify. Defined operators, defined assignment and defined I/O are listed but cannot be called.</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md26"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md27"></a>
 Limitations</h1>
 <ul>
 <li>Only <b>free-form</b> source is supported. Fixed-form files (<span class="tt">.f</span>, <span class="tt">.for</span>) are not read.</li>
@@ -187,7 +187,7 @@ Limitations</h1>
 <li>Expressions are kept as text and never evaluated. A kind such as <span class="tt">dp</span> is traced back to the module that declares it, so the generated code can import it, but its value is never computed.</li>
 <li>An object whose fields are read with <span class="tt">get</span> must be a <span class="tt">TARGET</span>, because the returned value points into it.</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md27"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md28"></a>
 Status</h1>
 <p>metafor is early work in progress. The front end, the semantic model, the generator and the runtime API work and are tested end to end; integration with build tools comes next. The API may still change.</p>
 <p>Continue with <a class="el" href="usage.html" title="Basic Usage">Basic Usage</a> for a complete walk-through, or see the <a class="el" href="cheatsheet.html" title="Cheatsheet">Cheatsheet</a> for a summary of the commands and procedures. </p>
