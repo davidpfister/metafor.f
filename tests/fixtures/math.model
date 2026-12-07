@@ -1,0 +1,26 @@
+module example_math
+  type calculator  [public]
+    component real :: value = 0.0  [public]
+    binding add => calc_add  [public]
+    binding multiply => calc_multiply  [public]
+    binding get_value => calc_get_value  [public]
+    binding set_value => calc_set_value  [public]
+    binding compute => calc_compute  [public]
+  procedure calc_add subroutine  [public]
+    dummy class(calculator), intent(inout) :: this -> example_math::calculator
+    dummy real, intent(in) :: x
+  procedure calc_multiply subroutine  [public]
+    dummy class(calculator), intent(inout) :: this -> example_math::calculator
+    dummy real, intent(in) :: x
+  procedure calc_get_value function  [public]
+    dummy class(calculator), intent(in) :: this -> example_math::calculator
+    result real :: val
+  procedure calc_set_value subroutine  [public]
+    dummy class(calculator), intent(inout) :: this -> example_math::calculator
+    dummy real, intent(in) :: val
+  procedure calc_compute function  [public]
+    dummy class(calculator), intent(inout) :: this -> example_math::calculator
+    dummy real, intent(in) :: x
+    dummy real, intent(in) :: y
+    dummy character(len=*), intent(in) :: operation
+    result real :: res

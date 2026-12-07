@@ -1,0 +1,26 @@
+# fpm response file: metafor as a build step.
+#
+#   fpm @build      regenerate the reflection code, then fpm build
+#   fpm @run        regenerate, then fpm run (arguments follow: fpm @run -- x)
+#   fpm @test       regenerate, then fpm test
+#
+# metafor writes the reflection code of the types in src/user to
+# src/generated, and rewrites only the files that change, so fpm recompiles
+# only those. It needs the metafor executable on the PATH: run `fpm install`
+# in the metafor folder.
+#
+# fpm goes on when metafor fails (a syntax error in src/user, for one): read
+# its messages. In CI, run `metafor --check -o src/generated src/user`, which
+# exits with 1 when src/generated is out of date.
+
+@build
+system metafor --quiet -o src/generated src/user
+option build
+
+@run
+system metafor --quiet -o src/generated src/user
+option run
+
+@test
+system metafor --quiet -o src/generated src/user
+option test

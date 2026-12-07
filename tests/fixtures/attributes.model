@@ -1,0 +1,29 @@
+module attributes
+  variable integer, parameter :: n = 8  [public]
+  variable integer, parameter :: dp = kind(1.0d0)  [public]
+  variable real(dp), protected :: table(n)  [public]
+  variable real, target :: buffer(n, n)  [public]
+  variable real :: wide(n, n)  [public]
+  variable real :: split_name(n)  [public]
+  variable real, pointer :: view(:, :) => null()  [public]
+  variable real, volatile :: flag  [public]
+  variable real, asynchronous :: inbox(16)  [public]
+  variable character(len=*), parameter :: version = "1.0"  [public]
+  variable character(len=4) :: code  [public]
+  variable character(len=8) :: names(3)  [public]
+  variable logical, save :: ready = .false.  [public]
+  variable real :: y(3)  [public]
+  variable real :: z(3)  [public]
+  variable integer :: e1  [public]
+  variable integer :: e2  [public]
+  variable integer :: d(10)  [public]
+  variable integer, allocatable :: c(:)  [public]
+  variable integer, target, protected :: b  [public]
+  variable integer, save, volatile :: a  [public]
+  variable real, asynchronous :: x(3)  [public]
+  variable real, parameter :: pi = 3.14159  [public]
+  procedure kernel subroutine  [public]
+    dummy integer, intent(in) :: m
+    dummy real, contiguous, intent(inout) :: v(:)
+    dummy real, intent(in), value :: w
+    dummy real, optional :: opt(m)

@@ -1,0 +1,9 @@
+module spec_only
+  procedure busy subroutine  [public]
+    dummy real, intent(inout) :: a(n)
+    dummy integer, intent(in) :: n
+    dummy real, intent(out) :: total
+  procedure hello subroutine  [public]
+  procedure counted function  [public]
+    dummy real, intent(in) :: x
+    result real :: r

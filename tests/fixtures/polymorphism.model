@@ -1,0 +1,7 @@
+module test_polymorphism
+  type parent  [public]
+    binding do_work  [public]
+  type child extends(parent) -> test_polymorphism::parent  [public]
+    binding do_work  [public]
+  procedure do_work subroutine  [public]
+    dummy class(parent), intent(inout) :: this -> test_polymorphism::parent

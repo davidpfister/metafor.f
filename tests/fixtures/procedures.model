@@ -1,0 +1,10 @@
+module test_procedures
+  procedure sub1 subroutine  [public]
+    dummy integer, intent(in) :: a
+    dummy real, optional, intent(out) :: b
+  procedure func1 function  [public]
+    dummy real, intent(in) :: x
+    dummy real, intent(in) :: y
+    result real :: res
+  procedure array_proc subroutine  [public]
+    dummy real, intent(inout) :: arr(:, :)

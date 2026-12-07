@@ -1,0 +1,21 @@
+FILE
+  MODULE "f2023"
+    IMPLICIT_NONE type
+    ENUM "color_t" enumeration-type
+      ENTITY "red"
+      ENTITY "green"
+      ENTITY "blue"
+    ENUM "level_t" enumeration-type public
+      ENTITY "low"
+      ENTITY "high"
+    PROCEDURE "add" function simple
+      args: ARGLIST
+        NAME "a"
+        NAME "b"
+      result: NAME "c"
+      DECL integer intent(in)
+        ENTITY "a"
+        ENTITY "b"
+      DECL integer
+        ENTITY "c"
+      SKIPPED

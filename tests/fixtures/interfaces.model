@@ -1,0 +1,48 @@
+module interfaces  [default private]
+  type vector_t  [public]
+    component real :: x = 0  [public]
+    component real :: y = 0  [public]
+  generic swap => swap_int, swap_real  [public]
+  generic operator(+) => add_vectors  [public]
+  generic operator(.dot.) => dot_vectors  [public]
+  generic assignment(=) => assign_real  [public]
+  generic write(formatted) => write_vector  [public]
+  generic norm2d => norm_vector, norm_xy  [public]
+  generic length => norm_vector  [public]
+  procedure apply subroutine (interface)  [private]
+    dummy procedure() :: f
+    dummy real, intent(inout) :: x
+  procedure make function (interface)  [private]
+    dummy integer, intent(in) :: n
+    result type(vector_t) :: v(n) -> interfaces::vector_t
+  procedure swap_int subroutine elemental  [private]
+    dummy integer, intent(inout) :: a
+    dummy integer, intent(inout) :: b
+  procedure swap_real subroutine elemental  [private]
+    dummy real, intent(inout) :: a
+    dummy real, intent(inout) :: b
+  procedure add_vectors function pure  [private]
+    dummy type(vector_t), intent(in) :: a -> interfaces::vector_t
+    dummy type(vector_t), intent(in) :: b -> interfaces::vector_t
+    result type(vector_t) :: add_vectors -> interfaces::vector_t
+  procedure dot_vectors function pure  [private]
+    dummy type(vector_t), intent(in) :: a -> interfaces::vector_t
+    dummy type(vector_t), intent(in) :: b -> interfaces::vector_t
+    result real :: dot_vectors
+  procedure assign_real subroutine  [private]
+    dummy type(vector_t), intent(out) :: v -> interfaces::vector_t
+    dummy real, intent(in) :: r
+  procedure write_vector subroutine  [private]
+    dummy class(vector_t), intent(in) :: dtv -> interfaces::vector_t
+    dummy integer, intent(in) :: unit
+    dummy character(len=*), intent(in) :: iotype
+    dummy integer, intent(in) :: v_list(:)
+    dummy integer, intent(out) :: iostat
+    dummy character(len=*), intent(inout) :: iomsg
+  procedure norm_vector function  [private]
+    dummy type(vector_t), intent(in) :: v -> interfaces::vector_t
+    result real :: norm_vector
+  procedure norm_xy function  [private]
+    dummy real, intent(in) :: x
+    dummy real, intent(in) :: y
+    result real :: norm_xy

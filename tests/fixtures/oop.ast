@@ -1,0 +1,163 @@
+FILE
+  MODULE "oop"
+    IMPLICIT_NONE type
+    ACCESS private
+    ACCESS public
+      NAME "shape_t"
+      NAME "circle_t"
+      NAME "node_t"
+      NAME "counter_t"
+      NAME "operator(.area.)"
+    TYPEDEF "shape_t" abstract
+      DECL character allocatable len=:
+        ENTITY "label"
+      BINDING "area" deferred pass
+        pass: NAME "self"
+        interface: NAME "area_iface"
+      BINDING "describe" non_overridable
+        procedure: NAME "shape_describe"
+      BINDING "operator(.area.)" generic
+        NAME "area"
+    INTERFACE abstract
+      PROCEDURE "area_iface" function pure
+        args: ARGLIST
+          NAME "self"
+        result: NAME "a"
+        IMPORT
+          NAME "shape_t"
+        DECL "shape_t" derived intent(in) class
+          ENTITY "self"
+        DECL real
+          ENTITY "a"
+    TYPEDEF "circle_t"
+      extends: NAME "shape_t"
+      DECL real
+        ENTITY "radius"
+          init: REAL "1.0"
+      BINDING "area"
+        procedure: NAME "circle_area"
+      BINDING "scale" private
+      BINDING "$final" final
+        NAME "circle_final"
+    TYPEDEF "node_t"
+      DECL "*" derived allocatable class
+        ENTITY "value"
+      DECL "node_t" derived pointer
+        ENTITY "next" [=>]
+          init: CALL "null"
+      DECL "visit_iface" procedure pointer nopass
+        ENTITY "visit" [=>]
+          init: CALL "null"
+      DECL "node_method" procedure pointer pass
+        pass: NAME "self"
+        ENTITY "method" [=>]
+          init: CALL "null"
+    TYPEDEF "counter_t" [private components] [private bindings]
+      DECL integer
+        ENTITY "count"
+          init: INT "0"
+      DECL integer public
+        ENTITY "limit"
+          init: INT "10"
+      BINDING "increment" public
+      BINDING "reset"
+      BINDING "assignment(=)" generic public
+        NAME "assign_int"
+      BINDING "assign_int"
+      BINDING "write(formatted)" generic
+        NAME "write_counter"
+      BINDING "write_counter"
+    INTERFACE abstract
+      PROCEDURE "visit_iface" subroutine
+        args: ARGLIST
+          NAME "x"
+        DECL "*" derived intent(in) class
+          ENTITY "x"
+      PROCEDURE "node_method" subroutine
+        args: ARGLIST
+          NAME "self"
+        IMPORT
+        DECL "node_t" derived intent(inout) class
+          ENTITY "self"
+    INTERFACE "operator(.area.)"
+      NAME "circle_area"
+    PROCEDURE "shape_describe" subroutine
+      args: ARGLIST
+        NAME "self"
+      DECL "shape_t" derived intent(in) class
+        ENTITY "self"
+      SKIPPED
+    PROCEDURE "circle_area" function pure
+      args: ARGLIST
+        NAME "self"
+      result: NAME "a"
+      DECL "circle_t" derived intent(in) class
+        ENTITY "self"
+      DECL real
+        ENTITY "a"
+      SKIPPED
+    PROCEDURE "scale" subroutine
+      args: ARGLIST
+        NAME "self"
+        NAME "f"
+      DECL "circle_t" derived intent(inout) class
+        ENTITY "self"
+      DECL real intent(in)
+        ENTITY "f"
+      SKIPPED
+    PROCEDURE "circle_final" subroutine
+      args: ARGLIST
+        NAME "self"
+      DECL "circle_t" derived intent(inout)
+        ENTITY "self"
+      SKIPPED
+    PROCEDURE "increment" subroutine
+      args: ARGLIST
+        NAME "self"
+      DECL "counter_t" derived intent(inout) class
+        ENTITY "self"
+      SKIPPED
+    PROCEDURE "reset" subroutine
+      args: ARGLIST
+        NAME "self"
+      DECL "counter_t" derived intent(inout) class
+        ENTITY "self"
+      SKIPPED
+    PROCEDURE "assign_int" subroutine
+      args: ARGLIST
+        NAME "self"
+        NAME "n"
+      DECL "counter_t" derived intent(inout) class
+        ENTITY "self"
+      DECL integer intent(in)
+        ENTITY "n"
+      SKIPPED
+    PROCEDURE "write_counter" subroutine
+      args: ARGLIST
+        NAME "dtv"
+        NAME "unit"
+        NAME "iotype"
+        NAME "v_list"
+        NAME "iostat"
+        NAME "iomsg"
+      DECL "counter_t" derived intent(in) class
+        ENTITY "dtv"
+      DECL integer intent(in)
+        ENTITY "unit"
+      DECL character intent(in) len=*
+        ENTITY "iotype"
+      DECL integer intent(in)
+        ENTITY "v_list"
+          shape: SHAPE
+            RANGE
+      DECL integer intent(out)
+        ENTITY "iostat"
+      DECL character intent(inout) len=*
+        ENTITY "iomsg"
+      SKIPPED
+    PROCEDURE "make_shape" function
+      args: ARGLIST
+      result: NAME "s"
+      DECL "shape_t" derived allocatable class
+        ENTITY "s"
+      SKIPPED

@@ -1,0 +1,35 @@
+# JSON and XML serialization of any reflected derived type, written only
+# against the metafor runtime API (no code specific to the types).
+#   src/user        the user's types
+#   src/generated   the reflection code metafor writes for them
+#   src/serial      the serializers
+#   app             a round trip of a library_t through JSON and XML
+#
+# Regenerate after changing src/user (from the root of metafor):
+#   fpm run metafor -- -o examples/serialization/src/generated examples/serialization/src/user
+# Run (from this folder):
+#   fpm run
+name = "metafor-serialization"
+version = "0.0.0"
+license = "MIT"
+
+[build]
+auto-executables = false
+auto-tests = false
+auto-examples = false
+
+[fortran]
+implicit-typing = false
+implicit-external = false
+source-form = "free"
+
+[library]
+source-dir = "src"
+
+[dependencies]
+metafor = { path = "../.." }
+
+[[executable]]
+name       = "serialization"
+source-dir = "app"
+main       = "main.f90"

@@ -1,0 +1,137 @@
+FILE
+  MODULE "f2018"
+    USE "iso_fortran_env" intrinsic only
+      NAME "int8"
+      NAME "real64"
+      NAME "character_kinds"
+    IMPLICIT_NONE type
+    ACCESS private
+    ACCESS public
+      NAME "describe"
+      NAME "int_kinds"
+    DECL integer parameter
+      ENTITY "int_kinds"
+        init: ARRAY_CONS
+          INT "1"
+          INT "2"
+          INT "4"
+          INT "8"
+        shape: SHAPE
+          RANGE *
+    DECL integer parameter
+      ENTITY "mask"
+        init: CALL "int"
+          INT "z'ff'" boz
+      ENTITY "bits"
+        init: CALL "int"
+          INT "b'1010'" boz
+      ENTITY "octal"
+        init: CALL "int"
+          INT "o'17'" boz
+    DECL integer parameter
+      ENTITY "ascii"
+        init: CALL "selected_char_kind"
+          STR "ascii"
+    DECL character parameter len=*
+      kind: NAME "ascii"
+      ENTITY "greeting"
+        init: STR "hello"
+          kind: NAME "ascii"
+    DECL real parameter
+      kind: NAME "real64"
+      ENTITY "tiny_value"
+        init: REAL "1.0e-300_real64"
+    DECL complex parameter
+      ENTITY "unit_i"
+        init: CPLX
+          a: REAL "0.0"
+          b: REAL "1.0"
+    DECL logical parameter
+      ENTITY "flags"
+        init: ARRAY_CONS logical
+          LOGIC .true.
+          LOGIC .false.
+        shape: SHAPE
+          INT "2"
+    TYPEDEF "pair_t"
+      DECL integer
+        ENTITY "first"
+          init: INT "0"
+        ENTITY "second"
+          init: INT "0"
+    DECL "pair_t" derived parameter
+      ENTITY "pairs"
+        init: ARRAY_CONS "pair_t" derived
+          CALL "pair_t"
+            INT "1"
+            INT "2"
+          CALL "pair_t"
+            INT "3"
+            INT "4"
+        shape: SHAPE
+          INT "2"
+    PROCEDURE "describe" subroutine
+      args: ARGLIST
+        NAME "x"
+      DECL "*" derived intent(in) class
+        ENTITY "x"
+          shape: SHAPE
+            RANGE ..
+      SKIPPED
+    PROCEDURE "twice" function elemental impure
+      args: ARGLIST
+        NAME "x"
+      result: NAME "y"
+      DECL integer intent(in)
+        ENTITY "x"
+      DECL integer
+        ENTITY "y"
+      SKIPPED
+    PROCEDURE "fact" function recursive
+      args: ARGLIST
+        NAME "n"
+      result: NAME "r"
+      DECL integer intent(in)
+        kind: NAME "int8"
+        ENTITY "n"
+      DECL integer
+        kind: NAME "int8"
+        ENTITY "r"
+      SKIPPED
+    PROCEDURE "make_pair" function
+      args: ARGLIST
+        NAME "a"
+        NAME "b"
+      result: NAME "p"
+      DECL integer intent(in)
+        ENTITY "a"
+        ENTITY "b"
+      DECL "pair_t" derived
+        ENTITY "p"
+      SKIPPED
+    PROCEDURE "generic_sum" subroutine
+      args: ARGLIST
+        NAME "x"
+        NAME "total"
+      DECL "*" derived intent(in)
+        ENTITY "x"
+          shape: SHAPE
+            RANGE *
+      DECL integer intent(out)
+        ENTITY "total"
+      SKIPPED
+    PROCEDURE "wide" function integer
+      args: ARGLIST
+        NAME "n"
+      type: INT "8"
+      DECL integer intent(in)
+        ENTITY "n"
+      SKIPPED
+    PROCEDURE "padded" function character
+      args: ARGLIST
+        NAME "s"
+      type: NAME
+        b: INT "10"
+      DECL character intent(in) len=*
+        ENTITY "s"
+      SKIPPED

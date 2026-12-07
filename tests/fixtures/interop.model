@@ -1,0 +1,31 @@
+module interop
+  use iso_c_binding, intrinsic, only: c_int, c_double, c_char, c_ptr, c_null_ptr, c_funptr
+  type vec3_t bind(c)  [public]
+    component real(c_double) :: x  [public]
+    component real(c_double) :: y  [public]
+    component real(c_double) :: z  [public]
+  type handle_t bind(c)  [public]
+    component type(c_ptr) :: ptr = c_null_ptr -> ?  [public]
+    component type(c_funptr) :: callback -> ?  [public]
+    component integer(c_int) :: flags  [public]
+  variable integer(c_int), bind(c, name="g_counter") :: counter  [public]
+  variable real(c_double), bind(c) :: scale_factor  [public]
+  variable integer(c_int) :: shared_a  [public]
+  variable integer(c_int) :: shared_b  [public]
+  enum, bind(c)  [public]
+    enumerator red = 1  [public]
+    enumerator green  [public]
+    enumerator blue = 10  [public]
+    enumerator yellow  [public]
+  procedure c_strlen function (interface) bind(c, name="strlen")  [public]
+    dummy character(kind=c_char), intent(in) :: s(*)
+    result integer(c_int) :: n
+  procedure c_free subroutine (interface) bind(c, name="free")  [public]
+    dummy type(c_ptr), value :: p -> ?
+  procedure c_sort subroutine (interface) bind(c)  [public]
+    dummy type(*), intent(inout) :: base(..)
+    dummy integer(c_int), value :: n
+  procedure norm function bind(c, name="vec3_norm")  [public]
+    dummy type(vec3_t), intent(in) :: v -> interop::vec3_t
+    result real(c_double) :: r
+  procedure notify subroutine bind(c)  [public]

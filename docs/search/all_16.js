@@ -1,0 +1,25 @@
+var searchData=
+[
+  ['recipes_0',['Recipes',['../cheatsheet.html#autotoc_md21',1,'']]],
+  ['recover_1',['recover',['../group__group__base.html#ga59f03d750556b3a0f7421e189e284280',1,'metafor_base']]],
+  ['reflect_5fquery_2',['reflect_query',['../structmetafor__model__query_1_1reflect__query.html',1,'metafor_model_query']]],
+  ['reflected_3',['What can be reflected',['../introduction.html#autotoc_md25',1,'']]],
+  ['reflected_5ftypes_4',['reflected_types',['../group__group__generator.html#ga7da8d4679d87318d67492c343863f146',1,'metafor_generator']]],
+  ['reflection_20code_5',['2. Generate the reflection code',['../usage.html#autotoc_md29',1,'']]],
+  ['registered_5ftypes_6',['registered_types',['../group__group__runtime.html#ga72ea8c7cf4868139ba103208963da5fd',1,'metafor']]],
+  ['rename_5ft_7',['rename_t',['../structmetafor__model_1_1rename__t.html',1,'metafor_model']]],
+  ['render_5fregistry_8',['render_registry',['../group__group__generator.html#gaf95eefed3112537eec38e7b56c514e95',1,'metafor_generator']]],
+  ['render_5ftype_9',['render_type',['../group__group__generator.html#ga6ef88f22b33fa08e549a761fff26299c',1,'metafor_generator']]],
+  ['requirements_10',['Requirements',['../index.html#autotoc_md3',1,'']]],
+  ['requirements_20and_20limits_11',['Requirements and limits',['../cheatsheet.html#autotoc_md22',1,'']]],
+  ['reset_5fnodes_12',['reset_nodes',['../group__group__ast.html#ga5ad6a6fb91b5a7c1af2a551ee75a2ff9',1,'metafor_ast']]],
+  ['resolve_5fmodel_13',['resolve_model',['../group__group__model__builder.html#ga689d5d9622edd3cb2df9fde9aae9c1a3',1,'metafor_model_builder']]],
+  ['role_5fcomponent_14',['role_component',['../group__group__model.html#ga82f4a1f16db4ad5c05b67c49126af833',1,'metafor_model']]],
+  ['role_5fdummy_15',['role_dummy',['../group__group__model.html#ga20d015e0c3f96293a2dec0660a2015c2',1,'metafor_model']]],
+  ['role_5fenumerator_16',['role_enumerator',['../group__group__model.html#ga993b53693b376704f5270960eee5d635',1,'metafor_model']]],
+  ['role_5fresult_17',['role_result',['../group__group__model.html#gaf0cb4e55cc05ce4f0e6f9446a365646f',1,'metafor_model']]],
+  ['role_5ftype_5fparam_18',['role_type_param',['../group__group__model.html#gae7a810493b5faf16c9712be33fb7ccc1',1,'metafor_model']]],
+  ['role_5fvariable_19',['role_variable',['../group__group__model.html#ga3bc7c6c3671af986c4329450adc195db',1,'metafor_model']]],
+  ['runtime_20api_20',['Runtime API',['../group__group__runtime.html',1,'Runtime API'],['../index.html#autotoc_md10',1,'Runtime API'],['../cheatsheet.html#autotoc_md15',1,'Runtime API']]],
+  ['runtime_20api_21',['4. Use the runtime API',['../usage.html#autotoc_md31',1,'']]]
+];

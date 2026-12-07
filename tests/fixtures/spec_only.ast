@@ -1,0 +1,45 @@
+FILE
+  MODULE "spec_only"
+    IMPLICIT_NONE type
+    PROCEDURE "busy" subroutine
+      args: ARGLIST
+        NAME "a"
+        NAME "n"
+        NAME "total"
+      DECL integer intent(in)
+        ENTITY "n"
+      DECL real intent(inout)
+        ENTITY "a"
+          shape: SHAPE
+            NAME "n"
+      DECL real intent(out)
+        ENTITY "total"
+      DECL integer
+        ENTITY "i"
+        ENTITY "end"
+        ENTITY "contains"
+      DECL real
+        ENTITY "tmp"
+      SKIPPED
+      CONTAINS
+        PROCEDURE "inner" subroutine
+          args: ARGLIST
+            NAME "z"
+          DECL real intent(in)
+            ENTITY "z"
+          SKIPPED
+    PROCEDURE "hello" subroutine
+      args: ARGLIST
+      SKIPPED
+    PROCEDURE "counted" function
+      args: ARGLIST
+        NAME "x"
+      result: NAME "r"
+      DECL real intent(in)
+        ENTITY "x"
+      DECL real
+        ENTITY "r"
+      DECL integer save
+        ENTITY "calls"
+          init: INT "0"
+      SKIPPED

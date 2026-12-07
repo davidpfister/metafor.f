@@ -1,0 +1,13 @@
+FILE
+  MODULE "test_generics"
+    TYPEDEF "abstract_type" abstract
+      BINDING "action" deferred
+        interface: NAME "do_something"
+    INTERFACE abstract
+      PROCEDURE "do_something" subroutine
+        args: ARGLIST
+          NAME "this"
+        IMPORT
+          NAME "abstract_type"
+        DECL "abstract_type" derived intent(inout) class
+          ENTITY "this"

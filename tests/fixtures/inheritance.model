@@ -1,0 +1,13 @@
+module test_inheritance
+  type base  [public]
+    component integer :: id  [public]
+    binding get_id  [public]
+  type child extends(base) -> test_inheritance::base  [public]
+    component real :: value  [public]
+    binding get_value  [public]
+  type grandchild extends(child) -> test_inheritance::child  [public]
+    component logical :: flag  [public]
+  procedure get_id subroutine  [public]
+    dummy class(base), intent(inout) :: this -> test_inheritance::base
+  procedure get_value subroutine  [public]
+    dummy class(child), intent(inout) :: this -> test_inheritance::child

@@ -1,0 +1,70 @@
+FILE
+  MODULE "example_math"
+    IMPLICIT_NONE type
+    TYPEDEF "calculator"
+      DECL real
+        ENTITY "value"
+          init: REAL "0.0"
+      BINDING "add"
+        procedure: NAME "calc_add"
+      BINDING "multiply"
+        procedure: NAME "calc_multiply"
+      BINDING "get_value"
+        procedure: NAME "calc_get_value"
+      BINDING "set_value"
+        procedure: NAME "calc_set_value"
+      BINDING "compute"
+        procedure: NAME "calc_compute"
+    PROCEDURE "calc_add" subroutine
+      args: ARGLIST
+        NAME "this"
+        NAME "x"
+      DECL "calculator" derived intent(inout) class
+        ENTITY "this"
+      DECL real intent(in)
+        ENTITY "x"
+      SKIPPED
+    PROCEDURE "calc_multiply" subroutine
+      args: ARGLIST
+        NAME "this"
+        NAME "x"
+      DECL "calculator" derived intent(inout) class
+        ENTITY "this"
+      DECL real intent(in)
+        ENTITY "x"
+      SKIPPED
+    PROCEDURE "calc_get_value" function
+      args: ARGLIST
+        NAME "this"
+      result: NAME "val"
+      DECL "calculator" derived intent(in) class
+        ENTITY "this"
+      DECL real
+        ENTITY "val"
+      SKIPPED
+    PROCEDURE "calc_set_value" subroutine
+      args: ARGLIST
+        NAME "this"
+        NAME "val"
+      DECL "calculator" derived intent(inout) class
+        ENTITY "this"
+      DECL real intent(in)
+        ENTITY "val"
+      SKIPPED
+    PROCEDURE "calc_compute" function
+      args: ARGLIST
+        NAME "this"
+        NAME "x"
+        NAME "y"
+        NAME "operation"
+      result: NAME "res"
+      DECL "calculator" derived intent(inout) class
+        ENTITY "this"
+      DECL real intent(in)
+        ENTITY "x"
+        ENTITY "y"
+      DECL character intent(in) len=*
+        ENTITY "operation"
+      DECL real
+        ENTITY "res"
+      SKIPPED

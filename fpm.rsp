@@ -1,0 +1,29 @@
+@prettify
+system codee format ./src ./app
+system fortitude check ./src ./app --fix
+option run --list
+
+@clean
+option clean --all
+
+@rebuild
+system rmdir /s /q build
+option build
+
+@build
+option build
+
+# Regenerate the reflection code of the runtime tests and of the example with
+# the metafor of this repository, then build.
+@generate
+system fpm run metafor -- --quiet -o tests/runtime/src/generated tests/runtime/src/user
+system fpm run metafor -- --quiet -o examples/serialization/src/generated examples/serialization/src/user
+option build
+
+@test
+options test 
+
+@doc
+system cd ./.dox & doxygen ./Doxyfile.in & cd ..
+system powershell ./tools/Fix-Doxygen.ps1 -Path "./docs"
+option run --list

@@ -1,0 +1,5 @@
+module legacy
+  type $record  [public]
+    component integer :: $count = 0  [public]
+  procedure report subroutine  [public]
+    dummy real, intent(in) :: x

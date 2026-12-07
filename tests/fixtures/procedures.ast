@@ -1,0 +1,29 @@
+FILE
+  MODULE "test_procedures"
+    PROCEDURE "sub1" subroutine
+      args: ARGLIST
+        NAME "a"
+        NAME "b"
+      DECL integer intent(in)
+        ENTITY "a"
+      DECL real intent(out) optional
+        ENTITY "b"
+    PROCEDURE "func1" function
+      args: ARGLIST
+        NAME "x"
+        NAME "y"
+      result: NAME "res"
+      DECL real intent(in)
+        ENTITY "x"
+      DECL real intent(in)
+        ENTITY "y"
+      DECL real
+        ENTITY "res"
+    PROCEDURE "array_proc" subroutine
+      args: ARGLIST
+        NAME "arr"
+      DECL real intent(inout)
+        ENTITY "arr"
+          shape: SHAPE
+            RANGE
+            RANGE

@@ -1,0 +1,36 @@
+module f2018  [default private]
+  use iso_fortran_env, intrinsic, only: int8, real64, character_kinds
+  type pair_t  [private]
+    component integer :: first = 0  [public]
+    component integer :: second = 0  [public]
+  variable integer, parameter :: int_kinds(*) = [1, 2, 4, 8]  [public]
+  variable integer, parameter :: mask = int(z'ff')  [private]
+  variable integer, parameter :: bits = int(b'1010')  [private]
+  variable integer, parameter :: octal = int(o'17')  [private]
+  variable integer, parameter :: ascii = selected_char_kind("ascii")  [private]
+  variable character(len=*, kind=ascii), parameter :: greeting = ascii_"hello"  [private]
+  variable real(real64), parameter :: tiny_value = 1.0e-300_real64  [private]
+  variable complex, parameter :: unit_i = (0.0, 1.0)  [private]
+  variable logical, parameter :: flags(2) = [logical :: .true., .false.]  [private]
+  variable type(pair_t), parameter :: pairs(2) = [pair_t :: pair_t(1, 2), pair_t(3, 4)] -> f2018::pair_t  [private]
+  procedure describe subroutine  [public]
+    dummy class(*), intent(in) :: x(..)
+  procedure twice function elemental impure  [private]
+    dummy integer, intent(in) :: x
+    result integer :: y
+  procedure fact function recursive  [private]
+    dummy integer(int8), intent(in) :: n
+    result integer(int8) :: r
+  procedure make_pair function  [private]
+    dummy integer, intent(in) :: a
+    dummy integer, intent(in) :: b
+    result type(pair_t) :: p -> f2018::pair_t
+  procedure generic_sum subroutine  [private]
+    dummy type(*), intent(in) :: x(*)
+    dummy integer, intent(out) :: total
+  procedure wide function  [private]
+    dummy integer, intent(in) :: n
+    result integer(8) :: wide
+  procedure padded function  [private]
+    dummy character(len=*), intent(in) :: s
+    result character(len=10) :: padded

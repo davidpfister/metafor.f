@@ -1,0 +1,52 @@
+FILE
+  MODULE "test_basic_types"
+    USE "iso_fortran_env" intrinsic only
+      NAME "rp"
+        a: NAME "real64"
+    TYPEDEF "simple_type"
+      DECL integer
+        ENTITY "a"
+      DECL real
+        ENTITY "b"
+    TYPEDEF "simple_type2" [private components]
+      DECL double precision
+        ENTITY "a"
+    TYPEDEF "simple_type3"
+      DECL double precision private
+        ENTITY "a"
+    TYPEDEF "simple_type4"
+      DECL real public
+        kind: NAME "rp"
+        ENTITY "a"
+    TYPEDEF "simple_type5"
+      DECL real allocatable
+        kind: NAME "rp"
+        ENTITY "a"
+          shape: SHAPE
+            RANGE
+            RANGE
+    TYPEDEF "simple_type6"
+      DECL real allocatable
+        kind: NAME "rp"
+        ENTITY "a"
+          shape: SHAPE
+            RANGE
+    TYPEDEF "simple_type7"
+      DECL "simple_type" derived
+        ENTITY "sp"
+          shape: SHAPE
+            INT "2"
+            INT "5"
+      DECL character allocatable len=:
+        ENTITY "a"
+    TYPEDEF "simple_type8"
+      DECL "*" derived class pointer
+        ENTITY "b"
+        ENTITY "c"
+      DECL integer pointer
+        ENTITY "d"
+      DECL character allocatable len=:
+        ENTITY "a"
+    TYPEDEF "visibility_type" [private components]
+      DECL integer
+        ENTITY "x"

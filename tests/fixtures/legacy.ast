@@ -1,0 +1,16 @@
+FILE
+  MODULE "legacy"
+    IMPLICIT_NONE type
+    TYPEDEF "$record"
+      DECL integer
+        ENTITY "$count"
+          init: INT "0"
+    PROCEDURE "report" subroutine
+      args: ARGLIST
+        NAME "x"
+      DECL real intent(in)
+        ENTITY "x"
+      SKIPPED
+      CONTAINS
+        INCLUDE "legacy_inner.inc"
+    INCLUDE "legacy_more.inc"

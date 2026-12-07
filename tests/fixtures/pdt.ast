@@ -1,0 +1,57 @@
+FILE
+  MODULE "pdt"
+    USE "iso_fortran_env" intrinsic only
+      NAME "real32"
+      NAME "real64"
+    IMPLICIT_NONE type
+    TYPEDEF "matrix_t"
+      params: ARGLIST
+        NAME "k"
+        NAME "rows"
+        NAME "cols"
+      DECL integer kind
+        ENTITY "k"
+          init: NAME "real64"
+      DECL integer len
+        ENTITY "rows"
+          init: INT "1"
+        ENTITY "cols"
+          init: INT "1"
+      DECL real
+        kind: NAME "k"
+        ENTITY "values"
+          shape: SHAPE
+            NAME "rows"
+            NAME "cols"
+      DECL character
+        len: NAME "rows"
+        ENTITY "tag"
+    TYPEDEF "labelled_t"
+      extends: NAME "matrix_t"
+      DECL character allocatable len=:
+        ENTITY "label"
+    DECL "matrix_t" derived
+      params: ARGLIST
+        NAME "real32"
+        INT "3"
+        INT "3"
+      ENTITY "identity3"
+    DECL "matrix_t" derived allocatable
+      params: ARGLIST
+        KWARG "k"
+          value: NAME "real64"
+        KWARG "rows"
+          value: RANGE
+        KWARG "cols"
+          value: RANGE
+      ENTITY "dynamic"
+    PROCEDURE "show" subroutine
+      args: ARGLIST
+        NAME "m"
+      DECL "matrix_t" derived intent(in)
+        params: ARGLIST
+          NAME "real64"
+          RANGE *
+          RANGE *
+        ENTITY "m"
+      SKIPPED

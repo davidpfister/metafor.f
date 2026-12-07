@@ -1,0 +1,14 @@
+module test_module1
+  use iso_fortran_env
+  type simple_type  [public]
+    component integer :: a  [public]
+    component real :: b  [public]
+module test_module2
+  use test_module1, only: simple_type
+  type visibility_type  [public]
+    component integer :: x  [private]
+    binding sub => test_sub pass(this)  [public]
+  procedure test_sub subroutine  [public]
+    use iso_c_binding, intrinsic, only: dword => c_long, c_int
+    dummy class(simple_type), intent(in) :: this -> test_module1::simple_type
+    dummy integer(dword), intent(in) :: a

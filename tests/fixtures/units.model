@@ -1,0 +1,6 @@
+program main
+  use late_module, only: late_t
+  variable type(late_t) :: t -> late_module::late_t  [private]
+module late_module
+  type late_t  [public]
+    component real :: v = 0  [public]

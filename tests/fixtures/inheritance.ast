@@ -1,0 +1,25 @@
+FILE
+  MODULE "test_inheritance"
+    TYPEDEF "base"
+      DECL integer
+        ENTITY "id"
+      BINDING "get_id"
+    TYPEDEF "child"
+      extends: NAME "base"
+      DECL real
+        ENTITY "value"
+      BINDING "get_value"
+    TYPEDEF "grandchild"
+      extends: NAME "child"
+      DECL logical
+        ENTITY "flag"
+    PROCEDURE "get_id" subroutine
+      args: ARGLIST
+        NAME "this"
+      DECL "base" derived intent(inout) class
+        ENTITY "this"
+    PROCEDURE "get_value" subroutine
+      args: ARGLIST
+        NAME "this"
+      DECL "child" derived intent(inout) class
+        ENTITY "this"

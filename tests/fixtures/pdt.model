@@ -1,0 +1,14 @@
+module pdt
+  use iso_fortran_env, intrinsic, only: real32, real64
+  type matrix_t(k, rows, cols)  [public]
+    param integer, kind :: k = real64  [public]
+    param integer, len :: rows = 1  [public]
+    param integer, len :: cols = 1  [public]
+    component real(k) :: values(rows, cols)  [public]
+    component character(len=rows) :: tag  [public]
+  type labelled_t extends(matrix_t) -> pdt::matrix_t  [public]
+    component character(len=:), allocatable :: label  [public]
+  variable type(matrix_t(real32, 3, 3)) :: identity3 -> pdt::matrix_t  [public]
+  variable type(matrix_t(k=real64, rows=:, cols=:)), allocatable :: dynamic -> pdt::matrix_t  [public]
+  procedure show subroutine  [public]
+    dummy type(matrix_t(real64, *, *)), intent(in) :: m -> pdt::matrix_t

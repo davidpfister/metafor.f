@@ -1,0 +1,67 @@
+FILE
+  MODULE "geometry"
+    IMPLICIT_NONE type
+    ACCESS private
+    ACCESS public
+      NAME "point_t"
+      NAME "distance"
+      NAME "translate"
+      NAME "origin"
+    TYPEDEF "point_t"
+      DECL real
+        ENTITY "x"
+          init: INT "0"
+        ENTITY "y"
+          init: INT "0"
+    INTERFACE
+      PROCEDURE "distance" function module
+        args: ARGLIST
+          NAME "a"
+          NAME "b"
+        result: NAME "d"
+        DECL "point_t" derived intent(in)
+          ENTITY "a"
+          ENTITY "b"
+        DECL real
+          ENTITY "d"
+      PROCEDURE "translate" subroutine module
+        args: ARGLIST
+          NAME "p"
+          NAME "dx"
+          NAME "dy"
+        DECL "point_t" derived intent(inout)
+          ENTITY "p"
+        DECL real intent(in)
+          ENTITY "dx"
+          ENTITY "dy"
+      PROCEDURE "origin" function pure module
+        args: ARGLIST
+        result: NAME "o"
+        DECL "point_t" derived
+          ENTITY "o"
+  SUBMODULE "geometry_impl"
+    ancestor: NAME "geometry"
+    IMPLICIT_NONE type
+    DECL real parameter
+      ENTITY "eps"
+        init: REAL "1.0e-6"
+    PROCEDURE "distance" function module
+      args: ARGLIST
+        NAME "a"
+        NAME "b"
+      result: NAME "d"
+      DECL "point_t" derived intent(in)
+        ENTITY "a"
+        ENTITY "b"
+      DECL real
+        ENTITY "d"
+      SKIPPED
+    PROCEDURE "translate" module-procedure module
+      args: ARGLIST
+      SKIPPED
+  SUBMODULE "geometry_origin"
+    ancestor: NAME "geometry"
+    parent: NAME "geometry_impl"
+    PROCEDURE "origin" module-procedure module
+      args: ARGLIST
+      SKIPPED

@@ -1,0 +1,11 @@
+module coarrays
+  type field_t  [public]
+    component real, allocatable :: values(:)[:]  [public]
+  variable real :: halo(100)[*]  [public]
+  variable integer :: counter[*]  [public]
+  variable real, allocatable :: grid(:, :)[:, :]  [public]
+  variable integer :: total[2, *]  [public]
+  variable real :: block_data(10)[3, *]  [public]
+  variable type(field_t) :: field_data -> coarrays::field_t  [public]
+  procedure exchange subroutine  [public]
+    dummy real, intent(inout) :: buf(:)[*]

@@ -1,0 +1,12 @@
+FILE
+  MODULE "test_polymorphism"
+    TYPEDEF "parent"
+      BINDING "do_work"
+    TYPEDEF "child"
+      extends: NAME "parent"
+      BINDING "do_work"
+    PROCEDURE "do_work" subroutine
+      args: ARGLIST
+        NAME "this"
+      DECL "parent" derived intent(inout) class
+        ENTITY "this"

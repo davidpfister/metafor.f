@@ -1,0 +1,5 @@
+module test_generics
+  type abstract_type abstract  [public]
+    binding action deferred interface(do_something)  [public]
+  procedure do_something subroutine (abstract interface)  [public]
+    dummy class(abstract_type), intent(inout) :: this -> test_generics::abstract_type

@@ -1,0 +1,33 @@
+FILE
+  MODULE "test_module1"
+    USE "iso_fortran_env"
+    ACCESS public
+      NAME "simple_type"
+    TYPEDEF "simple_type"
+      DECL integer
+        ENTITY "a"
+      DECL real
+        ENTITY "b"
+  MODULE "test_module2"
+    USE "test_module1" only
+      NAME "simple_type"
+    TYPEDEF "visibility_type" [private components] [private bindings]
+      DECL integer
+        ENTITY "x"
+      BINDING "sub" public pass
+        procedure: NAME "test_sub"
+        pass: NAME "this"
+    PROCEDURE "test_sub" subroutine
+      args: ARGLIST
+        NAME "this"
+        NAME "a"
+      USE "iso_c_binding" intrinsic only
+        NAME "dword"
+          a: NAME "c_long"
+        NAME "c_int"
+      DECL "simple_type" derived intent(in) class
+        ENTITY "this"
+      DECL integer intent(in)
+        kind: NAME "dword"
+        ENTITY "a"
+      SKIPPED

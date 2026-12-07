@@ -1,0 +1,143 @@
+FILE
+  MODULE "attributes"
+    IMPLICIT_NONE type external
+    DECL integer parameter
+      ENTITY "n"
+        init: INT "8"
+    DECL integer parameter
+      ENTITY "dp"
+        init: CALL "kind"
+          REAL "1.0d0"
+    DECL real protected
+      kind: NAME "dp"
+      ENTITY "table"
+        shape: SHAPE
+          NAME "n"
+    DECL real target
+      ENTITY "buffer"
+        shape: SHAPE
+          NAME "n"
+          NAME "n"
+    DECL real
+      ENTITY "wide"
+        shape: SHAPE
+          NAME "n"
+          NAME "n"
+    DECL real
+      ENTITY "split_name"
+        shape: SHAPE
+          NAME "n"
+    DECL real pointer
+      ENTITY "view" [=>]
+        init: CALL "null"
+        shape: SHAPE
+          RANGE
+          RANGE
+    DECL real volatile
+      ENTITY "flag"
+    DECL real asynchronous
+      ENTITY "inbox"
+        shape: SHAPE
+          INT "16"
+    DECL character parameter len=*
+      ENTITY "version"
+        init: STR "1.0"
+    DECL character
+      ENTITY "code"
+        len: INT "4"
+    DECL character
+      ENTITY "names"
+        shape: SHAPE
+          INT "3"
+        len: INT "8"
+    DECL logical save
+      ENTITY "ready"
+        init: LOGIC .false.
+    DECL real
+      ENTITY "y"
+        shape: SHAPE
+          INT "3"
+    DECL real
+      ENTITY "z"
+        shape: SHAPE
+          INT "3"
+    DECL integer
+      ENTITY "e1"
+    DECL integer
+      ENTITY "e2"
+    DECL integer
+      ENTITY "d"
+        shape: SHAPE
+          INT "10"
+    DECL integer allocatable
+      ENTITY "c"
+        shape: SHAPE
+          RANGE
+    DECL integer protected target
+      ENTITY "b"
+    DECL integer save volatile
+      ENTITY "a"
+    DECL real asynchronous
+      ENTITY "x"
+        shape: SHAPE
+          INT "3"
+    DECL real parameter
+      ENTITY "pi"
+        init: REAL "3.14159"
+    COMMON
+      ARGLIST "blk"
+        ENTITY "x"
+        ENTITY "y"
+    NAMELIST
+      ARGLIST "settings"
+        ENTITY "a"
+        ENTITY "b"
+        ENTITY "ready"
+    DATA
+      DATA_SET
+        a: ARGLIST
+          NAME "z"
+        b: ARGLIST
+          REAL "1.0"
+          REAL "2.0"
+          REAL "3.0"
+    EQUIVALENCE
+    PROCEDURE "kernel" subroutine
+      args: ARGLIST
+        NAME "m"
+        NAME "v"
+        NAME "w"
+        NAME "opt"
+      DECL integer intent(in)
+        ENTITY "m"
+      DECL real intent(inout) contiguous
+        ENTITY "v"
+          shape: SHAPE
+            RANGE
+      DECL real intent(in) value
+        ENTITY "w"
+      DECL real optional
+        ENTITY "opt"
+          shape: SHAPE
+            NAME "m"
+      SKIPPED
+  BLOCK_DATA "init_blk"
+    DECL real
+      ENTITY "x"
+        shape: SHAPE
+          INT "3"
+      ENTITY "y"
+        shape: SHAPE
+          INT "3"
+    COMMON
+      ARGLIST "blk"
+        ENTITY "x"
+        ENTITY "y"
+    DATA
+      DATA_SET
+        a: ARGLIST
+          NAME "y"
+        b: ARGLIST
+          KWARG
+            repeat: INT "3"
+            value: REAL "0.0"

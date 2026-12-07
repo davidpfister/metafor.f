@@ -1,0 +1,59 @@
+module oop  [default private]
+  type shape_t abstract  [public]
+    component character(len=:), allocatable :: label  [public]
+    binding area deferred interface(area_iface) pass(self)  [public]
+    binding describe => shape_describe non_overridable  [public]
+    generic operator(.area.) => area  [public]
+  type circle_t extends(shape_t) -> oop::shape_t  [public]
+    component real :: radius = 1.0  [public]
+    binding area => circle_area  [public]
+    binding scale  [private]
+    final :: circle_final
+  type node_t  [public]
+    component class(*), allocatable :: value  [public]
+    component type(node_t), pointer :: next => null() -> oop::node_t  [public]
+    component procedure(visit_iface), pointer, nopass :: visit => null()  [public]
+    component procedure(node_method), pointer, pass(self) :: method => null()  [public]
+  type counter_t  [public]
+    component integer :: count = 0  [private]
+    component integer :: limit = 10  [public]
+    binding increment  [public]
+    binding reset  [private]
+    generic assignment(=) => assign_int  [public]
+    binding assign_int  [private]
+    generic write(formatted) => write_counter  [private]
+    binding write_counter  [private]
+  generic operator(.area.) => circle_area  [public]
+  procedure area_iface function pure (abstract interface)  [private]
+    dummy class(shape_t), intent(in) :: self -> oop::shape_t
+    result real :: a
+  procedure visit_iface subroutine (abstract interface)  [private]
+    dummy class(*), intent(in) :: x
+  procedure node_method subroutine (abstract interface)  [private]
+    dummy class(node_t), intent(inout) :: self -> oop::node_t
+  procedure shape_describe subroutine  [private]
+    dummy class(shape_t), intent(in) :: self -> oop::shape_t
+  procedure circle_area function pure  [private]
+    dummy class(circle_t), intent(in) :: self -> oop::circle_t
+    result real :: a
+  procedure scale subroutine  [private]
+    dummy class(circle_t), intent(inout) :: self -> oop::circle_t
+    dummy real, intent(in) :: f
+  procedure circle_final subroutine  [private]
+    dummy type(circle_t), intent(inout) :: self -> oop::circle_t
+  procedure increment subroutine  [private]
+    dummy class(counter_t), intent(inout) :: self -> oop::counter_t
+  procedure reset subroutine  [private]
+    dummy class(counter_t), intent(inout) :: self -> oop::counter_t
+  procedure assign_int subroutine  [private]
+    dummy class(counter_t), intent(inout) :: self -> oop::counter_t
+    dummy integer, intent(in) :: n
+  procedure write_counter subroutine  [private]
+    dummy class(counter_t), intent(in) :: dtv -> oop::counter_t
+    dummy integer, intent(in) :: unit
+    dummy character(len=*), intent(in) :: iotype
+    dummy integer, intent(in) :: v_list(:)
+    dummy integer, intent(out) :: iostat
+    dummy character(len=*), intent(inout) :: iomsg
+  procedure make_shape function  [private]
+    result class(shape_t), allocatable :: s -> oop::shape_t

@@ -1,0 +1,114 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 16
+VisualStudioVersion = 16.0.36631.11
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{6989167D-11E4-40FE-8C1A-2192A86A7E90}") = "MetaforLib", "src\MetaforLib.vfproj", "{57E97CF4-FE1A-4837-956E-437EB4173160}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{18DEA2EC-FDF4-4CA8-98A0-447220739981}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "app", "app", "{6AA18490-1251-4E34-9800-8C65742C385F}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{C0509F1D-2918-4774-BBAA-46C011A6EDE3}"
+EndProject
+Project("{6989167D-11E4-40FE-8C1A-2192A86A7E90}") = "Metafor", "app\Metafor.vfproj", "{637B4482-B09D-4450-B639-1A897FC335B2}"
+	ProjectSection(ProjectDependencies) = postProject
+		{57E97CF4-FE1A-4837-956E-437EB4173160} = {57E97CF4-FE1A-4837-956E-437EB4173160}
+	EndProjectSection
+EndProject
+Project("{6989167D-11E4-40FE-8C1A-2192A86A7E90}") = "Metafor-AST", "app\Metafor-AST.vfproj", "{0F9F4D38-731F-4712-83A8-1FE17E77DA0D}"
+	ProjectSection(ProjectDependencies) = postProject
+		{57E97CF4-FE1A-4837-956E-437EB4173160} = {57E97CF4-FE1A-4837-956E-437EB4173160}
+	EndProjectSection
+EndProject
+Project("{6989167D-11E4-40FE-8C1A-2192A86A7E90}") = "Metafor.Tests.Generator", "tests\unit\Metafor.Tests.Generator.vfproj", "{C7877AEB-2CE5-46B9-9AAE-E446033E1649}"
+	ProjectSection(ProjectDependencies) = postProject
+		{57E97CF4-FE1A-4837-956E-437EB4173160} = {57E97CF4-FE1A-4837-956E-437EB4173160}
+	EndProjectSection
+EndProject
+Project("{6989167D-11E4-40FE-8C1A-2192A86A7E90}") = "Metafor.Tests.Model", "tests\unit\Metafor.Tests.Model.vfproj", "{922E9094-8608-4722-AC44-5AD5EA566422}"
+	ProjectSection(ProjectDependencies) = postProject
+		{57E97CF4-FE1A-4837-956E-437EB4173160} = {57E97CF4-FE1A-4837-956E-437EB4173160}
+	EndProjectSection
+EndProject
+Project("{6989167D-11E4-40FE-8C1A-2192A86A7E90}") = "Metafor.Tests.Parser", "tests\unit\Metafor.Tests.Parser.vfproj", "{C5FA70B1-BAF6-4753-BF9A-C3CC9346F16E}"
+	ProjectSection(ProjectDependencies) = postProject
+		{57E97CF4-FE1A-4837-956E-437EB4173160} = {57E97CF4-FE1A-4837-956E-437EB4173160}
+	EndProjectSection
+EndProject
+Project("{6989167D-11E4-40FE-8C1A-2192A86A7E90}") = "Metafor.Tests.Smoke", "tests\unit\Metafor.Tests.Smoke.vfproj", "{908BE5FC-162A-4207-BF60-95716287848D}"
+	ProjectSection(ProjectDependencies) = postProject
+		{57E97CF4-FE1A-4837-956E-437EB4173160} = {57E97CF4-FE1A-4837-956E-437EB4173160}
+	EndProjectSection
+EndProject
+Project("{6989167D-11E4-40FE-8C1A-2192A86A7E90}") = "Metafor.Tests.Sources", "tests\unit\Metafor.Tests.Sources.vfproj", "{7205EF4E-7CD6-4495-9281-ED3B15F2944C}"
+	ProjectSection(ProjectDependencies) = postProject
+		{57E97CF4-FE1A-4837-956E-437EB4173160} = {57E97CF4-FE1A-4837-956E-437EB4173160}
+	EndProjectSection
+EndProject
+Project("{6989167D-11E4-40FE-8C1A-2192A86A7E90}") = "Metafor.Tests.Runtime", "tests\runtime\Metafor.Tests.Runtime.vfproj", "{4ACBF1D2-FFE0-48A2-98CE-06C0E802ED3F}"
+	ProjectSection(ProjectDependencies) = postProject
+		{57E97CF4-FE1A-4837-956E-437EB4173160} = {57E97CF4-FE1A-4837-956E-437EB4173160}
+	EndProjectSection
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|x64 = Debug|x64
+		Release|x64 = Release|x64
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{57E97CF4-FE1A-4837-956E-437EB4173160}.Debug|x64.ActiveCfg = Debug|x64
+		{57E97CF4-FE1A-4837-956E-437EB4173160}.Debug|x64.Build.0 = Debug|x64
+		{57E97CF4-FE1A-4837-956E-437EB4173160}.Release|x64.ActiveCfg = Release|x64
+		{57E97CF4-FE1A-4837-956E-437EB4173160}.Release|x64.Build.0 = Release|x64
+		{637B4482-B09D-4450-B639-1A897FC335B2}.Debug|x64.ActiveCfg = Debug|x64
+		{637B4482-B09D-4450-B639-1A897FC335B2}.Debug|x64.Build.0 = Debug|x64
+		{637B4482-B09D-4450-B639-1A897FC335B2}.Release|x64.ActiveCfg = Release|x64
+		{637B4482-B09D-4450-B639-1A897FC335B2}.Release|x64.Build.0 = Release|x64
+		{0F9F4D38-731F-4712-83A8-1FE17E77DA0D}.Debug|x64.ActiveCfg = Debug|x64
+		{0F9F4D38-731F-4712-83A8-1FE17E77DA0D}.Debug|x64.Build.0 = Debug|x64
+		{0F9F4D38-731F-4712-83A8-1FE17E77DA0D}.Release|x64.ActiveCfg = Release|x64
+		{0F9F4D38-731F-4712-83A8-1FE17E77DA0D}.Release|x64.Build.0 = Release|x64
+		{C7877AEB-2CE5-46B9-9AAE-E446033E1649}.Debug|x64.ActiveCfg = Debug|x64
+		{C7877AEB-2CE5-46B9-9AAE-E446033E1649}.Debug|x64.Build.0 = Debug|x64
+		{C7877AEB-2CE5-46B9-9AAE-E446033E1649}.Release|x64.ActiveCfg = Release|x64
+		{C7877AEB-2CE5-46B9-9AAE-E446033E1649}.Release|x64.Build.0 = Release|x64
+		{922E9094-8608-4722-AC44-5AD5EA566422}.Debug|x64.ActiveCfg = Debug|x64
+		{922E9094-8608-4722-AC44-5AD5EA566422}.Debug|x64.Build.0 = Debug|x64
+		{922E9094-8608-4722-AC44-5AD5EA566422}.Release|x64.ActiveCfg = Release|x64
+		{922E9094-8608-4722-AC44-5AD5EA566422}.Release|x64.Build.0 = Release|x64
+		{C5FA70B1-BAF6-4753-BF9A-C3CC9346F16E}.Debug|x64.ActiveCfg = Debug|x64
+		{C5FA70B1-BAF6-4753-BF9A-C3CC9346F16E}.Debug|x64.Build.0 = Debug|x64
+		{C5FA70B1-BAF6-4753-BF9A-C3CC9346F16E}.Release|x64.ActiveCfg = Release|x64
+		{C5FA70B1-BAF6-4753-BF9A-C3CC9346F16E}.Release|x64.Build.0 = Release|x64
+		{908BE5FC-162A-4207-BF60-95716287848D}.Debug|x64.ActiveCfg = Debug|x64
+		{908BE5FC-162A-4207-BF60-95716287848D}.Debug|x64.Build.0 = Debug|x64
+		{908BE5FC-162A-4207-BF60-95716287848D}.Release|x64.ActiveCfg = Release|x64
+		{908BE5FC-162A-4207-BF60-95716287848D}.Release|x64.Build.0 = Release|x64
+		{7205EF4E-7CD6-4495-9281-ED3B15F2944C}.Debug|x64.ActiveCfg = Debug|x64
+		{7205EF4E-7CD6-4495-9281-ED3B15F2944C}.Debug|x64.Build.0 = Debug|x64
+		{7205EF4E-7CD6-4495-9281-ED3B15F2944C}.Release|x64.ActiveCfg = Release|x64
+		{7205EF4E-7CD6-4495-9281-ED3B15F2944C}.Release|x64.Build.0 = Release|x64
+		{4ACBF1D2-FFE0-48A2-98CE-06C0E802ED3F}.Debug|x64.ActiveCfg = Debug|x64
+		{4ACBF1D2-FFE0-48A2-98CE-06C0E802ED3F}.Debug|x64.Build.0 = Debug|x64
+		{4ACBF1D2-FFE0-48A2-98CE-06C0E802ED3F}.Release|x64.ActiveCfg = Release|x64
+		{4ACBF1D2-FFE0-48A2-98CE-06C0E802ED3F}.Release|x64.Build.0 = Release|x64
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{57E97CF4-FE1A-4837-956E-437EB4173160} = {18DEA2EC-FDF4-4CA8-98A0-447220739981}
+		{637B4482-B09D-4450-B639-1A897FC335B2} = {6AA18490-1251-4E34-9800-8C65742C385F}
+		{0F9F4D38-731F-4712-83A8-1FE17E77DA0D} = {6AA18490-1251-4E34-9800-8C65742C385F}
+		{C7877AEB-2CE5-46B9-9AAE-E446033E1649} = {C0509F1D-2918-4774-BBAA-46C011A6EDE3}
+		{922E9094-8608-4722-AC44-5AD5EA566422} = {C0509F1D-2918-4774-BBAA-46C011A6EDE3}
+		{C5FA70B1-BAF6-4753-BF9A-C3CC9346F16E} = {C0509F1D-2918-4774-BBAA-46C011A6EDE3}
+		{908BE5FC-162A-4207-BF60-95716287848D} = {C0509F1D-2918-4774-BBAA-46C011A6EDE3}
+		{7205EF4E-7CD6-4495-9281-ED3B15F2944C} = {C0509F1D-2918-4774-BBAA-46C011A6EDE3}
+		{4ACBF1D2-FFE0-48A2-98CE-06C0E802ED3F} = {C0509F1D-2918-4774-BBAA-46C011A6EDE3}
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {07A316D5-AB61-48E5-B973-50D0D428AA1A}
+	EndGlobalSection
+EndGlobal

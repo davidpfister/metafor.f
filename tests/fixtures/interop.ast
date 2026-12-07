@@ -1,0 +1,114 @@
+FILE
+  MODULE "interop"
+    USE "iso_c_binding" intrinsic only
+      NAME "c_int"
+      NAME "c_double"
+      NAME "c_char"
+      NAME "c_ptr"
+      NAME "c_null_ptr"
+      NAME "c_funptr"
+    IMPLICIT_NONE type
+    ENUM bind(c)
+      bind: BIND
+      ENTITY "red"
+        init: INT "1"
+      ENTITY "green"
+      ENTITY "blue"
+        init: INT "10"
+      ENTITY "yellow"
+    TYPEDEF "vec3_t" bind(c)
+      DECL real
+        kind: NAME "c_double"
+        ENTITY "x"
+        ENTITY "y"
+        ENTITY "z"
+    TYPEDEF "handle_t" bind(c)
+      DECL "c_ptr" derived
+        ENTITY "ptr"
+          init: NAME "c_null_ptr"
+      DECL "c_funptr" derived
+        ENTITY "callback"
+      DECL integer
+        kind: NAME "c_int"
+        ENTITY "flags"
+    DECL integer bind(c)
+      kind: NAME "c_int"
+      bind: BIND
+        name: STR "g_counter"
+      ENTITY "counter"
+    DECL real bind(c)
+      kind: NAME "c_double"
+      bind: BIND
+      ENTITY "scale_factor"
+    DECL integer
+      kind: NAME "c_int"
+      ENTITY "shared_a"
+    DECL integer
+      kind: NAME "c_int"
+      ENTITY "shared_b"
+    COMMON
+      ARGLIST "shared"
+        ENTITY "shared_a"
+        ENTITY "shared_b"
+    ATTR "bind"
+      bind: BIND
+        name: STR "c_shared"
+      ENTITY "/shared/"
+    INTERFACE
+      PROCEDURE "c_strlen" function
+        args: ARGLIST
+          NAME "s"
+        result: NAME "n"
+        bind: BIND
+          name: STR "strlen"
+        IMPORT
+          NAME "c_char"
+          NAME "c_int"
+        DECL character intent(in)
+          kind: NAME "c_char"
+          ENTITY "s"
+            shape: SHAPE
+              RANGE *
+        DECL integer
+          kind: NAME "c_int"
+          ENTITY "n"
+      PROCEDURE "c_free" subroutine
+        args: ARGLIST
+          NAME "p"
+        bind: BIND
+          name: STR "free"
+        IMPORT only
+          NAME "c_ptr"
+        DECL "c_ptr" derived value
+          ENTITY "p"
+      PROCEDURE "c_sort" subroutine
+        args: ARGLIST
+          NAME "base"
+          NAME "n"
+        bind: BIND
+        IMPORT
+          NAME "c_ptr"
+          NAME "c_int"
+        DECL "*" derived intent(inout)
+          dimension: SHAPE
+            RANGE ..
+          ENTITY "base"
+        DECL integer value
+          kind: NAME "c_int"
+          ENTITY "n"
+    PROCEDURE "norm" function
+      args: ARGLIST
+        NAME "v"
+      result: NAME "r"
+      bind: BIND
+        name: STR "vec3_norm"
+      DECL "vec3_t" derived intent(in)
+        ENTITY "v"
+      DECL real
+        kind: NAME "c_double"
+        ENTITY "r"
+      SKIPPED
+    PROCEDURE "notify" subroutine
+      args: ARGLIST
+      bind: BIND
+      SKIPPED

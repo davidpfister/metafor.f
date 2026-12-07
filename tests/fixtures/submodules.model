@@ -1,0 +1,23 @@
+module geometry  [default private]
+  type point_t  [public]
+    component real :: x = 0  [public]
+    component real :: y = 0  [public]
+  procedure distance function module (interface)  [public]
+    dummy type(point_t), intent(in) :: a -> geometry::point_t
+    dummy type(point_t), intent(in) :: b -> geometry::point_t
+    result real :: d
+  procedure translate subroutine module (interface)  [public]
+    dummy type(point_t), intent(inout) :: p -> geometry::point_t
+    dummy real, intent(in) :: dx
+    dummy real, intent(in) :: dy
+  procedure origin function pure module (interface)  [public]
+    result type(point_t) :: o -> geometry::point_t
+submodule (geometry) geometry_impl
+  variable real, parameter :: eps = 1.0e-6  [private]
+  procedure distance function module  [private]
+    dummy type(point_t), intent(in) :: a -> geometry::point_t
+    dummy type(point_t), intent(in) :: b -> geometry::point_t
+    result real :: d
+  procedure translate module-procedure module  [private]
+submodule (geometry:geometry_impl) geometry_origin
+  procedure origin module-procedure module  [private]

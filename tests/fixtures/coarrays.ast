@@ -1,0 +1,52 @@
+FILE
+  MODULE "coarrays"
+    IMPLICIT_NONE type
+    DECL real
+      ENTITY "halo"
+        shape: SHAPE
+          INT "100"
+        coshape: SHAPE
+          RANGE *
+    DECL integer
+      codimension: SHAPE
+        RANGE *
+      ENTITY "counter"
+    DECL real allocatable
+      ENTITY "grid"
+        shape: SHAPE
+          RANGE
+          RANGE
+        coshape: SHAPE
+          RANGE
+          RANGE
+    DECL integer
+      ENTITY "total"
+        coshape: SHAPE
+          INT "2"
+          RANGE *
+    DECL real
+      dimension: SHAPE
+        INT "10"
+      codimension: SHAPE
+        INT "3"
+        RANGE *
+      ENTITY "block_data"
+    TYPEDEF "field_t"
+      DECL real allocatable
+        ENTITY "values"
+          shape: SHAPE
+            RANGE
+          coshape: SHAPE
+            RANGE
+    DECL "field_t" derived
+      ENTITY "field_data"
+    PROCEDURE "exchange" subroutine
+      args: ARGLIST
+        NAME "buf"
+      DECL real intent(inout)
+        ENTITY "buf"
+          shape: SHAPE
+            RANGE
+          coshape: SHAPE
+            RANGE *
+      SKIPPED

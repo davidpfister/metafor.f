@@ -1,0 +1,28 @@
+# Runtime tests of metafor, as a package that uses it: user modules
+# (src/user), the code metafor generates for them (src/generated: submodules
+# of the module metafor, which comes from the dependency), and a test.
+#   cd tests/runtime && fpm test --compiler ifx
+name = "metafor-runtime-tests"
+version = "0.0.0"
+license = "MIT"
+
+[build]
+auto-executables = false
+auto-tests = false
+auto-examples = false
+
+[fortran]
+implicit-typing = false
+implicit-external = false
+source-form = "free"
+
+[library]
+source-dir = "src"
+
+[dependencies]
+metafor = { path = "../.." }
+
+[[test]]
+name       = "runtime"
+source-dir = "test"
+main       = "test_runtime.f90"

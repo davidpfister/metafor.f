@@ -1,0 +1,60 @@
+module geo_base  [default private]
+  type point_t  [public]
+    component real(dp) :: x = 0  [public]
+    component real(dp) :: y = 0  [public]
+  type shape_t abstract  [public]
+    component type(point_t) :: center -> geo_base::point_t  [public]
+    component character(len=:), allocatable :: name  [public]
+    binding area_of deferred interface(area_iface)  [public]
+    binding describe  [public]
+    generic area => area_of  [public]
+  type hidden_t  [private]
+    component integer :: secret = 42  [public]
+  variable integer, parameter :: dp = kind(1.0d0)  [private]
+  variable type(point_t), parameter :: origin = point_t(0, 0) -> geo_base::point_t  [public]
+  generic area => point_area  [public]
+  procedure area_iface function pure (abstract interface)  [private]
+    dummy class(shape_t), intent(in) :: self -> geo_base::shape_t
+    result real(dp) :: a
+  procedure describe subroutine  [private]
+    dummy class(shape_t), intent(in) :: self -> geo_base::shape_t
+  procedure point_area function pure  [private]
+    dummy type(point_t), intent(in) :: p -> geo_base::point_t
+    result real(dp) :: a
+module geo_api
+  use geo_base, only: point_t, base_shape => shape_t, origin
+module geo_shapes
+  use geo_api
+  use iso_c_binding, only: c_ptr
+  type circle_t extends(base_shape) -> geo_base::shape_t  [public]
+    component real(wp) :: radius = 1  [public]
+    component type(point_t) :: focus -> geo_base::point_t  [public]
+    component class(base_shape), pointer :: link => null() -> geo_base::shape_t  [public]
+    component type(c_ptr) :: handle -> ?  [public]
+    binding area_of => circle_area  [public]
+    binding describe => circle_describe  [public]
+  type ring_t extends(circle_t) -> geo_shapes::circle_t  [public]
+    component real(wp) :: inner = 0.5  [public]
+    binding area_of => ring_area  [public]
+    final :: ring_final
+  variable integer, parameter :: wp = kind(1.0d0)  [public]
+  procedure scale subroutine module (interface)  [public]
+    dummy class(circle_t), intent(inout) :: c -> geo_shapes::circle_t
+    dummy real(wp), intent(in) :: f
+  procedure circle_area function pure  [public]
+    dummy class(circle_t), intent(in) :: self -> geo_shapes::circle_t
+    result real(wp) :: a
+  procedure circle_describe subroutine  [public]
+    dummy class(circle_t), intent(in) :: self -> geo_shapes::circle_t
+  procedure ring_area function pure  [public]
+    dummy class(ring_t), intent(in) :: self -> geo_shapes::ring_t
+    result real(wp) :: a
+  procedure ring_final subroutine  [public]
+    dummy type(ring_t), intent(inout) :: self -> geo_shapes::ring_t
+  procedure renamed subroutine  [public]
+    use geo_base, only: pt => point_t
+    dummy type(pt), intent(in) :: p -> geo_base::point_t
+submodule (geo_shapes) geo_shapes_impl
+  type scale_log_t  [private]
+    component type(ring_t) :: last -> geo_shapes::ring_t  [public]
+  procedure scale module-procedure module  [private]

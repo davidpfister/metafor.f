@@ -1,0 +1,143 @@
+FILE
+  MODULE "interfaces"
+    IMPLICIT_NONE type
+    ACCESS private
+    ACCESS public
+      NAME "vector_t"
+      NAME "swap"
+      NAME "operator(+)"
+      NAME "operator(.dot.)"
+      NAME "assignment(=)"
+      NAME "write(formatted)"
+      NAME "norm2d"
+    TYPEDEF "vector_t"
+      DECL real
+        ENTITY "x"
+          init: INT "0"
+        ENTITY "y"
+          init: INT "0"
+    INTERFACE "swap"
+      NAME "swap_int"
+      NAME "swap_real"
+    INTERFACE "operator(+)"
+      NAME "add_vectors"
+    INTERFACE "operator(.dot.)"
+      NAME "dot_vectors"
+    INTERFACE "assignment(=)"
+      NAME "assign_real"
+    INTERFACE "write(formatted)"
+      NAME "write_vector"
+    INTERFACE
+      PROCEDURE "apply" subroutine
+        args: ARGLIST
+          NAME "f"
+          NAME "x"
+        IMPORT none
+        INTERFACE
+          PROCEDURE "f" function real pure
+            args: ARGLIST
+              NAME "t"
+            DECL real intent(in)
+              ENTITY "t"
+        DECL real intent(inout)
+          ENTITY "x"
+      PROCEDURE "make" function
+        args: ARGLIST
+          NAME "n"
+        result: NAME "v"
+        IMPORT
+          NAME "vector_t"
+        DECL integer intent(in)
+          ENTITY "n"
+        DECL "vector_t" derived
+          ENTITY "v"
+            shape: SHAPE
+              NAME "n"
+    INTERFACE "norm2d" generic-statement
+      NAME "norm_vector"
+      NAME "norm_xy"
+    INTERFACE "length" generic-statement public
+      NAME "norm_vector"
+    PROCEDURE "swap_int" subroutine elemental
+      args: ARGLIST
+        NAME "a"
+        NAME "b"
+      DECL integer intent(inout)
+        ENTITY "a"
+        ENTITY "b"
+      DECL integer
+        ENTITY "t"
+      SKIPPED
+    PROCEDURE "swap_real" subroutine elemental
+      args: ARGLIST
+        NAME "a"
+        NAME "b"
+      DECL real intent(inout)
+        ENTITY "a"
+        ENTITY "b"
+      DECL real
+        ENTITY "t"
+      SKIPPED
+    PROCEDURE "add_vectors" function derived pure
+      args: ARGLIST
+        NAME "a"
+        NAME "b"
+      type: NAME "vector_t"
+      DECL "vector_t" derived intent(in)
+        ENTITY "a"
+        ENTITY "b"
+      SKIPPED
+    PROCEDURE "dot_vectors" function real pure
+      args: ARGLIST
+        NAME "a"
+        NAME "b"
+      DECL "vector_t" derived intent(in)
+        ENTITY "a"
+        ENTITY "b"
+      SKIPPED
+    PROCEDURE "assign_real" subroutine
+      args: ARGLIST
+        NAME "v"
+        NAME "r"
+      DECL "vector_t" derived intent(out)
+        ENTITY "v"
+      DECL real intent(in)
+        ENTITY "r"
+      SKIPPED
+    PROCEDURE "write_vector" subroutine
+      args: ARGLIST
+        NAME "dtv"
+        NAME "unit"
+        NAME "iotype"
+        NAME "v_list"
+        NAME "iostat"
+        NAME "iomsg"
+      DECL "vector_t" derived intent(in) class
+        ENTITY "dtv"
+      DECL integer intent(in)
+        ENTITY "unit"
+      DECL character intent(in) len=*
+        ENTITY "iotype"
+      DECL integer intent(in)
+        ENTITY "v_list"
+          shape: SHAPE
+            RANGE
+      DECL integer intent(out)
+        ENTITY "iostat"
+      DECL character intent(inout) len=*
+        ENTITY "iomsg"
+      SKIPPED
+    PROCEDURE "norm_vector" function real
+      args: ARGLIST
+        NAME "v"
+      DECL "vector_t" derived intent(in)
+        ENTITY "v"
+      SKIPPED
+    PROCEDURE "norm_xy" function real
+      args: ARGLIST
+        NAME "x"
+        NAME "y"
+      DECL real intent(in)
+        ENTITY "x"
+        ENTITY "y"
+      SKIPPED

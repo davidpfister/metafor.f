@@ -1,0 +1,79 @@
+name = "metafor"
+version = "0.0.0"
+license = "MIT"
+author = "davidpfister"
+maintainer = "david.pfister@ypso-facto.com"
+copyright = "Copyright 2026, davidpfister"
+
+[build]
+auto-executables = false
+auto-tests = false
+auto-examples = true
+module-naming = false
+
+[preprocess]
+cpp.suffixes = ["F90", "f90"]
+cpp.macros = ["_FPM"]
+
+[install]
+library = false
+test = false
+
+[library]
+source-dir = "src"
+include-dir = ["include"]
+
+[[executable]]
+name       = "metafor-ast"
+source-dir = "app"
+main       = "metafor_ast_cli.f90"
+
+[[executable]]
+name       = "metafor"
+source-dir = "app"
+main       = "metafor_cli.f90"
+
+[[test]]
+name       = "smoke"
+source-dir = "tests/unit"
+main       = "test_smoke.f90"
+
+[[test]]
+name       = "parser"
+source-dir = "tests/unit"
+main       = "test_parser.f90"
+
+[[test]]
+name       = "model"
+source-dir = "tests/unit"
+main       = "test_model.f90"
+
+[[test]]
+name       = "sources"
+source-dir = "tests/unit"
+main       = "test_sources.f90"
+
+[[test]]
+name       = "generator"
+source-dir = "tests/unit"
+main       = "test_generator.f90"
+
+[fortran]
+implicit-typing = false
+implicit-external = false
+source-form = "free"
+
+[extra.fortitude.check]
+select = ["C", "E", "S"]
+ignore = ["S001", "S061", "C121", "C003", "C072"]
+line-length = 132
+
+[extra.fortitude.check.per-file-ignores]
+# The runtime tests mix default and explicit kinds on purpose (a value of
+# another kind must be refused).
+"tests/runtime/**" = ["C021", "C022"]
+# The executables and the test programs are written with the macros of
+# include/app.inc and include/assertion.inc, which fortitude does not expand:
+# it checks the code before the first macro (the helper modules) only.
+"app/*.f90" = ["E001"]
+"tests/**/test_*.f90" = ["E001"]

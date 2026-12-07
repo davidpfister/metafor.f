@@ -1,0 +1,12 @@
+module f2023
+  enumeration type color_t  [public]
+    enumerator red  [public]
+    enumerator green  [public]
+    enumerator blue  [public]
+  enumeration type level_t  [public]
+    enumerator low  [public]
+    enumerator high  [public]
+  procedure add function simple  [public]
+    dummy integer, intent(in) :: a
+    dummy integer, intent(in) :: b
+    result integer :: c

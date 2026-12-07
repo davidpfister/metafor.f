@@ -1,0 +1,28 @@
+FILE
+  INCLUDE "units_shared.inc"
+  PROCEDURE "external_sub" subroutine
+    args: ARGLIST
+      NAME "x"
+    IMPLICIT_NONE type
+    DECL real intent(inout)
+      ENTITY "x"
+    SKIPPED
+  PROGRAM "main"
+    USE "late_module" only
+      NAME "late_t"
+    IMPLICIT_NONE type
+    DECL "late_t" derived
+      ENTITY "t"
+    SKIPPED
+  MODULE "late_module"
+    IMPLICIT_NONE type
+    TYPEDEF "late_t"
+      DECL real
+        ENTITY "v"
+          init: INT "0"
+  PROCEDURE "external_fn" function real
+    args: ARGLIST
+      NAME "x"
+    DECL real intent(in)
+      ENTITY "x"
+    SKIPPED
