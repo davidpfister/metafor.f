@@ -5,6 +5,9 @@ submodule (metafor) registry
     implicit none
 
     interface
+        module function mf_make_serial_doc__doc_t() result(d)
+            class(type_descriptor), allocatable :: d
+        end function mf_make_serial_doc__doc_t
         module function mf_make_library__person_t() result(d)
             class(type_descriptor), allocatable :: d
         end function mf_make_library__person_t
@@ -19,10 +22,11 @@ submodule (metafor) registry
 contains
 
     module procedure register_types
-        allocate (table(3))
-        allocate (table(1)%d, source=mf_make_library__person_t())
-        allocate (table(2)%d, source=mf_make_library__book_t())
-        allocate (table(3)%d, source=mf_make_library__library_t())
+        allocate (table(4))
+        allocate (table(1)%d, source=mf_make_serial_doc__doc_t())
+        allocate (table(2)%d, source=mf_make_library__person_t())
+        allocate (table(3)%d, source=mf_make_library__book_t())
+        allocate (table(4)%d, source=mf_make_library__library_t())
     end procedure register_types
 
 end submodule registry
