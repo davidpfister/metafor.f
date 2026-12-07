@@ -121,7 +121,9 @@ fpm build
 fpm test
 fpm run metafor-ast -- --model src         # semantic model of the library
 fpm run metafor -- -o src/generated src/   # write the reflection code
+(fpm run metafor -- -o tests/runtime/src/generated tests/runtime/src/)
 (cd tests/runtime && fpm test)             # runtime API end to end
+(fpm run metafor -- -o examples/serialization/src/generated examples/serialization/src/)
 (cd examples/serialization && fpm run)     # JSON and XML serialization example
 ```
 
