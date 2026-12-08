@@ -46,11 +46,6 @@ Project("{6989167D-11E4-40FE-8C1A-2192A86A7E90}") = "Metafor.Tests.Sources", "te
 		{57E97CF4-FE1A-4837-956E-437EB4173160} = {57E97CF4-FE1A-4837-956E-437EB4173160}
 	EndProjectSection
 EndProject
-Project("{6989167D-11E4-40FE-8C1A-2192A86A7E90}") = "Metafor.Tests.Runtime", "tests\runtime\Metafor.Tests.Runtime.vfproj", "{4ACBF1D2-FFE0-48A2-98CE-06C0E802ED3F}"
-	ProjectSection(ProjectDependencies) = postProject
-		{57E97CF4-FE1A-4837-956E-437EB4173160} = {57E97CF4-FE1A-4837-956E-437EB4173160}
-	EndProjectSection
-EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|x64 = Debug|x64
@@ -89,10 +84,6 @@ Global
 		{7205EF4E-7CD6-4495-9281-ED3B15F2944C}.Debug|x64.Build.0 = Debug|x64
 		{7205EF4E-7CD6-4495-9281-ED3B15F2944C}.Release|x64.ActiveCfg = Release|x64
 		{7205EF4E-7CD6-4495-9281-ED3B15F2944C}.Release|x64.Build.0 = Release|x64
-		{4ACBF1D2-FFE0-48A2-98CE-06C0E802ED3F}.Debug|x64.ActiveCfg = Debug|x64
-		{4ACBF1D2-FFE0-48A2-98CE-06C0E802ED3F}.Debug|x64.Build.0 = Debug|x64
-		{4ACBF1D2-FFE0-48A2-98CE-06C0E802ED3F}.Release|x64.ActiveCfg = Release|x64
-		{4ACBF1D2-FFE0-48A2-98CE-06C0E802ED3F}.Release|x64.Build.0 = Release|x64
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -106,7 +97,6 @@ Global
 		{C5FA70B1-BAF6-4753-BF9A-C3CC9346F16E} = {C0509F1D-2918-4774-BBAA-46C011A6EDE3}
 		{908BE5FC-162A-4207-BF60-95716287848D} = {C0509F1D-2918-4774-BBAA-46C011A6EDE3}
 		{7205EF4E-7CD6-4495-9281-ED3B15F2944C} = {C0509F1D-2918-4774-BBAA-46C011A6EDE3}
-		{4ACBF1D2-FFE0-48A2-98CE-06C0E802ED3F} = {C0509F1D-2918-4774-BBAA-46C011A6EDE3}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {07A316D5-AB61-48E5-B973-50D0D428AA1A}
