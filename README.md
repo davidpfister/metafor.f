@@ -27,7 +27,7 @@
 ## About the Project
 <center>
 <p align="center">
-  <img src="https://github.com/davidpfister/metafor.f/blob/master/.dox/images/logo.png?raw=true" width="300" height="300">
+  <img src="https://github.com/davidpfister/metafor.f/blob/master/.dox/images/cowboy.png?raw=true" width="300" height="300">
 </p>
 </center>
 
