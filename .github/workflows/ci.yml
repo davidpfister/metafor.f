@@ -33,7 +33,6 @@ jobs:
       - uses: actions/checkout@v4
 
       - uses: fortran-lang/setup-fortran@v1
-        id: setup-fortran
         with:
           compiler: gcc
           version: 14
@@ -43,8 +42,12 @@ jobs:
           fpm-version: latest
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
+      # setup-fortran exports FC; fpm reads FPM_FC. The versions go in the log.
       - name: Configure fpm
-        run: echo "FPM_FC=${{ steps.setup-fortran.outputs.fc }}" >> "$GITHUB_ENV"
+        run: |
+          echo "FPM_FC=$FC" >> "$GITHUB_ENV"
+          "$FC" --version
+          fpm --version
 
       - name: Unit tests
         run: fpm test
