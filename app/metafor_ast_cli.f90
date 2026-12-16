@@ -15,6 +15,9 @@
 !>   --list   print the files the inputs name, and stop
 !>
 !> The exit status is 1 when an input is missing or a file fails to parse.
+! app.inc defines the module applibrary: each program gives it its own name,
+! or fpm, building the programs in parallel, writes one applibrary.mod twice.
+#define applibrary metafor_ast_cli_app
 #include <app.inc>
 console(metafor_ast_cli)
     main(args)

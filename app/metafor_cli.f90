@@ -23,6 +23,9 @@
 !>
 !> The exit status is 1 when an input is missing, a file fails to parse or
 !> the output cannot be written (or, with --check, is out of date).
+! app.inc defines the module applibrary: each program gives it its own name,
+! or fpm, building the programs in parallel, writes one applibrary.mod twice.
+#define applibrary metafor_cli_app
 #include <app.inc>
 console(metafor_cli)
     main(args)
