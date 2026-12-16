@@ -138,7 +138,7 @@ module applibrary
         call app_finalize(this)
 
         if (present(code)) then
-            error stop code
+            stop code, quiet=.true.
         else
             stop 0
         end if

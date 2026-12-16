@@ -64,7 +64,6 @@ module metafor_base
             real64, &
             output_unit, &
             error_unit
-    use, intrinsic :: iso_c_binding, only: c_int
     implicit none
     private
     public :: i4, i8, sp, dp, lower, int_str, object_of, die, quit, source_name, set_source_name, add_source_file, &
@@ -177,16 +176,6 @@ module metafor_base
     !! @ref metafor_base::clear_diags "clear_diags".
     !! @ingroup group_base
     logical :: failing = .false.
-
-    !> @cond
-    interface
-        subroutine c_exit(status) bind(c, name='exit')
-            import :: c_int
-            implicit none
-            integer(c_int), value :: status
-        end subroutine
-    end interface
-    !> @endcond
 
 contains
 
@@ -301,8 +290,8 @@ contains
     !!
     !! Standard output and standard error are flushed first, and
     !! @ref metafor_base::exit_hook "exit_hook" is called when it is set and
-    !! no error was reported. The process ends through the C library's
-    !! `exit`, so a nonzero status prints no STOP message.
+    !! no error was reported. The process ends with STOP and QUIET=
+    !! (Fortran 2018), so a nonzero status prints no STOP message.
     !!
     !! @param[in] code
     !!   The exit status (0 for success).
@@ -320,7 +309,7 @@ contains
         end if
         flush(output_unit)
         flush(error_unit)
-        call c_exit(int(code, c_int))
+        stop code, quiet=.true.
     end subroutine
 
     !> @cond

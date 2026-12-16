@@ -76,7 +76,7 @@ console(metafor_ast_cli)
             do k = 1, files%n
                 write(*, '(a)') files%get(k)
             end do
-            if (bad_input) error stop 1
+            if (bad_input) stop 1, quiet=.true.
             stop
         end if
 
@@ -107,6 +107,6 @@ console(metafor_ast_cli)
             write(*, '(a)', advance='no') text
         end if
         if (quiet .or. nfailed > 0) print '(i0,a,i0,a)', files%n - nfailed, ' of ', files%n, ' files parsed'
-        if (nfailed > 0 .or. bad_input) error stop 1
+        if (nfailed > 0 .or. bad_input) stop 1, quiet=.true.
     endmain
 end

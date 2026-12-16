@@ -348,6 +348,42 @@ TESTPROGRAM(test_parser)
             ASSERT_EQ(n, 3)
         END_TEST
 
+        TEST('STOP and ERROR STOP with QUIET=')
+            spec_only = .false.
+            call clear_diags()
+            call set_source_name('stop')
+            first = node_count() + 1
+            root = parse_source('subroutine s(code, q)' // LF // '  integer :: code' // LF // &
+                    '  logical :: q' // LF // '  if (q) stop' // LF // '  if (q) stop 3' // LF // &
+                    '  if (q) stop code, quiet=.true.' // LF // '  if (q) stop, quiet=q' // LF // &
+                    '  if (q) error stop ''x'', quiet=.not. q' // LF // '  error stop' // LF // &
+                    'end subroutine' // LF)
+            n = 0
+            if (.not. failing) then
+                do k = first, node_count()
+                    if (nodes(k)%kind /= N_STOP) cycle
+                    n = n + 1
+                    ! the 6 statements: code, QUIET= and ERROR in turn
+                    select case (n)
+                    case (1); ASSERT_TRUE(nodes(k)%a == 0 .and. nodes(k)%b == 0 .and. nodes(k)%ival == 0)
+                    case (2); ASSERT_TRUE(nodes(k)%a /= 0 .and. nodes(k)%b == 0)
+                    case (3); ASSERT_TRUE(nodes(k)%a /= 0 .and. nodes(k)%b /= 0)
+                    case (4); ASSERT_TRUE(nodes(k)%a == 0 .and. nodes(k)%b /= 0)
+                    case (5); ASSERT_TRUE(nodes(k)%a /= 0 .and. nodes(k)%b /= 0 .and. nodes(k)%ival == 1)
+                    case (6); ASSERT_TRUE(nodes(k)%a == 0 .and. nodes(k)%b == 0 .and. nodes(k)%ival == 1)
+                    end select
+                end do
+            else
+                call print_diags()
+            end if
+            ASSERT_FALSE(failing)
+            ASSERT_EQ(n, 6)
+            ! another specifier is an error, at its line
+            src = 'subroutine s()' // LF // '  stop 1, loud=.true.' // LF // 'end subroutine' // LF
+            ASSERT_TRUE(fails_at('stop_loud', src, 2))
+            spec_only = .true.
+        END_TEST
+
         ! new_node called with components of nodes as arguments while the pool
         ! grows (as normalize_spec does): the arguments must not dangle.
         TEST('node pool grows with node fields as arguments')
