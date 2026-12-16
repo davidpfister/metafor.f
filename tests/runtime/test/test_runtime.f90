@@ -212,7 +212,9 @@ TESTPROGRAM(test_runtime)
             EXPECT_EQ(v%rank, 2)
             EXPECT_TRUE(all(shape(v%r2) == [3, 4]))
             EXPECT_STREQ(value_text(v), 'real(3,4)')
-            ! a disassociated pointer is not defined
+            ! a disassociated pointer is not defined (simple_type8's pointers have
+            ! no default initialization: their status is undefined until nullified)
+            nullify(p%d)
             v = get(p, 'd', stat)
             EXPECT_EQ(stat, META_NOT_DEFINED)
             ! pointer components give their target
