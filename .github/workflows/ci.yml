@@ -1,0 +1,65 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A newer push to the same branch or pull request cancels the run in progress.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    defaults:
+      run:
+        shell: bash
+    env:
+      # Read by fpm in every step, including the packages under tests/ and examples/.
+      FPM_FFLAGS: -ffree-line-length-none
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: fortran-lang/setup-fortran@v1
+        id: setup-fortran
+        with:
+          compiler: gcc
+          version: 14
+
+      - uses: fortran-lang/setup-fpm@v7
+        with:
+          fpm-version: latest
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Configure fpm
+        run: echo "FPM_FC=${{ steps.setup-fortran.outputs.fc }}" >> "$GITHUB_ENV"
+
+      - name: Unit tests
+        run: fpm test
+
+      # The generated reflection code is committed: it must match what this
+      # version of metafor writes (metafor --check exits with 1 otherwise).
+      - name: Generated code is up to date
+        run: |
+          fpm run metafor -- --check -o tests/runtime/src/generated tests/runtime/src/user
+          fpm run metafor -- --check -o examples/serialization/src/generated examples/serialization/src/user
+
+      - name: Runtime tests
+        working-directory: tests/runtime
+        run: fpm test
+
+      - name: Serialization example
+        working-directory: examples/serialization
+        run: fpm run
