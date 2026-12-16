@@ -790,7 +790,8 @@ module metafor_ast
     !           list-directed output, b = unit expression or 0 for standard output,
     !           c = IOSTAT= variable or 0, d = ADVANCE= expression or 0,
     !           op = IOMSG= variable or 0; name = 'unformatted' for an unformatted
-    !           WRITE or READ.  N_STOP: a = code (0 = none), ival = 1 for ERROR STOP.
+    !           WRITE or READ.  N_STOP: a = code (0 = none), b = QUIET=
+    !           expression (0 = none), ival = 1 for ERROR STOP.
     !> A node of the syntax tree.
     !!
     !! Its fields are:

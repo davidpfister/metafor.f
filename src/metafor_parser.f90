@@ -4045,9 +4045,20 @@ contains
 
         s = new_node(N_STOP, line, col)
         if (is_error) nodes(s)%ival = 1
-        if (tk(0) /= T_EOS) then
+        if (tk(0) /= T_EOS .and. .not. is_op(0, ',')) then
             e = parse_expr()
             nodes(s)%a = e
+        end if
+        ! Fortran 2018: [, QUIET = scalar-logical-expr], with or without a code
+        if (is_op(0, ',')) then
+            p = p + 1
+            if (tk(0) == T_NAME .and. tx(0) == 'quiet' .and. is_op(1, '=')) then
+                p = p + 2
+                e = parse_expr()
+                nodes(s)%b = e
+            else
+                call error_here('expected QUIET=')
+            end if
         end if
         call expect_eos()
     end function

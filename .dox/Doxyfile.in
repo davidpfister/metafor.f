@@ -1387,10 +1387,7 @@ HTML_STYLESHEET        =
 # This tag requires that the tag GENERATE_HTML is set to YES.
 
 HTML_EXTRA_STYLESHEET  = ./config/doxygen-awesome-css/doxygen-awesome.css \
-                         ./config/doxygen-awesome-css/doxygen-awesome-sidebar-only.css \
-                         ./config/doxygen-awesome-css/doxygen-awesome-sidebar-only-darkmode-toggle.css \
-                         ./config/custom.css \
-                         ./config/table.css
+                         ./config/custom.css
                          
 # The HTML_EXTRA_FILES tag can be used to specify one or more extra images or
 # other source files which should be copied to the HTML output directory. Note
@@ -1403,10 +1400,9 @@ HTML_EXTRA_STYLESHEET  = ./config/doxygen-awesome-css/doxygen-awesome.css \
 HTML_EXTRA_FILES       = ./config/doxygen-awesome-css/doxygen-awesome-darkmode-toggle.js \
                          ./config/doxygen-awesome-css/doxygen-awesome-fragment-copy-button.js \
                          ./config/doxygen-awesome-css/doxygen-awesome-paragraph-link.js \
-                         ./config/doxygen-awesome-css/doxygen-awesome-interactive-toc.js \
                          ./config/doxygen-awesome-css/doxygen-awesome-tabs.js \
-                         ./config/nav-buttons.js \
-                         ./config/custom.js
+                         ./config/custom.js \
+                         ./images/logo.png
 
 # The HTML_COLORSTYLE tag can be used to specify if the generated HTML output
 # should be rendered with a dark or light theme.
@@ -1693,7 +1689,7 @@ ECLIPSE_DOC_ID         = org.doxygen.Project
 # The default value is: NO.
 # This tag requires that the tag GENERATE_HTML is set to YES.
 
-DISABLE_INDEX          = NO
+DISABLE_INDEX          = YES
 
 # The GENERATE_TREEVIEW tag is used to specify whether a tree-like index
 # structure should be generated to display hierarchical information. If the tag

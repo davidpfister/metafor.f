@@ -15,6 +15,9 @@
 !>   --list   print the files the inputs name, and stop
 !>
 !> The exit status is 1 when an input is missing or a file fails to parse.
+! app.inc defines the module applibrary: each program gives it its own name,
+! or fpm, building the programs in parallel, writes one applibrary.mod twice.
+#define applibrary metafor_ast_cli_app
 #include <app.inc>
 console(metafor_ast_cli)
     main(args)
@@ -76,7 +79,7 @@ console(metafor_ast_cli)
             do k = 1, files%n
                 write(*, '(a)') files%get(k)
             end do
-            if (bad_input) error stop 1
+            if (bad_input) stop 1, quiet=.true.
             stop
         end if
 
@@ -107,6 +110,6 @@ console(metafor_ast_cli)
             write(*, '(a)', advance='no') text
         end if
         if (quiet .or. nfailed > 0) print '(i0,a,i0,a)', files%n - nfailed, ' of ', files%n, ' files parsed'
-        if (nfailed > 0 .or. bad_input) error stop 1
+        if (nfailed > 0 .or. bad_input) stop 1, quiet=.true.
     endmain
 end

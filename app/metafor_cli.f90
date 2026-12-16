@@ -23,6 +23,9 @@
 !>
 !> The exit status is 1 when an input is missing, a file fails to parse or
 !> the output cannot be written (or, with --check, is out of date).
+! app.inc defines the module applibrary: each program gives it its own name,
+! or fpm, building the programs in parallel, writes one applibrary.mod twice.
+#define applibrary metafor_cli_app
 #include <app.inc>
 console(metafor_cli)
     main(args)
@@ -73,7 +76,7 @@ console(metafor_cli)
             case ('-o', '--output', '--include', '--exclude')
                 if (i == n) then
                     write(*, '(a)') 'error: ' // arg // ' needs a value'
-                    error stop 1
+                    stop 1, quiet=.true.
                 end if
                 i = i + 1
                 select case (arg)
@@ -93,7 +96,7 @@ console(metafor_cli)
             case default
                 if (arg(1:min(1, len(arg))) == '-') then
                     write(*, '(a)') 'error: unknown option ' // arg
-                    error stop 1
+                    stop 1, quiet=.true.
                 end if
                 call collect_sources(arg, files, stat, msg)
                 if (stat /= 0) then
@@ -121,7 +124,7 @@ console(metafor_cli)
         end do
         if (nfailed > 0 .or. bad_input) then
             print '(i0,a,i0,a)', files%n - nfailed, ' of ', files%n, ' files parsed'
-            error stop 1
+            stop 1, quiet=.true.
         end if
         call resolve_model(model)
 
@@ -136,7 +139,7 @@ console(metafor_cli)
         call generate(model, outdir, include, exclude, check, changed, stat, msg)
         if (stat /= 0) then
             write(*, '(a)') 'error: ' // msg
-            error stop 1
+            stop 1, quiet=.true.
         end if
         if (check) then
             do k = 1, size(changed)
@@ -146,7 +149,7 @@ console(metafor_cli)
                     write(*, '(a)') changed(k)%s // ': out of date'
                 end if
             end do
-            if (size(changed) > 0) error stop 1
+            if (size(changed) > 0) stop 1, quiet=.true.
         else if (.not. quiet) then
             do k = 1, size(changed)
                 if (changed(k)%s(1:1) == '-') then

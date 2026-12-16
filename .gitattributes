@@ -1,3 +1,6 @@
 *.inc linguist-language=Fortran
-docs/** linguist-documentation
 .dox/** linguist-documentation
+# metafor writes its generated code with LF line endings; `metafor --check`
+# compares bytes, so checkouts must keep LF on every platform.
+tests/runtime/src/generated/** text eol=lf
+examples/*/src/generated/** text eol=lf

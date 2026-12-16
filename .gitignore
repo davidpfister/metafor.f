@@ -421,3 +421,6 @@ build/
 *.i90
 *.u2d
 *.fdz
+
+# Documentation site, built by .github/workflows/docs.yml (or fpm @doc)
+/docs/

@@ -1039,7 +1039,10 @@ contains
             else
                 call d%create_instance(args(1:nargs), box, st)
                 if (st == META_OK .and. box%rank /= 0) st = META_BAD_RESULT
-                if (st == META_OK) call move_alloc(box%scalar, res)
+                ! Copied, not moved: gfortran (14 at least) does not set the hidden
+                ! length of a CLASS(*) moved by MOVE_ALLOC, and a later ALLOCATE
+                ! with SOURCE= or MOLD= of the result sizes its elements with it.
+                if (st == META_OK) allocate(res, source=box%scalar)
             end if
         end if
         call report(st, stat, 'create', name)
@@ -1066,11 +1069,8 @@ contains
         call bind_arguments(args, nargs, a1, a2, a3, a4, a5, a6, a7, a8)
         call evaluate_box(obj, name, 0, args, nargs, box, st)
         if (st == META_OK) then
-            if (holds_character(box)) then
-                allocate(res, source=box%scalar)
-            else
-                call move_alloc(box%scalar, res)
-            end if
+            ! Copied, not moved: see create.
+            allocate(res, source=box%scalar)
         end if
         call report(st, stat, 'evaluate', name)
     end subroutine
@@ -1091,11 +1091,8 @@ contains
         call bind_arguments(args, nargs, a1, a2, a3, a4, a5, a6, a7, a8)
         call evaluate_box(obj, name, 1, args, nargs, box, st)
         if (st == META_OK) then
-            if (holds_character(box)) then
-                allocate(res, source=box%r1)
-            else
-                call move_alloc(box%r1, res)
-            end if
+            ! Copied, not moved: see create.
+            allocate(res, source=box%r1)
         end if
         call report(st, stat, 'evaluate', name)
     end subroutine
@@ -1116,11 +1113,8 @@ contains
         call bind_arguments(args, nargs, a1, a2, a3, a4, a5, a6, a7, a8)
         call evaluate_box(obj, name, 2, args, nargs, box, st)
         if (st == META_OK) then
-            if (holds_character(box)) then
-                allocate(res, source=box%r2)
-            else
-                call move_alloc(box%r2, res)
-            end if
+            ! Copied, not moved: see create.
+            allocate(res, source=box%r2)
         end if
         call report(st, stat, 'evaluate', name)
     end subroutine
@@ -1141,11 +1135,8 @@ contains
         call bind_arguments(args, nargs, a1, a2, a3, a4, a5, a6, a7, a8)
         call evaluate_box(obj, name, 3, args, nargs, box, st)
         if (st == META_OK) then
-            if (holds_character(box)) then
-                allocate(res, source=box%r3)
-            else
-                call move_alloc(box%r3, res)
-            end if
+            ! Copied, not moved: see create.
+            allocate(res, source=box%r3)
         end if
         call report(st, stat, 'evaluate', name)
     end subroutine
@@ -1166,11 +1157,8 @@ contains
         call bind_arguments(args, nargs, a1, a2, a3, a4, a5, a6, a7, a8)
         call evaluate_box(obj, name, 4, args, nargs, box, st)
         if (st == META_OK) then
-            if (holds_character(box)) then
-                allocate(res, source=box%r4)
-            else
-                call move_alloc(box%r4, res)
-            end if
+            ! Copied, not moved: see create.
+            allocate(res, source=box%r4)
         end if
         call report(st, stat, 'evaluate', name)
     end subroutine
@@ -1191,11 +1179,8 @@ contains
         call bind_arguments(args, nargs, a1, a2, a3, a4, a5, a6, a7, a8)
         call evaluate_box(obj, name, 5, args, nargs, box, st)
         if (st == META_OK) then
-            if (holds_character(box)) then
-                allocate(res, source=box%r5)
-            else
-                call move_alloc(box%r5, res)
-            end if
+            ! Copied, not moved: see create.
+            allocate(res, source=box%r5)
         end if
         call report(st, stat, 'evaluate', name)
     end subroutine
@@ -1216,11 +1201,8 @@ contains
         call bind_arguments(args, nargs, a1, a2, a3, a4, a5, a6, a7, a8)
         call evaluate_box(obj, name, 6, args, nargs, box, st)
         if (st == META_OK) then
-            if (holds_character(box)) then
-                allocate(res, source=box%r6)
-            else
-                call move_alloc(box%r6, res)
-            end if
+            ! Copied, not moved: see create.
+            allocate(res, source=box%r6)
         end if
         call report(st, stat, 'evaluate', name)
     end subroutine
@@ -1241,11 +1223,8 @@ contains
         call bind_arguments(args, nargs, a1, a2, a3, a4, a5, a6, a7, a8)
         call evaluate_box(obj, name, 7, args, nargs, box, st)
         if (st == META_OK) then
-            if (holds_character(box)) then
-                allocate(res, source=box%r7)
-            else
-                call move_alloc(box%r7, res)
-            end if
+            ! Copied, not moved: see create.
+            allocate(res, source=box%r7)
         end if
         call report(st, stat, 'evaluate', name)
     end subroutine
@@ -1253,48 +1232,6 @@ contains
     !> @cond
     !> The result of function binding name of obj, for a result variable of
     !> rank rank, in box.
-    !> Whether the result in box is a character. Such a result is copied, not
-    !> moved: gfortran's MOVE_ALLOC loses the length of a CLASS(*) character.
-    logical function holds_character(box) result(yes)
-        type(result_t), intent(in) :: box
-
-        yes = .false.
-        select case (box%rank)
-        case (0)
-            select type (r => box%scalar)
-            type is (character(*)); yes = .true.
-            end select
-        case (1)
-            select type (r => box%r1)
-            type is (character(*)); yes = .true.
-            end select
-        case (2)
-            select type (r => box%r2)
-            type is (character(*)); yes = .true.
-            end select
-        case (3)
-            select type (r => box%r3)
-            type is (character(*)); yes = .true.
-            end select
-        case (4)
-            select type (r => box%r4)
-            type is (character(*)); yes = .true.
-            end select
-        case (5)
-            select type (r => box%r5)
-            type is (character(*)); yes = .true.
-            end select
-        case (6)
-            select type (r => box%r6)
-            type is (character(*)); yes = .true.
-            end select
-        case (7)
-            select type (r => box%r7)
-            type is (character(*)); yes = .true.
-            end select
-        end select
-    end function
-
     subroutine evaluate_box(obj, name, rank, args, nargs, box, st)
         class(*), intent(inout), target :: obj
         character(*), intent(in)        :: name
