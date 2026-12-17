@@ -61,7 +61,7 @@ PROJECT_BRIEF          = Metaprogramming in Fortran
 # pixels and the maximum width should not exceed 200 pixels. Doxygen will copy
 # the logo to the output directory.
 
-PROJECT_LOGO           = #./images/logo.png
+PROJECT_LOGO           = ./images/logo.png
 
 # The OUTPUT_DIRECTORY tag is used to specify the (relative or absolute) path
 # into which the generated documentation will be written. If a relative path is
@@ -1401,8 +1401,7 @@ HTML_EXTRA_FILES       = ./config/doxygen-awesome-css/doxygen-awesome-darkmode-t
                          ./config/doxygen-awesome-css/doxygen-awesome-fragment-copy-button.js \
                          ./config/doxygen-awesome-css/doxygen-awesome-paragraph-link.js \
                          ./config/doxygen-awesome-css/doxygen-awesome-tabs.js \
-                         ./config/custom.js \
-                         ./images/logo.png
+                         ./config/custom.js
 
 # The HTML_COLORSTYLE tag can be used to specify if the generated HTML output
 # should be rendered with a dark or light theme.
