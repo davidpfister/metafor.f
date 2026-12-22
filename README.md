@@ -53,7 +53,7 @@ adds this as a code-generation step:
 User code is never modified: generated submodules `use` the user's modules,
 and user code `use`s `metafor`.
 
-@code{.f90}
+```fortran
 use metafor
 
 type(circle_t) :: c
@@ -75,7 +75,7 @@ print *, extends_type(c, "shape_t")
 call create("circle_t", obj)       ! an object made from a type name
 call create("circle_t", obj, 2.0_dp)   ! through the custom constructor
 ...
-@endcode
+```
 
 (API of `src/metafor.f90`; subject to change.)
 
@@ -230,30 +230,30 @@ pattern without `::` matches the module name. Patterns compare in lower case.
 
 ### Runtime API
 
-@code{.f90}
+```fortran
 use metafor
-@endcode
+```
 
 Print every field:
 
-@code{.f90}
+```fortran
 f = fields(obj)
 do i = 1, size(f)
     print '(a," = ",a)', f(i)%name, value_text(get(obj, i))
 end do
 ...
-@endcode
+```
 
 Call only what can be called:
 
-@code{.f90}
+```fortran
 b = bindings(obj)
 do i = 1, size(b)
     if (b(i)%callable .and. b(i)%kind == BINDING_SUBROUTINE .and. b(i)%min_args == 0) &
         call invoke(obj, b(i)%name)
 end do
 ...
-@endcode
+```
 
 Create an object from a type name, like C#'s `Activator.CreateInstance`. When
 the type's module has a custom constructor (a generic interface named after
@@ -261,7 +261,7 @@ the type), the specific that matches the arguments is called. Without
 arguments, and with no specific that takes none, the object is
 default-initialized:
 
-@code{.f90}
+```fortran
 class(*), allocatable :: obj
 
 call create('shapes::circle_t', obj)              ! default-initialized
@@ -272,18 +272,18 @@ call create('shape_t', obj, stat=st)              ! abstract: META_NOT_CREATABLE
 d => find_type('circle_t')
 if (allocated(d%constructor)) print *, d%constructor%min_args, d%constructor%max_args
 ...
-@endcode
+```
 
 Read a value of a known type:
 
-@code{.f90}
+```fortran
 v = get(obj, 'radius')
 select type (r => v%scalar)
 type is (real(dp))
     print *, r
 end select
 ...
-@endcode
+```
 
 ### Examples
 
@@ -291,13 +291,13 @@ end select
 JSON or XML and reads it back. It uses only `fields`, `get` and `set`; nothing
 in it is specific to the types it handles.
 
-@code{.f90}
+```fortran
 use json_serializer, only: to_json, from_json
 use xml_serializer, only: to_xml, from_xml
 
 text = to_json(lib)                    ! or to_xml(lib)
 call from_json(text, copy, stat, msg)  ! or from_xml; stat /= 0: msg says why
-@endcode
+```
 
 It is a separate fpm package that depends on metafor:
 
