@@ -58,7 +58,7 @@ contains
             case (1)
                 arr = doc%add(D_ARRAY, f(i)%name, '', id)
                 do k = 1, size(v%r1)
-                    c = value_node(doc, v%r1(k), 'item', arr, fixed)
+                    c = value_node(doc, v%at(k), 'item', arr, fixed)
                 end do
             end select
         end do

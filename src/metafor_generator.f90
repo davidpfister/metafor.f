@@ -133,11 +133,12 @@ module metafor_generator
 
     !> The dummies of a specific procedure (after the passed object), and
     !> for a function the rank of its result and, for a pointer result, the
-    !> type spec of a local pointer.
+    !> type spec of a local pointer. res_dummy: for a pointer to a character
+    !> array, the type spec of a dummy argument that takes it.
     type :: sig_t
         type(arg_t), allocatable :: args(:)
         integer :: n_required = 0, res_rank = 0
-        character(:), allocatable :: res_pointer
+        character(:), allocatable :: res_pointer, res_dummy
         logical :: ok = .false.
     end type
 
@@ -154,7 +155,7 @@ module metafor_generator
         character(:), allocatable :: name, decl, type_name, type_module, kind, owner, guard
         integer :: rank = 0
         logical :: gettable = .false., allocatable = .false., pointer = .false., polymorphic = .false., &
-                procedure = .false., check_shape = .false.
+                procedure = .false., check_shape = .false., character_array = .false., deferred_length = .false.
     end type
 
     !> What the generated submodule of one type contains.
@@ -458,6 +459,10 @@ contains
                 end select
             end if
             f%check_shape = f%guard /= '' .and. f%rank > 0 .and. .not. f%allocatable
+            if (x%ts%base == TS_CHARACTER) then
+                f%character_array = f%guard /= '' .and. f%rank > 0
+                f%deferred_length = x%ts%len == ':'
+            end if
         end associate
     end function
 
@@ -512,7 +517,10 @@ contains
                 if (b%access /= ACCESS_PUBLIC) cycle
                 select case (b%kind)
                 case (BINDING_SPECIFIC)
-                    gb = gbinding_t(name=b%name)
+                    ! The name is set apart: gfortran 13 loses it when a deferred-length
+                    ! component is given to the structure constructor.
+                    gb = gbinding_t(name='')
+                    gb%name = b%name
                     call plan_specific(m, p, ids(i), sig, gb%is_function)
                     gb%sigs = [sig]
                     gb%callable = sig%ok .and. .not. p%abstract .and. iand(b%attrs, BATTR_DEFERRED) == 0
@@ -525,7 +533,8 @@ contains
                         if (p%bindings(k)%generic .and. p%bindings(k)%name == b%name) found = k
                     end do
                     if (found == 0) then
-                        gb = gbinding_t(name=b%name, generic=.true.)
+                        gb = gbinding_t(name='', generic=.true.)
+                        gb%name = b%name
                         allocate(gb%sigs(0))
                         p%bindings = [p%bindings, gb]
                         found = size(p%bindings)
@@ -598,7 +607,11 @@ contains
             if (lower(m%generics(k)%name) /= lower(p%name)) cycle
             if (.not. allocated(p%ctor)) then
                 allocate(p%ctor)
-                p%ctor = gbinding_t(name=p%name, is_function=.true., generic=.true., constructor=.true.)
+                ! Not through the structure constructor: see plan_bindings.
+                p%ctor%name = p%name
+                p%ctor%is_function = .true.
+                p%ctor%generic = .true.
+                p%ctor%constructor = .true.
                 allocate(p%ctor%sigs(0))
             end if
             do j = m%generics(k)%first_target, m%generics(k)%first_target + m%generics(k)%n_target - 1
@@ -638,6 +651,7 @@ contains
         if (pr == 0) then
             allocate(sig%args(0))
             sig%res_pointer = ''
+            sig%res_dummy = ''
             is_function = .false.
             return
         end if
@@ -664,6 +678,7 @@ contains
 
         allocate(sig%args(0))
         sig%res_pointer = ''
+        sig%res_dummy = ''
         is_function = m%procs(pr)%kind == PROCKIND_FUNCTION
         sig%ok = .true.
         n = 0
@@ -687,6 +702,10 @@ contains
             if (iand(m%vars(res)%attrs, ATTR_POINTER) /= 0) then
                 sig%res_pointer = local_spec(m, p, pr, m%vars(res)%ts, ok)
                 if (.not. ok) sig%ok = .false.
+                if (ok .and. sig%res_rank > 0 .and. m%vars(res)%ts%base == TS_CHARACTER) then
+                    ! Deferred like the result, or else assumed.
+                    sig%res_dummy = intrinsic_spec(m, p, pr, m%vars(res)%ts, m%vars(res)%ts%len /= ':', ok)
+                end if
             end if
         end if
     end subroutine
@@ -1463,7 +1482,11 @@ contains
                     call b%put(ind // 'if (all(shape(value) == shape(x%' // f%name // '))) then' // NL)
                     ind = ind // '    '
                 end if
-                call b%put(ind // 'x%' // f%name // ' = value' // NL)
+                if (f%character_array) then
+                    call b%put(ind // 'call ' // setter_name(p, k) // '(x, value)' // NL)
+                else
+                    call b%put(ind // 'x%' // f%name // ' = value' // NL)
+                end if
                 call b%put(ind // 'stat = META_OK' // NL)
                 if (f%check_shape) call b%put('                        end if' // NL)
                 call b%put('                    end select' // NL)
@@ -1473,6 +1496,65 @@ contains
         call b%put('            end select' // NL)
         call b%put('        end select' // NL)
         call b%put('    end subroutine set_field' // NL)
+        do k = 1, size(p%fields)
+            if (p%fields(k)%character_array) call emit_character_setter(p%fields(k), setter_name(p, k), b)
+        end do
+    end subroutine
+
+    !> The procedure setting a character array component f, called by set_field.
+    !! It works around two bugs of gfortran (13 and 14 at least):
+    !!  - selected from a CLASS(*) array that was itself passed as CLASS(*), such
+    !!    as the pointer of a value_t, the elements of value all read as the
+    !!    first one. They are right in a dummy argument of type character.
+    !!  - an array of deferred length loses the length of its elements in
+    !!    intrinsic assignment, with SOURCE= and with MOVE_ALLOC. It is
+    !!    allocated with its length, and copied element by element.
+    !! The value is copied first, since it may be the component itself.
+    subroutine emit_character_setter(f, hname, b)
+        type(gfield_t), intent(in)         :: f
+        character(*), intent(in)           :: hname
+        type(text_buffer_t), intent(inout) :: b
+        !private
+        character(:), allocatable :: x, dims_f, extents, subscripts, ind
+        integer :: j
+
+        x = 'x%' // f%name
+        dims_f = trim(DIMS(f%rank))
+        call b%put(NL // '    ! Component ' // f%name // '.' // NL)
+        call b%put('    subroutine ' // hname // '(x, value)' // NL)
+        call b%put('        type(mf_t), intent(inout) :: x' // NL)
+        call b%put('        character(len=*, kind=kind(' // x // ')), intent(in) :: value' // dims_f // NL)
+        call b%put('        character(len=len(value), kind=kind(' // x // ')), allocatable :: t' // dims_f // NL)
+        if (f%deferred_length) then
+            extents = ''
+            subscripts = ''
+            do j = 1, f%rank
+                if (j > 1) then
+                    extents = extents // ', '
+                    subscripts = subscripts // ', '
+                end if
+                extents = extents // 'size(t, ' // itoa(j) // ')'
+                subscripts = subscripts // 'i' // itoa(j)
+            end do
+            call b%put('        integer :: ' // subscripts // NL)
+            call b%put('        allocate (t, source=value)' // NL)
+            call b%put('        if (allocated(' // x // ')) deallocate (' // x // ')' // NL)
+            call b%put('        allocate (character(len=len(t), kind=kind(t)) :: ' // x // '(' // extents // '))' // NL)
+            ind = '        '
+            do j = f%rank, 1, -1
+                call b%put(ind // 'do i' // itoa(j) // ' = 1, size(t, ' // itoa(j) // ')' // NL)
+                ind = ind // '    '
+            end do
+            call b%put(ind // x // '(' // subscripts // ') = t(' // subscripts // ')' // NL)
+            do j = 1, f%rank
+                ind = ind(5:)
+                call b%put(ind // 'end do' // NL)
+            end do
+        else
+            call b%put('        allocate (t, source=value)' // NL)
+            call b%put('        ' // x // ' = t' // NL)
+        end if
+        call b%put('    end subroutine ' // hname // NL)
     end subroutine
 
     !> invoke_binding (subroutines) or evaluate_binding (functions): a case
@@ -1549,6 +1631,16 @@ contains
         call b%put('    end subroutine create_instance' // NL)
     end subroutine
 
+    !> 'mf_s_<field>', or 'mf_s<k>' when that would pass 63 characters.
+    function setter_name(p, k) result(s)
+        type(plan_t), intent(in)  :: p
+        integer, intent(in)       :: k
+        character(:), allocatable :: s
+
+        s = 'mf_s_' // p%fields(k)%name
+        if (len(s) > 63) s = 'mf_s' // itoa(k)
+    end function
+
     !> 'mf_b_<binding>', or 'mf_b<k>' when that would pass 63 characters.
     function helper_name(p, k) result(s)
         type(plan_t), intent(in)  :: p
@@ -1614,8 +1706,49 @@ contains
                 call b%put('        end if' // NL)
             end do
         end do
+        call emit_keepers(g, b)
         call b%put('    end subroutine ' // hname // NL)
     end subroutine
+
+    !> The internal procedures keep<s> of a binding whose specific s returns a
+    !! pointer to a character array: they copy its target to res. Pointed at
+    !! by a local pointer of deferred length instead, the target of a
+    !! function result loses its length in gfortran (13 and 14 at least).
+    subroutine emit_keepers(g, b)
+        type(gbinding_t), intent(in)       :: g
+        type(text_buffer_t), intent(inout) :: b
+        !private
+        character(:), allocatable :: name
+        integer :: s
+        logical :: first
+
+        first = .true.
+        do s = 1, size(g%sigs)
+            if (.not. g%sigs(s)%ok .or. g%sigs(s)%res_dummy == '') cycle
+            if (keeper(g, g%sigs(s)) /= s) cycle
+            if (first) call b%put('    contains' // NL)
+            first = .false.
+            name = 'keep' // itoa(s)
+            call b%put('        subroutine ' // name // '(r)' // NL)
+            call b%put('            ' // g%sigs(s)%res_dummy // ', pointer, intent(in) :: r' // &
+                    trim(DIMS(g%sigs(s)%res_rank)) // NL)
+            call b%put('            if (associated(r)) allocate (res%' // trim(RANK_PTR(g%sigs(s)%res_rank)) // &
+                    ', source=r)' // NL)
+            call b%put('        end subroutine ' // name // NL)
+        end do
+    end subroutine
+
+    !> The first specific of g whose pointer result has the type and rank of
+    !! that of sig: they share an internal procedure.
+    integer function keeper(g, sig) result(s)
+        type(gbinding_t), intent(in) :: g
+        type(sig_t), intent(in)      :: sig
+
+        do s = 1, size(g%sigs)
+            if (.not. g%sigs(s)%ok) cycle
+            if (g%sigs(s)%res_dummy == sig%res_dummy .and. g%sigs(s)%res_rank == sig%res_rank) return
+        end do
+    end function
 
     !> The nested matching of arguments j..n of sig; names: the actual
     !> arguments matched so far.
@@ -1726,7 +1859,9 @@ contains
             call b%put(ind // 'call ' // ref // NL)
         else
             comp = 'res%' // trim(RANK_PTR(sig%res_rank))
-            if (sig%res_pointer /= '') then
+            if (sig%res_dummy /= '') then
+                call b%put(ind // 'call keep' // itoa(keeper(g, sig)) // '(' // ref // ')' // NL)
+            else if (sig%res_pointer /= '') then
                 call b%put(ind // 'block' // NL)
                 call b%put(ind // '    ' // sig%res_pointer // ', pointer :: r' // trim(DIMS(sig%res_rank)) // NL)
                 call b%put(ind // '    r => ' // ref // NL)

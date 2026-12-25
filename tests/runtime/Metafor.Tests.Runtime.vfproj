@@ -33,6 +33,7 @@
 		<File RelativePath=".\src\user\basic_types.f90"/>
 		<File RelativePath=".\src\user\long_names.f90"/>
 		<File RelativePath=".\src\user\shapes.f90"/>
+		<File RelativePath=".\src\user\strings.f90"/>
 		<File RelativePath=".\test\test_runtime.f90"/>
 	</Files>
 	<Globals/>

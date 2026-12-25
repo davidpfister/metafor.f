@@ -120,7 +120,7 @@ module metafor
             registered_types
     public :: fields, field_count, field_names, has_field, get, set
     public :: bindings, binding_names, invoke, evaluate, create
-    public :: value_text
+    public :: value_text, character_elements
 
     ! Status codes (stat arguments)
     !> Status: success.
@@ -266,6 +266,15 @@ module metafor
     !! disassociated pointer, or a field that cannot be read. Writing
     !! through the pointer changes the object.
     !!
+    !! `at(i)`, or `at([i, j])` for a higher rank, points at one element. Use
+    !! it rather than `r1(i)` when the elements may be characters: gfortran
+    !! (13 and 14 at least) steps through the character array of a `CLASS(*)`
+    !! pointer component by one character instead of one element, and `r1(2)`
+    !! starts at the second character of `r1(1)`. The whole array, `r1`, is
+    !! right in `SELECT TYPE (x => v%r1)`. The subscripts are those of the
+    !! component; the result is null when they are not in its bounds, or not
+    !! as many as its rank.
+    !!
     !! @section value_t_examples Examples
     !! @code{.f90}
     !!    type(value_t) :: v
@@ -277,6 +286,14 @@ module metafor
     !!            print *, sum(x)
     !!        end select
     !!    end if
+    !!
+    !!    v = get(c, 'names')
+    !!    do i = 1, size(v%r1)
+    !!        select type (name => v%at(i))
+    !!        type is (character(*))
+    !!            print *, trim(name)
+    !!        end select
+    !!    end do
     !! @endcode
     !!
     !! @ingroup group_runtime
@@ -291,6 +308,9 @@ module metafor
         class(*), pointer :: r7(:, :, :, :, :, :, :) => null()
         integer :: rank = 0
         logical :: defined = .false.
+    contains
+        procedure, private :: value_at_index, value_at_indices
+        generic, public :: at => value_at_index, value_at_indices
     end type
 
     !> @cond
@@ -465,8 +485,9 @@ module metafor
     !!   The arguments after the passed object, up to eight (optional).
     !! @param[out] stat
     !!   `META_OK` or the reason for the failure, such as
-    !!   `META_NOT_CALLABLE`, `META_BAD_ARGUMENTS` or `META_BAD_RESULT`
-    !!   (optional, by keyword).
+    !!   `META_NOT_CALLABLE`, `META_BAD_ARGUMENTS` or `META_BAD_RESULT`, or
+    !!   `META_NOT_DEFINED` when the function returned a disassociated
+    !!   pointer: `res` is then unallocated (optional, by keyword).
     !!
     !! @ingroup group_runtime
     interface evaluate
@@ -828,6 +849,14 @@ contains
     !! shape of the value, an explicit-shape array needs a value of its
     !! shape. Without `stat`, a failure stops the program.
     !!
+    !! @warning gfortran (13 and 14 at least) takes the wrong elements, or
+    !! crashes, for a section of a deferred-length character array, such as
+    !! `a(2:3)` of `character(:), allocatable :: a(:)`: it finds them with a
+    !! length that is not set yet. This happens in the caller, whatever is
+    !! called. Pass the whole array, or select with @ref
+    !! metafor::character_elements "character_elements":
+    !! `call set(obj, 'names', character_elements(a, [2, 3]))`.
+    !!
     !! @param[inout] obj
     !!   The object, a TARGET.
     !! @param[in] name
@@ -863,6 +892,61 @@ contains
         end if
         call report(st, stat, 'set', name)
     end subroutine
+
+    !> v%at(i): the element i of a rank-1 value (see value_t).
+    function value_at_index(self, i) result(p)
+        class(value_t), intent(in) :: self
+        integer, intent(in)        :: i
+        class(*), pointer          :: p
+
+        p => value_at_indices(self, [i])
+    end function
+
+    !> v%at([i, j, ...]): an element of a value (see value_t).
+    !! Each array pointer is copied to a local one before it is indexed:
+    !! gfortran gets the size of a character element right only then.
+    function value_at_indices(self, i) result(p)
+        class(value_t), intent(in) :: self
+        integer, intent(in)        :: i(:)
+        class(*), pointer          :: p
+        !private
+        class(*), pointer :: a1(:), a2(:, :), a3(:, :, :), a4(:, :, :, :), a5(:, :, :, :, :), &
+                a6(:, :, :, :, :, :), a7(:, :, :, :, :, :, :)
+
+        p => null()
+        if (.not. self%defined .or. size(i) /= self%rank) return
+        select case (self%rank)
+        case (0)
+            p => self%scalar
+        case (1)
+            a1 => self%r1
+            if (inside(lbound(a1), ubound(a1))) p => a1(i(1))
+        case (2)
+            a2 => self%r2
+            if (inside(lbound(a2), ubound(a2))) p => a2(i(1), i(2))
+        case (3)
+            a3 => self%r3
+            if (inside(lbound(a3), ubound(a3))) p => a3(i(1), i(2), i(3))
+        case (4)
+            a4 => self%r4
+            if (inside(lbound(a4), ubound(a4))) p => a4(i(1), i(2), i(3), i(4))
+        case (5)
+            a5 => self%r5
+            if (inside(lbound(a5), ubound(a5))) p => a5(i(1), i(2), i(3), i(4), i(5))
+        case (6)
+            a6 => self%r6
+            if (inside(lbound(a6), ubound(a6))) p => a6(i(1), i(2), i(3), i(4), i(5), i(6))
+        case (7)
+            a7 => self%r7
+            if (inside(lbound(a7), ubound(a7))) p => a7(i(1), i(2), i(3), i(4), i(5), i(6), i(7))
+        end select
+    contains
+        logical function inside(lower, upper)
+            integer, intent(in) :: lower(:), upper(:)
+
+            inside = all(i >= lower .and. i <= upper)
+        end function
+    end function
 
     ! ------------------------------------------------------------------
     ! Bindings
@@ -924,6 +1008,8 @@ contains
     !! specific whose dummies match is called. Each argument is passed by
     !! reference, so the binding may change it. Trailing optional arguments
     !! may be left out. Without `stat`, a failure stops the program.
+    !! See @ref metafor::character_elements "character_elements" to pass a
+    !! section of a character array with gfortran.
     !!
     !! @param[inout] obj
     !!   The object, a TARGET.
@@ -1246,8 +1332,31 @@ contains
         call find_binding(obj, name, BINDING_FUNCTION, nargs, d, i, st)
         if (st /= META_OK) return
         call d%evaluate_binding(obj, i, args(1:nargs), box, st)
-        if (st == META_OK .and. box%rank /= rank) st = META_BAD_RESULT
+        if (st /= META_OK) return
+        if (box%rank /= rank) then
+            st = META_BAD_RESULT
+        else if (.not. has_result(box)) then
+            st = META_NOT_DEFINED
+        end if
     end subroutine
+
+    !> Whether box holds a result: not when the function returned a
+    !> disassociated pointer.
+    logical function has_result(box)
+        type(result_t), intent(in) :: box
+
+        select case (box%rank)
+        case (0); has_result = allocated(box%scalar)
+        case (1); has_result = allocated(box%r1)
+        case (2); has_result = allocated(box%r2)
+        case (3); has_result = allocated(box%r3)
+        case (4); has_result = allocated(box%r4)
+        case (5); has_result = allocated(box%r5)
+        case (6); has_result = allocated(box%r6)
+        case (7); has_result = allocated(box%r7)
+        case default; has_result = .false.
+        end select
+    end function
 
     !> Point args(k) at each argument ak given; nargs: how many (-1 if one is
     !> present after an absent one, or cannot be bound).
@@ -1364,6 +1473,31 @@ contains
     ! ------------------------------------------------------------------
     ! Values
     ! ------------------------------------------------------------------
+
+    !> Returns some elements of a character array, `[a(i(1)), a(i(2)), ...]`.
+    !!
+    !! For gfortran, which mistakes a section of a deferred-length character
+    !! array in the caller (see @ref metafor::set "set") but passes the whole
+    !! array right: the elements are taken here.
+    !!
+    !! @param[in] a
+    !!   The array, whole.
+    !! @param[in] i
+    !!   The subscripts, from 1, in any order.
+    !! @return The elements, of the length of `a`.
+    !!
+    !! @ingroup group_runtime
+    pure function character_elements(a, i) result(res)
+        character(*), intent(in) :: a(:)
+        integer, intent(in)      :: i(:)
+        character(len(a))        :: res(size(i))
+        !private
+        integer :: k
+
+        do k = 1, size(i)
+            res(k) = a(i(k))
+        end do
+    end function
 
     !> Returns a short text for a value.
     !!

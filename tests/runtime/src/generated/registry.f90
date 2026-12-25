@@ -44,12 +44,15 @@ submodule (metafor) registry
         module function mf_make_shapes__ring_t() result(d)
             class(type_descriptor), allocatable :: d
         end function mf_make_shapes__ring_t
+        module function mf_make_strings__strings_t() result(d)
+            class(type_descriptor), allocatable :: d
+        end function mf_make_strings__strings_t
     end interface
 
 contains
 
     module procedure register_types
-        allocate (table(13))
+        allocate (table(14))
         allocate (table(1)%d, source=mf_make_test_basic_types__simple_type())
         allocate (table(2)%d, source=mf_make_test_basic_types__simple_type2())
         allocate (table(3)%d, source=mf_make_test_basic_types__simple_type3())
@@ -63,6 +66,7 @@ contains
         allocate (table(11)%d, source=mf_make_shapes__shape_t())
         allocate (table(12)%d, source=mf_make_shapes__circle_t())
         allocate (table(13)%d, source=mf_make_shapes__ring_t())
+        allocate (table(14)%d, source=mf_make_strings__strings_t())
     end procedure register_types
 
 end submodule registry

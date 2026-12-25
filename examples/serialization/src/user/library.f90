@@ -20,6 +20,7 @@ module library
         logical :: available = .true.
         real :: ratings(3) = 0
         integer, allocatable :: chapters(:)
+        character(:), allocatable :: subjects(:)
     end type
 
     type :: library_t

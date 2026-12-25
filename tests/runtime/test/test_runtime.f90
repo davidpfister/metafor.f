@@ -6,7 +6,7 @@ module test_runtime_helpers
     implicit none
     private
     public :: as_real, as_reals, as_logical, i_of, find_binding_index
-    public :: real_of, sum_of, text_of, has_value
+    public :: real_of, sum_of, text_of, has_value, listed
 
 contains
 
@@ -117,6 +117,40 @@ contains
         k = 1
     end function
 
+    !> The elements of a character array value, each between brackets, taken
+    !> with at.
+    function listed(v) result(t)
+        type(value_t), intent(in) :: v
+        character(:), allocatable :: t
+        !private
+        integer :: i, j
+
+        t = ''
+        select case (v%rank)
+        case (1)
+            do i = lbound(v%r1, 1), ubound(v%r1, 1)
+                call append(v%at(i))
+            end do
+        case (2)
+            do j = 1, size(v%r2, 2)
+                do i = 1, size(v%r2, 1)
+                    call append(v%at([i, j]))
+                end do
+            end do
+        end select
+    contains
+        subroutine append(x)
+            class(*), intent(in) :: x
+
+            select type (x)
+            type is (character(*))
+                t = t // '[' // x // ']'
+            class default
+                t = t // '[?]'
+            end select
+        end subroutine
+    end function
+
 end module
 
 #include <assertion.inc>
@@ -126,6 +160,7 @@ TESTPROGRAM(test_runtime)
         use test_basic_types
         use shapes
         use long_names
+        use strings, only: strings_t
         use test_runtime_helpers
 
         logical :: ok
@@ -172,7 +207,7 @@ TESTPROGRAM(test_runtime)
             ! find_type by qualified or plain name, any case
             EXPECT_TRUE(associated(find_type('shapes::shape_t')))
             EXPECT_TRUE(associated(find_type('SIMPLE_TYPE4')))
-            EXPECT_EQ(size(registered_types()), 13)                 ! 13 types registered
+            EXPECT_EQ(size(registered_types()), 14)                 ! 14 types registered
             ! private components are not reflected
             EXPECT_EQ(field_count(s2), 0)
             EXPECT_EQ(field_count(vis), 0)
@@ -518,6 +553,153 @@ TESTPROGRAM(test_runtime)
             EXPECT_EQ(stat, META_BAD_ARGUMENTS)                   ! no specific takes a character
             call create('ring_t', obj, 2.0_dp, stat=stat)
             EXPECT_EQ(stat, META_BAD_ARGUMENTS)                   ! ring_t has no constructor
+        END_TEST
+
+        ! gfortran loses the length of the elements of character arrays in
+        ! several uses of CLASS(*): see value_t and emit_character_setter.
+        TEST('character arrays')
+            type(strings_t), target :: s, c
+            type(value_t) :: v
+            class(*), allocatable :: res(:)
+            character(4), target :: names(3) = [character(4) :: 'p1', 'p22', 'p333']
+            character(6), target :: q(2) = [character(6) :: 'q1', 'q22']
+            character(:), allocatable :: d(:)
+            integer :: stat
+            allocate(character(6) :: d(3))
+            d(1) = 'red'
+            d(2) = 'green'
+            d(3) = 'blue'
+            ! set, and get element by element
+            call set(s, 'fixed', d, stat)
+            EXPECT_EQ(stat, META_OK)
+            EXPECT_STREQ(listed(get(s, 'fixed')), '[red    ][green  ][blue   ]')
+            call set(s, 'deferred', d, stat)
+            EXPECT_EQ(stat, META_OK)
+            EXPECT_EQ(len(s%deferred), 6)
+            EXPECT_STREQ(s%deferred(3), 'blue')
+            EXPECT_STREQ(listed(get(s, 'deferred')), '[red   ][green ][blue  ]')
+            call set(s, 'static', d, stat)
+            EXPECT_STREQ(listed(get(s, 'static')), '[red  ][green][blue ]')
+            ! another length, another size, none
+            call set(s, 'deferred', [character(9) :: 'a', 'bb'])
+            EXPECT_STREQ(listed(get(s, 'deferred')), '[a        ][bb       ]')
+            call set(s, 'deferred', character_elements(d, [integer ::]))
+            EXPECT_EQ(size(s%deferred), 0)
+            ! some elements (not a section: see the warning of set)
+            call set(s, 'deferred', character_elements(d, [2, 3]))
+            EXPECT_STREQ(listed(get(s, 'deferred')), '[green ][blue  ]')
+            call set(s, 'deferred', character_elements(d, [3, 2, 1]))
+            EXPECT_STREQ(listed(get(s, 'deferred')), '[blue  ][green ][red   ]')
+            call set(s, 'deferred', character_elements(s%deferred, [3, 1]))
+            EXPECT_STREQ(listed(get(s, 'deferred')), '[red   ][blue  ]')
+            ! another shape is refused by a component of fixed size
+            call set(s, 'static', character_elements(d, [1, 2]), stat)
+            EXPECT_EQ(stat, META_TYPE_MISMATCH)
+            ! rank 2
+            call set(s, 'table', reshape([character(4) :: 'a', 'b', 'c', 'd', 'e', 'f'], [2, 3]))
+            EXPECT_STREQ(listed(get(s, 'table')), '[a   ][b   ][c   ][d   ][e   ][f   ]')
+            call set(s, 'grid', reshape([character(4) :: 'a', 'b', 'c', 'd', 'e', 'f'], [2, 3]))
+            EXPECT_STREQ(listed(get(s, 'grid')), '[a   ][b   ][c   ][d   ][e   ][f   ]')
+            ! a value given by get: from another object, and from the component itself
+            v = get(s, 'fixed')
+            call set(c, 'fixed', v%r1)
+            call set(c, 'deferred', v%r1)
+            call set(c, 'static', v%r1)
+            EXPECT_STREQ(listed(get(c, 'fixed')), '[red    ][green  ][blue   ]')
+            EXPECT_STREQ(listed(get(c, 'deferred')), '[red    ][green  ][blue   ]')
+            EXPECT_STREQ(listed(get(c, 'static')), '[red  ][green][blue ]')
+            v = get(c, 'deferred')
+            call set(c, 'deferred', v%r1)
+            EXPECT_STREQ(listed(get(c, 'deferred')), '[red    ][green  ][blue   ]')
+            v = get(s, 'grid')
+            call set(c, 'grid', v%r2)
+            EXPECT_STREQ(listed(get(c, 'grid')), '[a   ][b   ][c   ][d   ][e   ][f   ]')
+            ! arguments
+            v = get(s, 'fixed')
+            call invoke(s, 'join', d)
+            EXPECT_STREQ(s%joined, '[red][green][blue]')
+            call invoke(s, 'join', v%r1)
+            EXPECT_STREQ(s%joined, '[red][green][blue]')
+            call invoke(s, 'join_allocatable', d)
+            EXPECT_STREQ(s%joined, '[red][green][blue]')
+            call invoke(s, 'join_allocatable', v%r1)
+            EXPECT_STREQ(s%joined, '[red][green][blue]')
+            ! function results: an array, pointers
+            call evaluate(c, 'twice', res, d, stat=stat)
+            EXPECT_EQ(stat, META_OK)
+            call invoke(s, 'join', res)
+            EXPECT_STREQ(s%joined, '[red][green][blue][red][green][blue]')
+            s%ptr => names
+            EXPECT_STREQ(listed(get(s, 'ptr')), '[p1  ][p22 ][p333]')
+            call evaluate(s, 'pointed', res, stat=stat)
+            call invoke(s, 'join', res)
+            EXPECT_STREQ(s%joined, '[p1][p22][p333]')
+            s%deferred_ptr => q
+            EXPECT_STREQ(listed(get(s, 'deferred_ptr')), '[q1    ][q22   ]')
+            call evaluate(s, 'pointed_deferred', res, stat=stat)
+            call invoke(s, 'join', res)
+            EXPECT_STREQ(s%joined, '[q1][q22]')
+        END_TEST
+
+        ! A function returning a disassociated pointer has no result.
+        TEST('null pointer results')
+            type(strings_t), target :: s
+            class(*), allocatable :: res, list(:)
+            character(4), target :: names(2) = [character(4) :: 'p1', 'p22']
+            integer :: stat
+            call evaluate(s, 'first', res, stat=stat)
+            EXPECT_EQ(stat, META_NOT_DEFINED)
+            EXPECT_FALSE(allocated(res))
+            call evaluate(s, 'pointed', list, stat=stat)
+            EXPECT_EQ(stat, META_NOT_DEFINED)
+            EXPECT_FALSE(allocated(list))
+            call evaluate(s, 'pointed_deferred', list, stat=stat)
+            EXPECT_EQ(stat, META_NOT_DEFINED)
+            ! associated, they have one
+            s%ptr => names
+            call evaluate(s, 'first', res, stat=stat)
+            EXPECT_EQ(stat, META_OK)
+            EXPECT_STREQ(value_text(res), 'p1  ')
+            call evaluate(s, 'pointed', list, stat=stat)
+            EXPECT_EQ(stat, META_OK)
+            EXPECT_EQ(size(list), 2)
+            ! a previous result does not stay
+            nullify(s%ptr)
+            call evaluate(s, 'pointed', list, stat=stat)
+            EXPECT_EQ(stat, META_NOT_DEFINED)
+            EXPECT_FALSE(allocated(list))
+        END_TEST
+
+        TEST('elements of a value')
+            type(strings_t), target :: s
+            type(simple_type5), target :: m
+            type(value_t) :: v
+            class(*), pointer :: e
+            ! the subscripts are those of the component
+            allocate(m%a(3, 0:3))
+            m%a = 0
+            m%a(2, 0) = 7
+            v = get(m, 'a')
+            EXPECT_EQ(as_real(v%at([2, 0])), 7.0_real64)
+            allocate(s%fixed(-1:1))
+            s%fixed = [character(7) :: 'x', 'y', 'z']
+            v = get(s, 'fixed')
+            EXPECT_STREQ(listed(v), '[x      ][y      ][z      ]')
+            ! an element points into the object
+            e => v%at(0)
+            select type (e)
+            type is (character(*))
+                e = 'changed'
+            end select
+            EXPECT_STREQ(s%fixed(0), 'changed')
+            ! null when there is no such element
+            EXPECT_FALSE(associated(v%at(2)))
+            EXPECT_FALSE(associated(v%at([0, 0])))
+            v = get(m, 'a')
+            EXPECT_FALSE(associated(v%at(1)))
+            EXPECT_FALSE(associated(v%at([4, 0])))
+            v = get(s, 'deferred')
+            EXPECT_FALSE(associated(v%at(1)))
         END_TEST
 
         TEST('errors')

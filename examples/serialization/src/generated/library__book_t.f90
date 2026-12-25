@@ -36,6 +36,8 @@ contains
             field_info('ratings', 'real :: ratings(3) = 0', 'real', '', '', &
                        'library::book_t', 1, FIELD_SETTABLE), &
             field_info('chapters', 'integer, allocatable :: chapters(:)', 'integer', '', '', &
+                       'library::book_t', 1, FIELD_ALLOCATABLE + FIELD_SETTABLE), &
+            field_info('subjects', 'character(len=:), allocatable :: subjects(:)', 'character', '', '', &
                        'library::book_t', 1, FIELD_ALLOCATABLE + FIELD_SETTABLE)]
         allocate (x%bindings(0))
         x%creatable = .true.
@@ -76,6 +78,8 @@ contains
                 v%r1 => x%ratings
             case (8)
                 if (allocated(x%chapters)) v%r1 => x%chapters
+            case (9)
+                if (allocated(x%subjects)) v%r1 => x%subjects
             end select
         end select
     end function get_field
@@ -164,9 +168,32 @@ contains
                         stat = META_OK
                     end select
                 end select
+            case (9)
+                select rank (value)
+                rank (1)
+                    select type (value)
+                    type is (character(len=*, kind=kind(x%subjects)))
+                        call mf_s_subjects(x, value)
+                        stat = META_OK
+                    end select
+                end select
             end select
         end select
     end subroutine set_field
+
+    ! Component subjects.
+    subroutine mf_s_subjects(x, value)
+        type(mf_t), intent(inout) :: x
+        character(len=*, kind=kind(x%subjects)), intent(in) :: value(:)
+        character(len=len(value), kind=kind(x%subjects)), allocatable :: t(:)
+        integer :: i1
+        allocate (t, source=value)
+        if (allocated(x%subjects)) deallocate (x%subjects)
+        allocate (character(len=len(t), kind=kind(t)) :: x%subjects(size(t, 1)))
+        do i1 = 1, size(t, 1)
+            x%subjects(i1) = t(i1)
+        end do
+    end subroutine mf_s_subjects
 
     subroutine create_instance(self, args, res, stat)
         class(descriptor), intent(in) :: self
