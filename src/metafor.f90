@@ -106,7 +106,7 @@
 !!    end do
 !! @endcode
 module metafor
-    use, intrinsic :: iso_fortran_env, only: int8, &
+    use, intrinsic :: iso_fortran_env, only: compiler_version, int8, &
             int16, &
             int32, &
             int64, &
@@ -119,6 +119,7 @@ module metafor
     public :: type_name, qualified_type_name, type_info, find_type, is_registered, extends_type, &
             registered_types
     public :: fields, field_count, field_names, has_field, get, set
+    public :: mf_point_text, mf_point_element, mf_keep_text   ! for the generated code
     public :: bindings, binding_names, invoke, evaluate, create
     public :: value_text, character_elements
 
@@ -275,6 +276,12 @@ module metafor
     !! component; the result is null when they are not in its bounds, or not
     !! as many as its rank.
     !!
+    !! With LFortran (0.71 at least), a pointer to a character array does not
+    !! outlive the procedure that sets it: `r1` to `r7` then point at a copy
+    !! of such an array, to be read only. `at` still points into the object.
+    !! The copy, and what `at` allocates to point at a character element, are
+    !! not deallocated.
+    !!
     !! @section value_t_examples Examples
     !! @code{.f90}
     !!    type(value_t) :: v
@@ -308,6 +315,9 @@ module metafor
         class(*), pointer :: r7(:, :, :, :, :, :, :) => null()
         integer :: rank = 0
         logical :: defined = .false.
+        ! The object and its field, for at: see mf_point_text.
+        class(*), pointer, private :: owner => null()
+        integer, private :: field = 0
     contains
         procedure, private :: value_at_index, value_at_indices
         generic, public :: at => value_at_index, value_at_indices
@@ -390,6 +400,7 @@ module metafor
         procedure(is_type_of_iface), deferred :: is_type_of
         procedure :: get_field => no_get_field
         procedure :: set_field => no_set_field
+        procedure :: point_element => no_point_element
         procedure :: invoke_binding => no_invoke_binding
         procedure :: evaluate_binding => no_evaluate_binding
         procedure :: create_instance => no_create_instance
@@ -496,6 +507,15 @@ module metafor
     end interface
 
     type(descriptor_slot), allocatable, target, save :: table(:)
+
+    ! LFortran 0.71 keeps the length of a character array in the procedure that
+    ! points at it: see mf_point_text and mf_point_element.
+    logical, parameter :: LFORTRAN = index(compiler_version(), 'LFortran') > 0
+
+    !> A pointer to a string whose length is in allocated memory.
+    type :: string_pointer_t
+        character(:), pointer :: s => null()
+    end type
 
 contains
 
@@ -910,6 +930,7 @@ contains
         integer, intent(in)        :: i(:)
         class(*), pointer          :: p
         !private
+        class(type_descriptor), pointer :: d
         class(*), pointer :: a1(:), a2(:, :), a3(:, :, :), a4(:, :, :, :), a5(:, :, :, :, :), &
                 a6(:, :, :, :, :, :), a7(:, :, :, :, :, :, :)
 
@@ -940,6 +961,10 @@ contains
             a7 => self%r7
             if (inside(lbound(a7), ubound(a7))) p => a7(i(1), i(2), i(3), i(4), i(5), i(6), i(7))
         end select
+        if (associated(p) .and. associated(self%owner)) then
+            d => type_info(self%owner)
+            call d%point_element(self%owner, self%field, i, p)
+        end if
     contains
         logical function inside(lower, upper)
             integer, intent(in) :: lower(:), upper(:)
@@ -1340,6 +1365,123 @@ contains
         end if
     end subroutine
 
+    !> Point v at a character array component: a, field i of obj, whose lower
+    !> bounds are lower. The generated code does not do it itself: LFortran
+    !> 0.71 loses the elements in a pointer assignment from an array known to
+    !> be of type character. And as the pointer would hold only until the
+    !> return, v gets a copy there, and at asks obj for the element.
+    subroutine mf_point_text(v, a, lower, obj, i)
+        type(value_t), intent(inout) :: v
+        class(*), intent(in), target :: a(..), obj
+        integer, intent(in)          :: lower(:), i
+
+        if (LFORTRAN) then
+            call copy_text(v, a, lower, lower + shape(a) - 1)
+            v%owner => obj
+            v%field = i
+            return
+        end if
+        select rank (x => a)
+        rank(1)
+            v%r1(lower(1):) => x
+        rank(2)
+            v%r2(lower(1):, lower(2):) => x
+        rank(3)
+            v%r3(lower(1):, lower(2):, lower(3):) => x
+        rank(4)
+            v%r4(lower(1):, lower(2):, lower(3):, lower(4):) => x
+        rank(5)
+            v%r5(lower(1):, lower(2):, lower(3):, lower(4):, lower(5):) => x
+        rank(6)
+            v%r6(lower(1):, lower(2):, lower(3):, lower(4):, lower(5):, lower(6):) => x
+        rank(7)
+            v%r7(lower(1):, lower(2):, lower(3):, lower(4):, lower(5):, lower(6):, lower(7):) => x
+        end select
+    end subroutine
+
+    subroutine copy_text(v, a, lower, upper)
+        type(value_t), intent(inout) :: v
+        class(*), intent(in)         :: a(..)
+        integer, intent(in)          :: lower(:), upper(:)
+
+        select rank (x => a)
+        rank(1)
+            allocate(v%r1(lower(1):upper(1)), source=x)
+        rank(2)
+            allocate(v%r2(lower(1):upper(1), lower(2):upper(2)), source=x)
+        rank(3)
+            allocate(v%r3(lower(1):upper(1), lower(2):upper(2), lower(3):upper(3)), source=x)
+        rank(4)
+            allocate(v%r4(lower(1):upper(1), lower(2):upper(2), lower(3):upper(3), lower(4):upper(4)), source=x)
+        rank(5)
+            allocate(v%r5(lower(1):upper(1), lower(2):upper(2), lower(3):upper(3), lower(4):upper(4), &
+                    lower(5):upper(5)), source=x)
+        rank(6)
+            allocate(v%r6(lower(1):upper(1), lower(2):upper(2), lower(3):upper(3), lower(4):upper(4), &
+                    lower(5):upper(5), lower(6):upper(6)), source=x)
+        rank(7)
+            allocate(v%r7(lower(1):upper(1), lower(2):upper(2), lower(3):upper(3), lower(4):upper(4), &
+                    lower(5):upper(5), lower(6):upper(6), lower(7):upper(7)), source=x)
+        end select
+    end subroutine
+
+    !> Point p at c, an element of a character array component.
+    subroutine mf_point_element(c, p)
+        class(*), intent(in), target   :: c
+        class(*), pointer, intent(out) :: p
+
+        p => c
+        if (.not. LFORTRAN) return
+        select type (c)
+        type is (character(*))
+            call point_string(c, p)
+        end select
+    end subroutine
+
+    subroutine point_string(c, p)
+        character(*), intent(in), target :: c
+        class(*), pointer, intent(out)   :: p
+        !private
+        type(string_pointer_t), pointer :: h
+
+        allocate(h)
+        h%s => c
+        call point_at(h%s, p)
+    end subroutine
+
+    subroutine point_at(c, p)
+        class(*), intent(in), target   :: c
+        class(*), pointer, intent(out) :: p
+
+        p => c
+    end subroutine
+
+    !> Copy a function result of type character to res. As for mf_point_text,
+    !> LFortran cannot do it where the type is known.
+    subroutine mf_keep_text(value, res)
+        class(*), intent(in)          :: value(..)
+        type(result_t), intent(inout) :: res
+
+        select rank (x => value)
+        rank(0)
+            allocate(res%scalar, source=x)
+        rank(1)
+            allocate(res%r1, source=x)
+        rank(2)
+            allocate(res%r2, source=x)
+        rank(3)
+            allocate(res%r3, source=x)
+        rank(4)
+            allocate(res%r4, source=x)
+        rank(5)
+            allocate(res%r5, source=x)
+        rank(6)
+            allocate(res%r6, source=x)
+        rank(7)
+            allocate(res%r7, source=x)
+        end select
+    end subroutine
+
     !> Whether box holds a result: not when the function returned a
     !> disassociated pointer.
     logical function has_result(box)
@@ -1611,6 +1753,15 @@ contains
         integer, intent(out)               :: stat
 
         stat = META_NOT_SETTABLE
+    end subroutine
+
+    subroutine no_point_element(self, obj, i, at, p)
+        class(type_descriptor), intent(in)    :: self
+        class(*), intent(in), target          :: obj
+        integer, intent(in)                   :: i, at(:)
+        class(*), pointer, intent(out)        :: p
+
+        p => null()
     end subroutine
 
     !> Call binding i of obj with the arguments args (pointers to them, as

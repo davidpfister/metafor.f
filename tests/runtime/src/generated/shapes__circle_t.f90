@@ -74,7 +74,7 @@ contains
             case (1)
                 if (allocated(x%label)) v%scalar => x%label
             case (2)
-                v%r1 => x%center
+                v%r1(lbound(x%center, 1):) => x%center
             case (3)
                 v%scalar => x%radius
             end select
@@ -95,7 +95,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (character(len=*, kind=kind(x%label)))
+                    type is (character(len=*))
                         x%label = value
                         stat = META_OK
                     end select
@@ -589,7 +589,7 @@ contains
         integer, intent(inout) :: stat
         type(result_t), intent(inout) :: res
         if (size(args) == 0) then
-            allocate (res%scalar, source=x%title())
+            call mf_keep_text(x%title(), res)
             res%rank = 0
             stat = META_OK
             return

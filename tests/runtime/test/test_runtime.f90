@@ -6,7 +6,7 @@ module test_runtime_helpers
     implicit none
     private
     public :: as_real, as_reals, as_logical, i_of, find_binding_index
-    public :: real_of, sum_of, text_of, has_value, listed
+    public :: real_of, sum_of, text_of, has_value, listed, text_in, use_stack
 
 contains
 
@@ -116,6 +116,31 @@ contains
         end do
         k = 1
     end function
+
+    !> The text of a character scalar, '?' for anything else.
+    function text_in(x) result(t)
+        class(*), intent(in)      :: x
+        character(:), allocatable :: t
+
+        t = '?'
+        select type (x)
+        type is (character(*))
+            t = x
+        end select
+    end function
+
+    !> Writes over the stack that previous calls have used.
+    recursive subroutine use_stack(depth)
+        integer, intent(in) :: depth
+        !private
+        integer :: junk(400), k
+
+        do k = 1, size(junk)
+            junk(k) = -7 * k
+        end do
+        if (depth > 0) call use_stack(depth - 1)
+        if (junk(depth + 1) > 0) print *, junk
+    end subroutine
 
     !> The elements of a character array value, each between brackets, taken
     !> with at.
@@ -700,6 +725,54 @@ TESTPROGRAM(test_runtime)
             EXPECT_FALSE(associated(v%at([4, 0])))
             v = get(s, 'deferred')
             EXPECT_FALSE(associated(v%at(1)))
+        END_TEST
+
+        ! A value stays usable as long as the object does: it must not point
+        ! into the stack of get or at.
+        TEST('values after other calls')
+            type(strings_t), target :: s
+            type(simple_type), target :: n
+            type(value_t) :: v, w, t
+            class(*), pointer :: e, second, x
+            s%static = ['one  ', 'two  ', 'three']
+            allocate(s%fixed(2))
+            s%fixed(1) = 'red'
+            s%fixed(2) = 'green'
+            allocate(character(6) :: s%deferred(2))
+            s%deferred(1) = 'blue'
+            s%deferred(2) = 'yellow'
+            allocate(s%table(1, 2))
+            s%table(1, 1) = 'a'
+            s%table(1, 2) = 'b'
+            s%joined = 'joined'
+            n%a = 5
+            v = get(s, 'static')
+            w = get(s, 'joined')
+            call use_stack(20)
+            EXPECT_EQ(size(v%r1), 3)
+            EXPECT_STREQ(listed(v), '[one  ][two  ][three]')
+            EXPECT_STREQ(text_in(w%scalar), 'joined')
+            e => v%at(3)
+            second => v%at(2)
+            call use_stack(20)
+            EXPECT_STREQ(text_in(e), 'three')
+            EXPECT_STREQ(text_in(second), 'two  ')
+            v = get(s, 'fixed')
+            w = get(s, 'deferred')
+            t = get(s, 'table')
+            e => v%at(2)
+            second => w%at(1)
+            x => t%at([1, 2])
+            call use_stack(20)
+            EXPECT_STREQ(text_in(e), 'green  ')
+            EXPECT_STREQ(text_in(second), 'blue  ')
+            EXPECT_STREQ(text_in(x), 'b   ')
+            EXPECT_STREQ(listed(v), '[red    ][green  ]')
+            EXPECT_STREQ(listed(w), '[blue  ][yellow]')
+            EXPECT_STREQ(listed(t), '[a   ][b   ]')
+            v = get(n, 'a')
+            call use_stack(20)
+            EXPECT_STREQ(value_text(v), '5')
         END_TEST
 
         TEST('errors')

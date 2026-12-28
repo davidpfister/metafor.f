@@ -116,21 +116,37 @@ contains
     subroutine offset(self, v)
         class(shape_t), intent(in) :: self
         real(dp), intent(inout) :: v(..)
+        ! LFortran 0.71 cannot add to v itself in a RANK block
         select rank (v)
         rank(0)
-            v = v + self%center(1)
+            call add(v)
         rank(1)
-            v = v + self%center(1)
+            call add(v)
         rank(2)
-            v = v + self%center(1)
+            call add_columns(v)
         end select
+    contains
+        elemental subroutine add(e)
+            real(dp), intent(inout) :: e
+
+            e = e + self%center(1)
+        end subroutine
+
+        subroutine add_columns(e)
+            real(dp), intent(inout) :: e(:, :)
+
+            e = e + self%center(1)
+        end subroutine
     end subroutine
 
     !> A POINTER, INTENT(IN) dummy: its target is the argument itself.
     subroutine zero_view(self, p)
         class(shape_t), intent(in) :: self
         real(dp), pointer, intent(in) :: p(:)
-        if (associated(p)) p = 0
+        !private
+        real(dp), pointer :: view(:)
+        view => p  ! LFortran 0.71 takes p = 0 for a change of p itself
+        if (associated(view)) view = 0
     end subroutine
 
     !> An ALLOCATABLE, INTENT(IN) dummy.

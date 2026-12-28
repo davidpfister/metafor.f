@@ -139,6 +139,7 @@ module metafor_generator
         type(arg_t), allocatable :: args(:)
         integer :: n_required = 0, res_rank = 0
         character(:), allocatable :: res_pointer, res_dummy
+        logical :: res_text = .false.   ! the result is of type character
         logical :: ok = .false.
     end type
 
@@ -447,9 +448,14 @@ contains
             if (f%gettable .and. .not. f%pointer .and. .not. f%polymorphic) then
                 select case (x%ts%base)
                 case (TS_INTEGER, TS_REAL, TS_COMPLEX, TS_LOGICAL)
-                    f%guard = 'type is (' // type_word(m, x%ts) // '(kind(x%' // x%name // ')))'
+                    ! The kind is named only when the component has one: ifx takes a name
+                    ! that starts with fill, after x% in a guard, for the keyword %FILL.
+                    f%guard = 'type is (' // type_word(m, x%ts) // ')'
+                    if (x%ts%kind /= '') &
+                            f%guard = 'type is (' // type_word(m, x%ts) // '(kind(x%' // x%name // ')))'
                 case (TS_CHARACTER)
-                    f%guard = 'type is (character(len=*, kind=kind(x%' // x%name // ')))'
+                    f%guard = 'type is (character(len=*))'
+                    if (x%ts%kind /= '') f%guard = 'type is (character(len=*, kind=kind(x%' // x%name // ')))'
                 case (TS_TYPE)
                     if (importable_type(m, x%ts)) then
                         alias = add_import(p, m%modules(m%types(x%ts%type_ref)%module)%name, &
@@ -699,6 +705,7 @@ contains
             end if
             sig%res_rank = m%vars(res)%rank
             if (sig%res_rank < 0 .or. sig%res_rank > MAX_RANK) sig%ok = .false.
+            sig%res_text = m%vars(res)%ts%base == TS_CHARACTER
             if (iand(m%vars(res)%attrs, ATTR_POINTER) /= 0) then
                 sig%res_pointer = local_spec(m, p, pr, m%vars(res)%ts, ok)
                 if (.not. ok) sig%ok = .false.
@@ -1219,15 +1226,17 @@ contains
         type(plan_t), intent(in)           :: p
         type(text_buffer_t), intent(inout) :: b
         !private
-        logical :: concrete, gettable, settable, has_subs, has_funs
+        logical :: concrete, gettable, settable, texts, has_subs, has_funs
         integer :: k
 
         concrete = .not. p%abstract
         gettable = .false.
         settable = .false.
+        texts = .false.
         do k = 1, size(p%fields)
             if (p%fields(k)%gettable) gettable = .true.
             if (p%fields(k)%guard /= '') settable = .true.
+            if (is_text_array(p%fields(k))) texts = .true.
         end do
         has_subs = .false.
         has_funs = .false.
@@ -1241,6 +1250,7 @@ contains
         end do
         gettable = gettable .and. concrete
         settable = settable .and. concrete
+        texts = texts .and. concrete
         has_subs = has_subs .and. concrete
         has_funs = has_funs .and. concrete
 
@@ -1253,6 +1263,7 @@ contains
         call b%put('        procedure :: is_type_of' // NL)
         if (gettable) call b%put('        procedure :: get_field' // NL)
         if (settable) call b%put('        procedure :: set_field' // NL)
+        if (texts) call b%put('        procedure :: point_element' // NL)
         if (has_subs) call b%put('        procedure :: invoke_binding' // NL)
         if (has_funs) call b%put('        procedure :: evaluate_binding' // NL)
         if (concrete) call b%put('        procedure :: create_instance' // NL)
@@ -1262,6 +1273,7 @@ contains
         call emit_is_type_of(p, b)
         if (gettable) call emit_get_field(p, b)
         if (settable) call emit_set_field(p, b)
+        if (texts) call emit_point_element(p, b)
         if (has_subs) call emit_dispatch(p, b, .false.)
         if (has_funs) call emit_dispatch(p, b, .true.)
         if (concrete) call emit_create(p, b)
@@ -1436,7 +1448,11 @@ contains
         do k = 1, size(p%fields)
             associate(f => p%fields(k))
                 if (.not. f%gettable) cycle
-                target = 'v%' // trim(RANK_PTR(f%rank)) // ' => x%' // f%name
+                if (is_text_array(f)) then
+                    target = 'call mf_point_text(v, x%' // f%name // ', lbound(x%' // f%name // '), obj, i)'
+                else
+                    target = 'v%' // trim(RANK_PTR(f%rank)) // lower_bounds(f) // ' => x%' // f%name
+                end if
                 call b%put('            case (' // itoa(k) // ')' // NL)
                 if (f%allocatable) then
                     call b%put('                if (allocated(x%' // f%name // ')) ' // target // NL)
@@ -1451,6 +1467,63 @@ contains
         call b%put('        end select' // NL)
         call b%put('    end function get_field' // NL)
     end subroutine
+
+    !> Whether f is a character array that get can point at.
+    logical function is_text_array(f) result(yes)
+        type(gfield_t), intent(in) :: f
+
+        yes = f%gettable .and. f%rank > 0 .and. f%type_name == 'character'
+    end function
+
+    !> point_element: points at an element of a character array component,
+    !! whose subscripts are within its bounds (see mf_point_text).
+    subroutine emit_point_element(p, b)
+        type(plan_t), intent(in)           :: p
+        type(text_buffer_t), intent(inout) :: b
+        !private
+        character(:), allocatable :: subscripts
+        integer :: j, k
+
+        call b%put(NL // '    subroutine point_element(self, obj, i, at, p)' // NL)
+        call b%put('        class(descriptor), intent(in) :: self' // NL)
+        call b%put('        class(*), intent(in), target :: obj' // NL)
+        call b%put('        integer, intent(in) :: i, at(:)' // NL)
+        call b%put('        class(*), pointer, intent(out) :: p' // NL)
+        call b%put('        p => null()' // NL)
+        call b%put('        select type (x => obj)' // NL)
+        call b%put('        type is (mf_t)' // NL)
+        call b%put('            select case (i)' // NL)
+        do k = 1, size(p%fields)
+            if (.not. is_text_array(p%fields(k))) cycle
+            subscripts = 'at(1)'
+            do j = 2, p%fields(k)%rank
+                subscripts = subscripts // ', at(' // itoa(j) // ')'
+            end do
+            call b%put('            case (' // itoa(k) // ')' // NL)
+            call b%put('                call mf_point_element(x%' // p%fields(k)%name // '(' // subscripts // '), p)' // NL)
+        end do
+        call b%put('            end select' // NL)
+        call b%put('        end select' // NL)
+        call b%put('    end subroutine point_element' // NL)
+    end subroutine
+
+    !> The bounds of a pointer to array component f, those of the component:
+    !! '(lbound(x%f, 1):, ...)'. They are the default ones, but flang (23 at
+    !! least) starts a CLASS(*) pointer from 1.
+    function lower_bounds(f) result(s)
+        type(gfield_t), intent(in) :: f
+        character(:), allocatable  :: s
+        !private
+        integer :: j
+
+        s = ''
+        do j = 1, f%rank
+            if (j == 1) s = '('
+            s = s // 'lbound(x%' // f%name // ', ' // itoa(j) // '):'
+            if (j < f%rank) s = s // ', '
+        end do
+        if (f%rank > 0) s = s // ')'
+    end function
 
     subroutine emit_set_field(p, b)
         type(plan_t), intent(in)           :: p
@@ -1475,6 +1548,11 @@ contains
                 call b%put('            case (' // itoa(k) // ')' // NL)
                 call b%put('                select rank (value)' // NL)
                 call b%put('                rank (' // itoa(f%rank) // ')' // NL)
+                if (f%character_array) then
+                    call b%put('                    call ' // setter_name(p, k) // '(x, value, stat)' // NL)
+                    call b%put('                end select' // NL)
+                    cycle
+                end if
                 call b%put('                    select type (value)' // NL)
                 call b%put('                    ' // f%guard // NL)
                 ind = '                        '
@@ -1482,11 +1560,7 @@ contains
                     call b%put(ind // 'if (all(shape(value) == shape(x%' // f%name // '))) then' // NL)
                     ind = ind // '    '
                 end if
-                if (f%character_array) then
-                    call b%put(ind // 'call ' // setter_name(p, k) // '(x, value)' // NL)
-                else
-                    call b%put(ind // 'x%' // f%name // ' = value' // NL)
-                end if
+                call b%put(ind // 'x%' // f%name // ' = value' // NL)
                 call b%put(ind // 'stat = META_OK' // NL)
                 if (f%check_shape) call b%put('                        end if' // NL)
                 call b%put('                    end select' // NL)
@@ -1509,22 +1583,36 @@ contains
     !!  - an array of deferred length loses the length of its elements in
     !!    intrinsic assignment, with SOURCE= and with MOVE_ALLOC. It is
     !!    allocated with its length, and copied element by element.
+    !! And around one of LFortran (0.71): the value is right in a dummy argument
+    !! of assumed shape, not where its rank was just selected.
     !! The value is copied first, since it may be the component itself.
     subroutine emit_character_setter(f, hname, b)
         type(gfield_t), intent(in)         :: f
         character(*), intent(in)           :: hname
         type(text_buffer_t), intent(inout) :: b
         !private
-        character(:), allocatable :: x, dims_f, extents, subscripts, ind
+        character(:), allocatable :: x, dims_f, extents, subscripts, ind, kind_spec
         integer :: j
 
         x = 'x%' // f%name
         dims_f = trim(DIMS(f%rank))
         call b%put(NL // '    ! Component ' // f%name // '.' // NL)
-        call b%put('    subroutine ' // hname // '(x, value)' // NL)
+        call b%put('    subroutine ' // hname // '(x, value, stat)' // NL)
         call b%put('        type(mf_t), intent(inout) :: x' // NL)
-        call b%put('        character(len=*, kind=kind(' // x // ')), intent(in) :: value' // dims_f // NL)
-        call b%put('        character(len=len(value), kind=kind(' // x // ')), allocatable :: t' // dims_f // NL)
+        call b%put('        class(*), intent(in) :: value' // dims_f // NL)
+        call b%put('        integer, intent(inout) :: stat' // NL)
+        call b%put('        select type (value)' // NL)
+        call b%put('        ' // f%guard // NL)
+        if (f%check_shape) call b%put('            if (any(shape(value) /= shape(' // x // '))) return' // NL)
+        call b%put('            call copy(value)' // NL)
+        call b%put('            stat = META_OK' // NL)
+        call b%put('        end select' // NL)
+        call b%put('    contains' // NL)
+        call b%put('        subroutine copy(value)' // NL)
+        kind_spec = ''
+        if (f%kind /= '') kind_spec = ', kind=kind(' // x // ')'
+        call b%put('            character(len=*' // kind_spec // '), intent(in) :: value' // dims_f // NL)
+        call b%put('            character(len=len(value)' // kind_spec // '), allocatable :: t' // dims_f // NL)
         if (f%deferred_length) then
             extents = ''
             subscripts = ''
@@ -1536,11 +1624,11 @@ contains
                 extents = extents // 'size(t, ' // itoa(j) // ')'
                 subscripts = subscripts // 'i' // itoa(j)
             end do
-            call b%put('        integer :: ' // subscripts // NL)
-            call b%put('        allocate (t, source=value)' // NL)
-            call b%put('        if (allocated(' // x // ')) deallocate (' // x // ')' // NL)
-            call b%put('        allocate (character(len=len(t), kind=kind(t)) :: ' // x // '(' // extents // '))' // NL)
-            ind = '        '
+            call b%put('            integer :: ' // subscripts // NL)
+            call b%put('            allocate (t, source=value)' // NL)
+            call b%put('            if (allocated(' // x // ')) deallocate (' // x // ')' // NL)
+            call b%put('            allocate (character(len=len(t), kind=kind(t)) :: ' // x // '(' // extents // '))' // NL)
+            ind = '            '
             do j = f%rank, 1, -1
                 call b%put(ind // 'do i' // itoa(j) // ' = 1, size(t, ' // itoa(j) // ')' // NL)
                 ind = ind // '    '
@@ -1551,9 +1639,10 @@ contains
                 call b%put(ind // 'end do' // NL)
             end do
         else
-            call b%put('        allocate (t, source=value)' // NL)
-            call b%put('        ' // x // ' = t' // NL)
+            call b%put('            allocate (t, source=value)' // NL)
+            call b%put('            ' // x // ' = t' // NL)
         end if
+        call b%put('        end subroutine copy' // NL)
         call b%put('    end subroutine ' // hname // NL)
     end subroutine
 
@@ -1732,8 +1821,7 @@ contains
             call b%put('        subroutine ' // name // '(r)' // NL)
             call b%put('            ' // g%sigs(s)%res_dummy // ', pointer, intent(in) :: r' // &
                     trim(DIMS(g%sigs(s)%res_rank)) // NL)
-            call b%put('            if (associated(r)) allocate (res%' // trim(RANK_PTR(g%sigs(s)%res_rank)) // &
-                    ', source=r)' // NL)
+            call b%put('            if (associated(r)) call mf_keep_text(r, res)' // NL)
             call b%put('        end subroutine ' // name // NL)
         end do
     end subroutine
@@ -1865,8 +1953,14 @@ contains
                 call b%put(ind // 'block' // NL)
                 call b%put(ind // '    ' // sig%res_pointer // ', pointer :: r' // trim(DIMS(sig%res_rank)) // NL)
                 call b%put(ind // '    r => ' // ref // NL)
-                call b%put(ind // '    if (associated(r)) allocate (' // comp // ', source=r)' // NL)
+                if (sig%res_text) then
+                    call b%put(ind // '    if (associated(r)) call mf_keep_text(r, res)' // NL)
+                else
+                    call b%put(ind // '    if (associated(r)) allocate (' // comp // ', source=r)' // NL)
+                end if
                 call b%put(ind // 'end block' // NL)
+            else if (sig%res_text) then
+                call b%put(ind // 'call mf_keep_text(' // ref // ', res)' // NL)
             else
                 call b%put(ind // 'allocate (' // comp // ', source=' // ref // ')' // NL)
             end if
@@ -1943,11 +2037,11 @@ contains
         ids = reflected_types(m, include, exclude)
         do k = 1, size(ids)
             path = type_id(m%modules(m%types(ids(k))%module)%name, m%types(ids(k))%name) // '.f90'
-            produced = [produced, name_t(path)]
+            call append_name(produced, path)
             call sync(join_path(outdir, path), render_type(m, ids(k)))
             if (stat /= 0) return
         end do
-        produced = [produced, name_t('registry.f90')]
+        call append_name(produced, 'registry.f90')
         call sync(join_path(outdir, 'registry.f90'), render_registry(m, ids))
         if (stat /= 0) return
         if (.not. is_directory(outdir)) return
@@ -1959,7 +2053,7 @@ contains
             if (any_name(produced, entries(k)%name)) cycle
             path = join_path(outdir, entries(k)%name)
             if (.not. starts_with(first_line(path), GENERATED_HEADER)) cycle
-            changed = [changed, name_t('-' // path)]
+            call append_name(changed, '-' // path)
             if (.not. check) call delete_file(path)
         end do
     contains
@@ -1974,7 +2068,7 @@ contains
                 old = read_file(file)
                 if (old == text .and. len(old) == len(text)) return
             end if
-            changed = [changed, name_t(file)]
+            call append_name(changed, file)
             if (check) return
             call write_file(file, text, stat)
             if (stat /= 0) msg = 'cannot write ' // file

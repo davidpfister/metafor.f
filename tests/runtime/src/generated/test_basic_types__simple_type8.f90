@@ -78,7 +78,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (character(len=*, kind=kind(x%a)))
+                    type is (character(len=*))
                         x%a = value
                         stat = META_OK
                     end select

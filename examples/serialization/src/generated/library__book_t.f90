@@ -8,6 +8,7 @@ submodule (metafor:registry) mf_library__book_t
         procedure :: is_type_of
         procedure :: get_field
         procedure :: set_field
+        procedure :: point_element
         procedure :: create_instance
     end type descriptor
 
@@ -75,11 +76,11 @@ contains
             case (6)
                 v%scalar => x%available
             case (7)
-                v%r1 => x%ratings
+                v%r1(lbound(x%ratings, 1):) => x%ratings
             case (8)
-                if (allocated(x%chapters)) v%r1 => x%chapters
+                if (allocated(x%chapters)) v%r1(lbound(x%chapters, 1):) => x%chapters
             case (9)
-                if (allocated(x%subjects)) v%r1 => x%subjects
+                if (allocated(x%subjects)) call mf_point_text(v, x%subjects, lbound(x%subjects), obj, i)
             end select
         end select
     end function get_field
@@ -98,7 +99,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (character(len=*, kind=kind(x%title)))
+                    type is (character(len=*))
                         x%title = value
                         stat = META_OK
                     end select
@@ -107,7 +108,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (character(len=*, kind=kind(x%isbn)))
+                    type is (character(len=*))
                         x%isbn = value
                         stat = META_OK
                     end select
@@ -125,7 +126,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (integer(kind(x%year)))
+                    type is (integer)
                         x%year = value
                         stat = META_OK
                     end select
@@ -143,7 +144,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (logical(kind(x%available)))
+                    type is (logical)
                         x%available = value
                         stat = META_OK
                     end select
@@ -152,7 +153,7 @@ contains
                 select rank (value)
                 rank (1)
                     select type (value)
-                    type is (real(kind(x%ratings)))
+                    type is (real)
                         if (all(shape(value) == shape(x%ratings))) then
                             x%ratings = value
                             stat = META_OK
@@ -163,7 +164,7 @@ contains
                 select rank (value)
                 rank (1)
                     select type (value)
-                    type is (integer(kind(x%chapters)))
+                    type is (integer)
                         x%chapters = value
                         stat = META_OK
                     end select
@@ -171,29 +172,50 @@ contains
             case (9)
                 select rank (value)
                 rank (1)
-                    select type (value)
-                    type is (character(len=*, kind=kind(x%subjects)))
-                        call mf_s_subjects(x, value)
-                        stat = META_OK
-                    end select
+                    call mf_s_subjects(x, value, stat)
                 end select
             end select
         end select
     end subroutine set_field
 
     ! Component subjects.
-    subroutine mf_s_subjects(x, value)
+    subroutine mf_s_subjects(x, value, stat)
         type(mf_t), intent(inout) :: x
-        character(len=*, kind=kind(x%subjects)), intent(in) :: value(:)
-        character(len=len(value), kind=kind(x%subjects)), allocatable :: t(:)
-        integer :: i1
-        allocate (t, source=value)
-        if (allocated(x%subjects)) deallocate (x%subjects)
-        allocate (character(len=len(t), kind=kind(t)) :: x%subjects(size(t, 1)))
-        do i1 = 1, size(t, 1)
-            x%subjects(i1) = t(i1)
-        end do
+        class(*), intent(in) :: value(:)
+        integer, intent(inout) :: stat
+        select type (value)
+        type is (character(len=*))
+            call copy(value)
+            stat = META_OK
+        end select
+    contains
+        subroutine copy(value)
+            character(len=*), intent(in) :: value(:)
+            character(len=len(value)), allocatable :: t(:)
+            integer :: i1
+            allocate (t, source=value)
+            if (allocated(x%subjects)) deallocate (x%subjects)
+            allocate (character(len=len(t), kind=kind(t)) :: x%subjects(size(t, 1)))
+            do i1 = 1, size(t, 1)
+                x%subjects(i1) = t(i1)
+            end do
+        end subroutine copy
     end subroutine mf_s_subjects
+
+    subroutine point_element(self, obj, i, at, p)
+        class(descriptor), intent(in) :: self
+        class(*), intent(in), target :: obj
+        integer, intent(in) :: i, at(:)
+        class(*), pointer, intent(out) :: p
+        p => null()
+        select type (x => obj)
+        type is (mf_t)
+            select case (i)
+            case (9)
+                call mf_point_element(x%subjects(at(1)), p)
+            end select
+        end select
+    end subroutine point_element
 
     subroutine create_instance(self, args, res, stat)
         class(descriptor), intent(in) :: self

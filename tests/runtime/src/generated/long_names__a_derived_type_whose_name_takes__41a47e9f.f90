@@ -66,7 +66,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (integer(kind(x%n)))
+                    type is (integer)
                         x%n = value
                         stat = META_OK
                     end select

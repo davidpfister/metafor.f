@@ -49,7 +49,7 @@ contains
         type is (mf_t)
             select case (i)
             case (1)
-                v%r2 => x%sp
+                v%r2(lbound(x%sp, 1):, lbound(x%sp, 2):) => x%sp
             case (2)
                 if (allocated(x%a)) v%scalar => x%a
             end select
@@ -81,7 +81,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (character(len=*, kind=kind(x%a)))
+                    type is (character(len=*))
                         x%a = value
                         stat = META_OK
                     end select

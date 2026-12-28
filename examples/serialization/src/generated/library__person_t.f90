@@ -70,7 +70,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (character(len=*, kind=kind(x%name)))
+                    type is (character(len=*))
                         x%name = value
                         stat = META_OK
                     end select
@@ -79,7 +79,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (integer(kind(x%born)))
+                    type is (integer)
                         x%born = value
                         stat = META_OK
                     end select

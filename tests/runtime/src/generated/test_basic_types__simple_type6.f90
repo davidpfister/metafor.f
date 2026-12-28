@@ -47,7 +47,7 @@ contains
         type is (mf_t)
             select case (i)
             case (1)
-                if (allocated(x%a)) v%r1 => x%a
+                if (allocated(x%a)) v%r1(lbound(x%a, 1):) => x%a
             end select
         end select
     end function get_field

@@ -313,6 +313,7 @@ module metafor_model
 
     public :: model_t, module_t, use_t, rename_t, access_t, type_t, var_t, binding_t, proc_t, &
             generic_t, enum_t, typespec_t, name_t
+    public :: append_name
     public :: typespec_text, decl_text, is_intrinsic_module
 
     !> A name, the element of the shared list of names of the model.
@@ -1546,5 +1547,31 @@ contains
             end if
         end subroutine
     end function
+
+    !> Appends a name to a list.
+    !!
+    !! Not `list = [list, name_t(s)]`: gfortran 13 loses the text when `s` is
+    !! an expression.
+    !!
+    !! @param[inout] list
+    !!   The list, allocated.
+    !! @param[in] s
+    !!   The name.
+    !!
+    !! @ingroup group_model
+    subroutine append_name(list, s)
+        type(name_t), allocatable, intent(inout) :: list(:)
+        character(*), intent(in)                 :: s
+        !private
+        type(name_t), allocatable :: longer(:)
+        integer :: i
+
+        allocate(longer(size(list) + 1))
+        do i = 1, size(list)
+            call move_alloc(list(i)%s, longer(i)%s)
+        end do
+        longer(size(longer))%s = s
+        call move_alloc(longer, list)
+    end subroutine
 
 end module

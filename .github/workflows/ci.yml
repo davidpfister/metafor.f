@@ -66,3 +66,76 @@ jobs:
       - name: Serialization example
         working-directory: examples/serialization
         run: fpm run
+
+  # The other compilers, from conda-forge, on Linux.
+  compilers:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: GCC 13
+            package: gfortran=13
+            fc: gfortran
+            flags: -ffree-line-length-none
+          - name: GCC 16
+            package: gfortran=16
+            fc: gfortran
+            flags: -ffree-line-length-none
+          - name: ifx 2026.3
+            package: ifx_linux-64=2026.3
+            fc: ifx
+          - name: flang 23.1
+            package: flang_linux-64=23.1 flang-rt_linux-64=23.1
+            fc: flang
+            # The modules of conda-forge's flang are under this name.
+            flags: --target=x86_64-unknown-linux-gnu
+          - name: LFortran 0.71
+            package: lfortran=0.71
+            fc: lfortran
+            flags: --separate-compilation --realloc-lhs-arrays
+    defaults:
+      run:
+        # A login shell: it activates the environment of the compiler.
+        shell: bash -el {0}
+    env:
+      FPM_FC: ${{ matrix.fc }}
+      FPM_FFLAGS: ${{ matrix.flags }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: mamba-org/setup-micromamba@v3
+        with:
+          environment-name: compiler
+          create-args: ${{ matrix.package }}
+          cache-environment: true
+
+      - uses: fortran-lang/setup-fpm@v7
+        with:
+          fpm-version: latest
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      # The programs find the runtime library of the compiler by their rpath.
+      - name: Configure fpm
+        run: |
+          echo "FPM_LDFLAGS=-Wl,-rpath,$CONDA_PREFIX/lib" >> "$GITHUB_ENV"
+          "$FPM_FC" --version
+          fpm --version
+
+      - name: Unit tests
+        run: fpm test
+
+      - name: Generated code is up to date
+        run: |
+          fpm run metafor -- --check -o tests/runtime/src/generated tests/runtime/src/user
+          fpm run metafor -- --check -o examples/serialization/src/generated examples/serialization/src/user
+
+      - name: Runtime tests
+        working-directory: tests/runtime
+        run: fpm test
+
+      - name: Serialization example
+        working-directory: examples/serialization
+        run: fpm run

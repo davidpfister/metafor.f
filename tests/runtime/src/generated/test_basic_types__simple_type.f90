@@ -70,7 +70,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (integer(kind(x%a)))
+                    type is (integer)
                         x%a = value
                         stat = META_OK
                     end select
@@ -79,7 +79,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (real(kind(x%b)))
+                    type is (real)
                         x%b = value
                         stat = META_OK
                     end select

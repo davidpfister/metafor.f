@@ -21,7 +21,9 @@ program serialization
     lib%books(1)%price = 59.99_dp
     lib%books(1)%ratings = [4.5, 5.0, 4.75]
     lib%books(1)%chapters = [1, 2, 3, 5, 8]
-    lib%books(1)%subjects = [character(11) :: 'Fortran', 'programming']
+    allocate(character(11) :: lib%books(1)%subjects(2))     ! LFortran 0.71 cannot do it by assignment
+    lib%books(1)%subjects(1) = 'Fortran'
+    lib%books(1)%subjects(2) = 'programming'
     lib%books(2)%title = 'Numerical Recipes <in Fortran 90>'
     lib%books(2)%isbn = '9780521574396'
     lib%books(2)%author%name = 'William H. Press'

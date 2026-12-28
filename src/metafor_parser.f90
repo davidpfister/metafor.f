@@ -3115,7 +3115,7 @@ contains
 
     ! After CHARACTER: *n, *(len), (len), (LEN=len), (len, KIND=k),
     ! (KIND=k, LEN=len); len may be * or :.
-    subroutine parse_char_selector(kind_expr, len_expr, flags)
+    recursive subroutine parse_char_selector(kind_expr, len_expr, flags)
         integer, intent(out) :: kind_expr, len_expr, flags
         !private
         integer :: n
@@ -3156,7 +3156,7 @@ contains
         end do
         call expect_op(')')
     contains
-        subroutine length_value()
+        recursive subroutine length_value()
             if (is_op(0, '*')) then
                 flags = DECL_LEN_STAR
                 p = p + 1
@@ -3374,7 +3374,7 @@ contains
         call expect_eos()
     end function
 
-    integer function parse_select(cname) result(s)
+    recursive integer function parse_select(cname) result(s)
         character(*), intent(in) :: cname
         !private
         integer :: line, col, sel, c, items, item, stop_at
@@ -3453,7 +3453,7 @@ contains
 
     ! WHERE (mask) assignment, or the construct WHERE (mask) ... [ELSEWHERE
     ! (mask) ...] [ELSEWHERE ...] END WHERE.
-    integer function parse_where() result(s)
+    recursive integer function parse_where() result(s)
         !private
         integer :: line, col, mask, arm, stop_at, st
 
@@ -4466,7 +4466,7 @@ contains
     ! TYPE [, attributes] [::] name [(type parameters)], component
     ! declarations, [CONTAINS bindings], END TYPE [name]. Attributes: PUBLIC,
     ! PRIVATE, EXTENDS(parent), ABSTRACT, BIND(C).
-    integer function parse_type_def() result(s)
+    recursive integer function parse_type_def() result(s)
         !private
         integer :: line, col, d, stop_at, prm, b
         character(:), allocatable :: tname, attr

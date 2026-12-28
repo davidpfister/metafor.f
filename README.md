@@ -86,7 +86,7 @@ call create("circle_t", obj, 2.0_dp)   ! through the custom constructor
 
 To build that library you need
 
-- a Fortran 2008 compliant compiler, or better, a Fortran 2018 compliant compiler (Intel Fortran and gfortran compilers are known to work well for _metafor.f_).
+- a Fortran 2008 compliant compiler, or better, a Fortran 2018 compliant compiler (gfortran, Intel Fortran, flang and LFortran are known to work for _metafor.f_).
 
 The following compilers are tested on the default branch of _metafor.f_:
 
@@ -97,6 +97,10 @@ The following compilers are tested on the default branch of _metafor.f_:
 | GCC Fortran (MinGW) | 14 | Windows 10 | x86_64 |
 | Intel oneAPI classic	| 2021.5	| Windows 10 |	x86_64 |
 | Intel Fortran compiler	| 2024.2	| Windows 11 |	x86_64 |
+| GCC Fortran | 13, 14, 16 | Ubuntu | x86_64 |
+| Intel Fortran compiler	| 2026.3	| Ubuntu |	x86_64 |
+| LLVM flang | 23.1 | Ubuntu | x86_64 |
+| LFortran | 0.71 | Ubuntu | x86_64 |
 
 </center>
 
@@ -181,6 +185,12 @@ Building with ifort/ifx requires to specify the compiler name (gfortran by defau
 ```bash
    fpm build --compiler ifort
 ```
+LFortran needs two flags, for the submodules and for the allocation on assignment. They are also needed to build a project that uses metafor.
+```bash
+   fpm build --compiler lfortran --flag "--separate-compilation --realloc-lhs-arrays"
+```
+With gfortran 13, add `--flag "-ffree-line-length-none"`.
+
 Alternatively, the compiler can be set using fpm environment variables.
 ```bash
    set FPM_FC=ifort

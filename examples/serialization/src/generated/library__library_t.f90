@@ -59,11 +59,11 @@ contains
             case (2)
                 v%scalar => x%visitors
             case (3)
-                v%r1 => x%books
+                v%r1(lbound(x%books, 1):) => x%books
             case (4)
                 if (allocated(x%director)) v%scalar => x%director
             case (5)
-                if (allocated(x%staff)) v%r1 => x%staff
+                if (allocated(x%staff)) v%r1(lbound(x%staff, 1):) => x%staff
             end select
         end select
     end function get_field
@@ -82,7 +82,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (character(len=*, kind=kind(x%name)))
+                    type is (character(len=*))
                         x%name = value
                         stat = META_OK
                     end select

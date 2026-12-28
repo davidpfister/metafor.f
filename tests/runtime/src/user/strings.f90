@@ -69,8 +69,17 @@ contains
         class(strings_t), intent(in) :: self
         character(:), pointer        :: res(:)
 
-        res => self%deferred_ptr
+        ! gfortran 16 loses the length of the elements with
+        ! res => self%deferred_ptr
+        call point(self%deferred_ptr, res)
     end function
+
+    subroutine point(list, res)
+        character(:), pointer, intent(in)  :: list(:)
+        character(:), pointer, intent(out) :: res(:)
+
+        res => list
+    end subroutine
 
     !> A scalar pointer: null when the pointer component is.
     function first(self) result(res)

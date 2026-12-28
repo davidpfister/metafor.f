@@ -38,7 +38,8 @@ console(metafor_cli)
         use metafor_parser, only: parse_file, &
                 spec_only
         use metafor_model, only: model_t, &
-                name_t
+                name_t, &
+                append_name
         use metafor_model_builder, only: build_file, &
                 resolve_model
         use metafor_sources, only: path_list_t, &
@@ -81,9 +82,9 @@ console(metafor_cli)
                 i = i + 1
                 select case (arg)
                 case ('--include')
-                    include = [include, name_t(unquoted(args(i)%chars))]
+                    call append_name(include, unquoted(args(i)%chars))
                 case ('--exclude')
-                    exclude = [exclude, name_t(unquoted(args(i)%chars))]
+                    call append_name(exclude, unquoted(args(i)%chars))
                 case default
                     outdir = unquoted(args(i)%chars)
                 end select

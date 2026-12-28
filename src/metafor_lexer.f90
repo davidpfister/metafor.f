@@ -507,8 +507,16 @@ contains
                     else if (src(i:i) == '&' .and. rest_blank(src, i + 1, strict=.true.)) then
                         call continue_line(src, i, line, line_start, .true.)
                     else
-                        buf = buf // src(i:i)
+                        ! Up to the next character that may end the literal:
+                        ! appended one by one, flang (23 at least) takes room
+                        ! for buf on the stack at each one.
+                        start = i
                         i = i + 1
+                        do while (i <= n)
+                            if (src(i:i) == q .or. src(i:i) == '&' .or. src(i:i) == LF) exit
+                            i = i + 1
+                        end do
+                        buf = buf // src(start:i - 1)
                     end if
                 end do
                 if (i > n + 1) exit

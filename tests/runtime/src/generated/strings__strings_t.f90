@@ -8,6 +8,7 @@ submodule (metafor:registry) mf_strings__strings_t
         procedure :: is_type_of
         procedure :: get_field
         procedure :: set_field
+        procedure :: point_element
         procedure :: invoke_binding
         procedure :: evaluate_binding
         procedure :: create_instance
@@ -69,19 +70,19 @@ contains
         type is (mf_t)
             select case (i)
             case (1)
-                if (allocated(x%fixed)) v%r1 => x%fixed
+                if (allocated(x%fixed)) call mf_point_text(v, x%fixed, lbound(x%fixed), obj, i)
             case (2)
-                if (allocated(x%deferred)) v%r1 => x%deferred
+                if (allocated(x%deferred)) call mf_point_text(v, x%deferred, lbound(x%deferred), obj, i)
             case (3)
-                v%r1 => x%static
+                call mf_point_text(v, x%static, lbound(x%static), obj, i)
             case (4)
-                if (associated(x%ptr)) v%r1 => x%ptr
+                if (associated(x%ptr)) call mf_point_text(v, x%ptr, lbound(x%ptr), obj, i)
             case (5)
-                if (associated(x%deferred_ptr)) v%r1 => x%deferred_ptr
+                if (associated(x%deferred_ptr)) call mf_point_text(v, x%deferred_ptr, lbound(x%deferred_ptr), obj, i)
             case (6)
-                if (allocated(x%table)) v%r2 => x%table
+                if (allocated(x%table)) call mf_point_text(v, x%table, lbound(x%table), obj, i)
             case (7)
-                if (allocated(x%grid)) v%r2 => x%grid
+                if (allocated(x%grid)) call mf_point_text(v, x%grid, lbound(x%grid), obj, i)
             case (8)
                 if (allocated(x%joined)) v%scalar => x%joined
             end select
@@ -101,55 +102,33 @@ contains
             case (1)
                 select rank (value)
                 rank (1)
-                    select type (value)
-                    type is (character(len=*, kind=kind(x%fixed)))
-                        call mf_s_fixed(x, value)
-                        stat = META_OK
-                    end select
+                    call mf_s_fixed(x, value, stat)
                 end select
             case (2)
                 select rank (value)
                 rank (1)
-                    select type (value)
-                    type is (character(len=*, kind=kind(x%deferred)))
-                        call mf_s_deferred(x, value)
-                        stat = META_OK
-                    end select
+                    call mf_s_deferred(x, value, stat)
                 end select
             case (3)
                 select rank (value)
                 rank (1)
-                    select type (value)
-                    type is (character(len=*, kind=kind(x%static)))
-                        if (all(shape(value) == shape(x%static))) then
-                            call mf_s_static(x, value)
-                            stat = META_OK
-                        end if
-                    end select
+                    call mf_s_static(x, value, stat)
                 end select
             case (6)
                 select rank (value)
                 rank (2)
-                    select type (value)
-                    type is (character(len=*, kind=kind(x%table)))
-                        call mf_s_table(x, value)
-                        stat = META_OK
-                    end select
+                    call mf_s_table(x, value, stat)
                 end select
             case (7)
                 select rank (value)
                 rank (2)
-                    select type (value)
-                    type is (character(len=*, kind=kind(x%grid)))
-                        call mf_s_grid(x, value)
-                        stat = META_OK
-                    end select
+                    call mf_s_grid(x, value, stat)
                 end select
             case (8)
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (character(len=*, kind=kind(x%joined)))
+                    type is (character(len=*))
                         x%joined = value
                         stat = META_OK
                     end select
@@ -159,61 +138,139 @@ contains
     end subroutine set_field
 
     ! Component fixed.
-    subroutine mf_s_fixed(x, value)
+    subroutine mf_s_fixed(x, value, stat)
         type(mf_t), intent(inout) :: x
-        character(len=*, kind=kind(x%fixed)), intent(in) :: value(:)
-        character(len=len(value), kind=kind(x%fixed)), allocatable :: t(:)
-        allocate (t, source=value)
-        x%fixed = t
+        class(*), intent(in) :: value(:)
+        integer, intent(inout) :: stat
+        select type (value)
+        type is (character(len=*))
+            call copy(value)
+            stat = META_OK
+        end select
+    contains
+        subroutine copy(value)
+            character(len=*), intent(in) :: value(:)
+            character(len=len(value)), allocatable :: t(:)
+            allocate (t, source=value)
+            x%fixed = t
+        end subroutine copy
     end subroutine mf_s_fixed
 
     ! Component deferred.
-    subroutine mf_s_deferred(x, value)
+    subroutine mf_s_deferred(x, value, stat)
         type(mf_t), intent(inout) :: x
-        character(len=*, kind=kind(x%deferred)), intent(in) :: value(:)
-        character(len=len(value), kind=kind(x%deferred)), allocatable :: t(:)
-        integer :: i1
-        allocate (t, source=value)
-        if (allocated(x%deferred)) deallocate (x%deferred)
-        allocate (character(len=len(t), kind=kind(t)) :: x%deferred(size(t, 1)))
-        do i1 = 1, size(t, 1)
-            x%deferred(i1) = t(i1)
-        end do
+        class(*), intent(in) :: value(:)
+        integer, intent(inout) :: stat
+        select type (value)
+        type is (character(len=*))
+            call copy(value)
+            stat = META_OK
+        end select
+    contains
+        subroutine copy(value)
+            character(len=*), intent(in) :: value(:)
+            character(len=len(value)), allocatable :: t(:)
+            integer :: i1
+            allocate (t, source=value)
+            if (allocated(x%deferred)) deallocate (x%deferred)
+            allocate (character(len=len(t), kind=kind(t)) :: x%deferred(size(t, 1)))
+            do i1 = 1, size(t, 1)
+                x%deferred(i1) = t(i1)
+            end do
+        end subroutine copy
     end subroutine mf_s_deferred
 
     ! Component static.
-    subroutine mf_s_static(x, value)
+    subroutine mf_s_static(x, value, stat)
         type(mf_t), intent(inout) :: x
-        character(len=*, kind=kind(x%static)), intent(in) :: value(:)
-        character(len=len(value), kind=kind(x%static)), allocatable :: t(:)
-        allocate (t, source=value)
-        x%static = t
+        class(*), intent(in) :: value(:)
+        integer, intent(inout) :: stat
+        select type (value)
+        type is (character(len=*))
+            if (any(shape(value) /= shape(x%static))) return
+            call copy(value)
+            stat = META_OK
+        end select
+    contains
+        subroutine copy(value)
+            character(len=*), intent(in) :: value(:)
+            character(len=len(value)), allocatable :: t(:)
+            allocate (t, source=value)
+            x%static = t
+        end subroutine copy
     end subroutine mf_s_static
 
     ! Component table.
-    subroutine mf_s_table(x, value)
+    subroutine mf_s_table(x, value, stat)
         type(mf_t), intent(inout) :: x
-        character(len=*, kind=kind(x%table)), intent(in) :: value(:, :)
-        character(len=len(value), kind=kind(x%table)), allocatable :: t(:, :)
-        allocate (t, source=value)
-        x%table = t
+        class(*), intent(in) :: value(:, :)
+        integer, intent(inout) :: stat
+        select type (value)
+        type is (character(len=*))
+            call copy(value)
+            stat = META_OK
+        end select
+    contains
+        subroutine copy(value)
+            character(len=*), intent(in) :: value(:, :)
+            character(len=len(value)), allocatable :: t(:, :)
+            allocate (t, source=value)
+            x%table = t
+        end subroutine copy
     end subroutine mf_s_table
 
     ! Component grid.
-    subroutine mf_s_grid(x, value)
+    subroutine mf_s_grid(x, value, stat)
         type(mf_t), intent(inout) :: x
-        character(len=*, kind=kind(x%grid)), intent(in) :: value(:, :)
-        character(len=len(value), kind=kind(x%grid)), allocatable :: t(:, :)
-        integer :: i1, i2
-        allocate (t, source=value)
-        if (allocated(x%grid)) deallocate (x%grid)
-        allocate (character(len=len(t), kind=kind(t)) :: x%grid(size(t, 1), size(t, 2)))
-        do i2 = 1, size(t, 2)
-            do i1 = 1, size(t, 1)
-                x%grid(i1, i2) = t(i1, i2)
+        class(*), intent(in) :: value(:, :)
+        integer, intent(inout) :: stat
+        select type (value)
+        type is (character(len=*))
+            call copy(value)
+            stat = META_OK
+        end select
+    contains
+        subroutine copy(value)
+            character(len=*), intent(in) :: value(:, :)
+            character(len=len(value)), allocatable :: t(:, :)
+            integer :: i1, i2
+            allocate (t, source=value)
+            if (allocated(x%grid)) deallocate (x%grid)
+            allocate (character(len=len(t), kind=kind(t)) :: x%grid(size(t, 1), size(t, 2)))
+            do i2 = 1, size(t, 2)
+                do i1 = 1, size(t, 1)
+                    x%grid(i1, i2) = t(i1, i2)
+                end do
             end do
-        end do
+        end subroutine copy
     end subroutine mf_s_grid
+
+    subroutine point_element(self, obj, i, at, p)
+        class(descriptor), intent(in) :: self
+        class(*), intent(in), target :: obj
+        integer, intent(in) :: i, at(:)
+        class(*), pointer, intent(out) :: p
+        p => null()
+        select type (x => obj)
+        type is (mf_t)
+            select case (i)
+            case (1)
+                call mf_point_element(x%fixed(at(1)), p)
+            case (2)
+                call mf_point_element(x%deferred(at(1)), p)
+            case (3)
+                call mf_point_element(x%static(at(1)), p)
+            case (4)
+                call mf_point_element(x%ptr(at(1)), p)
+            case (5)
+                call mf_point_element(x%deferred_ptr(at(1)), p)
+            case (6)
+                call mf_point_element(x%table(at(1), at(2)), p)
+            case (7)
+                call mf_point_element(x%grid(at(1), at(2)), p)
+            end select
+        end select
+    end subroutine point_element
 
     subroutine invoke_binding(self, obj, i, args, stat)
         class(descriptor), intent(in) :: self
@@ -319,7 +376,7 @@ contains
             if (args(1)%rank == 1) then
                 select type (a1 => args(1)%r1)
                 type is (character(*))
-                    allocate (res%r1, source=x%twice(a1))
+                    call mf_keep_text(x%twice(a1), res)
                     res%rank = 1
                     stat = META_OK
                     return
@@ -343,7 +400,7 @@ contains
     contains
         subroutine keep1(r)
             character(*), pointer, intent(in) :: r(:)
-            if (associated(r)) allocate (res%r1, source=r)
+            if (associated(r)) call mf_keep_text(r, res)
         end subroutine keep1
     end subroutine mf_b_pointed
 
@@ -362,7 +419,7 @@ contains
     contains
         subroutine keep1(r)
             character(len=:), pointer, intent(in) :: r(:)
-            if (associated(r)) allocate (res%r1, source=r)
+            if (associated(r)) call mf_keep_text(r, res)
         end subroutine keep1
     end subroutine mf_b_pointed_deferred
 
@@ -376,7 +433,7 @@ contains
             block
                 character(len=:), pointer :: r
                 r => x%first()
-                if (associated(r)) allocate (res%scalar, source=r)
+                if (associated(r)) call mf_keep_text(r, res)
             end block
             res%rank = 0
             stat = META_OK
