@@ -51,7 +51,8 @@ submodule (metafor) registry
 
 contains
 
-    module procedure register_types
+    module subroutine register_types(table)
+        type(descriptor_slot), allocatable, intent(out) :: table(:)
         allocate (table(14))
         allocate (table(1)%d, source=mf_make_test_basic_types__simple_type())
         allocate (table(2)%d, source=mf_make_test_basic_types__simple_type2())
@@ -67,6 +68,6 @@ contains
         allocate (table(12)%d, source=mf_make_shapes__circle_t())
         allocate (table(13)%d, source=mf_make_shapes__ring_t())
         allocate (table(14)%d, source=mf_make_strings__strings_t())
-    end procedure register_types
+    end subroutine register_types
 
 end submodule registry

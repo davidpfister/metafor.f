@@ -34,7 +34,7 @@
 !!
 !! 1. Build the model of several files:
 !! @code{.f90}
-!!    type(model_t) :: m
+!!    type(model) :: m
 !!
 !!    spec_only = .true.
 !!    do k = 1, files%n
@@ -83,7 +83,7 @@ contains
     !!
     !! @ingroup group_model_builder
     subroutine build_file(m, root, file)
-        type(model_t), intent(inout) :: m
+        type(model), intent(inout)   :: m
         integer, intent(in)          :: root
         character(*), intent(in)     :: file
         !private
@@ -109,7 +109,7 @@ contains
     ! ------------------------------------------------------------------
 
     subroutine build_unit(m, u, kind, file)
-        type(model_t), intent(inout) :: m
+        type(model), intent(inout)   :: m
         integer, intent(in)          :: u, kind
         character(*), intent(in)     :: file
         !private
@@ -222,7 +222,7 @@ contains
 
     !> A USE statement k of a module or procedure.
     subroutine add_use(m, k, owner_kind, owner)
-        type(model_t), intent(inout) :: m
+        type(model), intent(inout)   :: m
         integer, intent(in)          :: k, owner_kind, owner
         !private
         integer :: us, j, it, ignored
@@ -247,7 +247,7 @@ contains
 
     !> A C enumeration or an enumeration type k.
     subroutine build_enum(m, md, k)
-        type(model_t), intent(inout) :: m
+        type(model), intent(inout)   :: m
         integer, intent(in)          :: md, k
         !private
         integer :: en, j, v, e
@@ -285,7 +285,7 @@ contains
 
     !> A generic interface or GENERIC statement k with its specific names.
     integer function add_generic(m, md, k) result(g)
-        type(model_t), intent(inout) :: m
+        type(model), intent(inout)   :: m
         integer, intent(in)          :: md, k
         !private
         integer :: j, c, ignored
@@ -303,7 +303,7 @@ contains
     end function
 
     subroutine build_type(m, md, td)
-        type(model_t), intent(inout) :: m
+        type(model), intent(inout)   :: m
         integer, intent(in)          :: md, td
         !private
         integer :: t, i, j, k, d, e, ignored
@@ -379,7 +379,7 @@ contains
     end function
 
     subroutine build_binding(m, t, b)
-        type(model_t), intent(inout) :: m
+        type(model), intent(inout)   :: m
         integer, intent(in)          :: t, b
         !private
         integer :: bi, j, ignored
@@ -425,7 +425,7 @@ contains
     !> A procedure (or interface body) f of unit md: its USE statements,
     !> dummy arguments in order, and function result.
     integer function build_proc(m, md, f, is_iface, is_abstract, generic) result(p)
-        type(model_t), intent(inout) :: m
+        type(model), intent(inout)   :: m
         integer, intent(in)          :: md, f
         logical, intent(in)          :: is_iface, is_abstract
         character(*), intent(in)     :: generic
@@ -553,7 +553,7 @@ contains
 
     !> A var for entity e of declaration d.
     integer function make_var(m, d, e, owner_kind, owner, role) result(v)
-        type(model_t), intent(inout) :: m
+        type(model), intent(inout)   :: m
         integer, intent(in)          :: d, e, owner_kind, owner, role
         !private
         integer :: sh
@@ -630,7 +630,7 @@ contains
 
     !> The declared type of N_DECL d.
     subroutine decl_typespec(ts, d)
-        type(typespec_t), intent(inout) :: ts
+        type(typespec), intent(inout)   :: ts
         integer, intent(in)             :: d
         !private
         integer(int64) :: iv
@@ -673,7 +673,7 @@ contains
 
     !> The result type given in the prefix of function f.
     subroutine prefix_typespec(ts, f)
-        type(typespec_t), intent(inout) :: ts
+        type(typespec), intent(inout)   :: ts
         integer, intent(in)             :: f
         !private
         integer :: t
@@ -742,7 +742,7 @@ contains
     !> submodule or program nothing can be reached by USE. Components and
     !> bindings default to PUBLIC unless PRIVATE appears in their type.
     subroutine settle_access(m, md)
-        type(model_t), intent(inout) :: m
+        type(model), intent(inout)   :: m
         integer, intent(in)          :: md
         !private
         integer :: i, j
@@ -806,7 +806,7 @@ contains
     !> The access given to name by a PUBLIC or PRIVATE statement of unit md
     !> (the last one), or ACCESS_DEFAULT.
     integer function listed_access(m, md, name) result(a)
-        type(model_t), intent(in) :: m
+        type(model), intent(in)   :: m
         integer, intent(in)       :: md
         character(*), intent(in)  :: name
         !private
@@ -840,7 +840,7 @@ contains
     !!
     !! @ingroup group_model_builder
     subroutine resolve_model(m)
-        type(model_t), intent(inout) :: m
+        type(model), intent(inout) :: m
         !private
         integer :: i, md, proc, t
 
@@ -875,7 +875,7 @@ contains
     !> @cond
     !> The type a name denotes inside procedure proc (0 for none) of unit md.
     integer function lookup_type(m, md, proc, name) result(t)
-        type(model_t), intent(in) :: m
+        type(model), intent(in)   :: m
         integer, intent(in)       :: md, proc
         character(*), intent(in)  :: name
 
@@ -891,7 +891,7 @@ contains
     !> types, those made accessible by its USE statements, and for a
     !> submodule, those of its host (parent submodule or ancestor module).
     recursive integer function scope_type(m, md, name, depth) result(t)
-        type(model_t), intent(in) :: m
+        type(model), intent(in)   :: m
         integer, intent(in)       :: md, depth
         character(*), intent(in)  :: name
         !private
@@ -916,7 +916,7 @@ contains
 
     !> The type a name denotes through the USE statements uses(first : first+n-1).
     recursive integer function via_uses(m, first, n, name, depth) result(t)
-        type(model_t), intent(in) :: m
+        type(model), intent(in)   :: m
         integer, intent(in)       :: first, n, depth
         character(*), intent(in)  :: name
         !private
@@ -949,7 +949,7 @@ contains
     !> The type named name that module md makes accessible to its users:
     !> one of its public types, or a type it re-exports from a module it uses.
     recursive integer function exported_type(m, md, name, depth) result(t)
-        type(model_t), intent(in) :: m
+        type(model), intent(in)   :: m
         integer, intent(in)       :: md, depth
         character(*), intent(in)  :: name
         !private

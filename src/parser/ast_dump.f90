@@ -54,7 +54,7 @@
 module metafor_ast_dump
     use metafor_base, only: i8
     use metafor_ast
-    use metafor_text_buffer, only: text_buffer_t
+    use metafor_text_buffer, only: text_buffer
     implicit none
     private
     public :: dump_tree, kind_name, base_name
@@ -208,7 +208,7 @@ contains
         integer, intent(in), optional            :: indent
         character(*), intent(in), optional       :: label
         !private
-        type(text_buffer_t) :: buf
+        type(text_buffer) :: buf
         integer :: ind
 
         ind = 0
@@ -223,7 +223,7 @@ contains
 
     recursive subroutine dump_node(id, buf, ind, label)
         integer, intent(in)                :: id
-        type(text_buffer_t), intent(inout) :: buf
+        type(text_buffer), intent(inout)   :: buf
         integer, intent(in)                :: ind
         character(*), intent(in), optional :: label
         !private

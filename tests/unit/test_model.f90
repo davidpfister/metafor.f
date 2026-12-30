@@ -19,7 +19,7 @@ contains
 
     !> The dump of model m (as in the .model golden files).
     function model_text(m) result(text)
-        type(model_t), intent(in) :: m
+        type(model), intent(in) :: m
         character(:), allocatable :: text
 
         text = ''
@@ -28,7 +28,7 @@ contains
 
     !> The component name declared by type t; 0 if none.
     integer function comp(m, t, name) result(v)
-        type(model_t), intent(in) :: m
+        type(model), intent(in)   :: m
         integer, intent(in)       :: t
         character(*), intent(in)  :: name
 
@@ -39,7 +39,7 @@ contains
     end function
 
     integer function module_var(m, md, name) result(v)
-        type(model_t), intent(in) :: m
+        type(model), intent(in)   :: m
         integer, intent(in)       :: md
         character(*), intent(in)  :: name
 
@@ -50,7 +50,7 @@ contains
     end function
 
     integer function dummy(m, proc, name) result(v)
-        type(model_t), intent(in) :: m
+        type(model), intent(in)   :: m
         character(*), intent(in)  :: proc, name
         !private
         integer :: p
@@ -65,7 +65,7 @@ contains
     end function
 
     function joined_vars(m, ids) result(s)
-        type(model_t), intent(in) :: m
+        type(model), intent(in)   :: m
         integer, intent(in)       :: ids(:)
         character(:), allocatable :: s
         !private
@@ -79,7 +79,7 @@ contains
     end function
 
     function joined_types(m, ids) result(s)
-        type(model_t), intent(in) :: m
+        type(model), intent(in)   :: m
         integer, intent(in)       :: ids(:)
         character(:), allocatable :: s
         !private
@@ -94,7 +94,7 @@ contains
 
     !> 'name=procedure ...' for bindings ('final=' for a FINAL statement).
     function joined_bindings(m, ids) result(s)
-        type(model_t), intent(in) :: m
+        type(model), intent(in)   :: m
         integer, intent(in)       :: ids(:)
         character(:), allocatable :: s
         !private
@@ -148,7 +148,7 @@ TESTPROGRAM(test_model)
         logical :: update
         integer :: i
         character(256) :: arg
-        type(model_t) :: m, fm, r
+        type(model) :: m, fm, r
         integer :: shape, circle, ring, point, log, v, base, hidden, dp, origin
         integer, allocatable :: ids(:)
         type(reflect_query) :: q

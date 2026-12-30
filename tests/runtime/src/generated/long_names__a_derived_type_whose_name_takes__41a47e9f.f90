@@ -13,7 +13,8 @@ submodule (metafor:registry) mf_long_names__a_derived_type_whose_name_takes__41a
 
 contains
 
-    module procedure mf_make_long_names__a_derived_type_whose_name_takes__41a47e9f
+    module function mf_make_long_names__a_derived_type_whose_name_takes__41a47e9f() result(d)
+        class(type_descriptor), allocatable :: d
         type(descriptor), allocatable :: x
         allocate (x)
         x%name = 'a_derived_type_whose_name_takes_all_sixty_three_characters_okay'
@@ -26,7 +27,7 @@ contains
         allocate (x%bindings(0))
         x%creatable = .true.
         call move_alloc(x, d)
-    end procedure mf_make_long_names__a_derived_type_whose_name_takes__41a47e9f
+    end function mf_make_long_names__a_derived_type_whose_name_takes__41a47e9f
 
     logical function is_type_of(self, obj)
         class(descriptor), intent(in) :: self
@@ -42,7 +43,7 @@ contains
         class(descriptor), intent(in) :: self
         class(*), intent(in), target :: obj
         integer, intent(in) :: i
-        type(value_t) :: v
+        type(value_ref) :: v
         select type (x => obj)
         type is (mf_t)
             select case (i)
@@ -77,8 +78,8 @@ contains
 
     subroutine create_instance(self, args, res, stat)
         class(descriptor), intent(in) :: self
-        type(argument_t), intent(in) :: args(:)
-        type(result_t), intent(inout) :: res
+        type(argument_ref), intent(in) :: args(:)
+        type(call_result), intent(inout) :: res
         integer, intent(out) :: stat
         stat = META_BAD_ARGUMENTS
         if (size(args) == 0) then

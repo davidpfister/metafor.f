@@ -145,12 +145,12 @@ end do                                ! real(dp) :: center(2) = 0
 ...
 @endcode
 
-`get` returns a `value_t` that **points at** the component, so the object
+`get` returns a `value_ref` that **points at** the component, so the object
 must be a `TARGET`. Read the value with `SELECT TYPE` on the pointer of its
 rank, or turn it into text with `value_text`:
 
 @code{.f90}
-type(value_t) :: v
+type(value_ref) :: v
 
 v = get(c, 'radius')
 select type (r => v%scalar)

@@ -50,7 +50,7 @@
 !!
 !! 1. Generate the reflection code of every public type:
 !! @code{.f90}
-!!    type(name_t), allocatable :: include(:), exclude(:), changed(:)
+!!    type(name_entry), allocatable :: include(:), exclude(:), changed(:)
 !!
 !!    allocate(include(0), exclude(0))
 !!    call generate(m, 'src/generated', include, exclude, .false., changed, stat, msg)
@@ -68,8 +68,8 @@
 !!
 !! 3. Select types by pattern and render one submodule:
 !! @code{.f90}
-!!    include = [name_t('shapes::*'), name_t('geometry')]   ! types of shapes, module geometry
-!!    exclude = [name_t('*::*_impl')]
+!!    include = [name_entry('shapes::*'), name_entry('geometry')]   ! types of shapes, module geometry
+!!    exclude = [name_entry('*::*_impl')]
 !!    ids = reflected_types(m, include, exclude)
 !!    text = render_type(m, ids(1))          ! submodule (metafor:registry) mf_shapes__circle_t
 !!    text = render_registry(m, ids)         ! submodule (metafor) registry
@@ -77,11 +77,11 @@
 module metafor_generator
     use, intrinsic :: iso_fortran_env, only: int64
     use metafor_model
-    use metafor_text_buffer, only: text_buffer_t
+    use metafor_text_buffer, only: text_buffer
     use metafor_fs, only: list_directory, &
             is_directory, &
             join_path, &
-            dir_entry_t, &
+            dir_entry, &
             ENTRY_FILE
     implicit none
     private
@@ -117,7 +117,7 @@ module metafor_generator
             'digits', 'radix', 'max', 'min', 'len', 'int', 'real', 'dble']
 
     !> A name the generated code imports: use module, only: alias => original.
-    type :: import_t
+    type :: import_item
         character(:), allocatable :: module, original, alias
         logical :: intrinsic = .false., is_type = .false.
     end type
@@ -125,7 +125,7 @@ module metafor_generator
     !> A dummy argument as the generated code matches it: guard is the
     !> SELECT TYPE guard ('' for CLASS(*)), rank -1 for assumed rank, local
     !> the type spec of the copy given to an ALLOCATABLE, INTENT(IN) dummy.
-    type :: arg_t
+    type :: dummy_arg
         character(:), allocatable :: guard, local
         integer :: rank = 0, attr = ARG_PLAIN
         logical :: optional = .false.
@@ -135,8 +135,8 @@ module metafor_generator
     !> for a function the rank of its result and, for a pointer result, the
     !> type spec of a local pointer. res_dummy: for a pointer to a character
     !> array, the type spec of a dummy argument that takes it.
-    type :: sig_t
-        type(arg_t), allocatable :: args(:)
+    type :: signature
+        type(dummy_arg), allocatable :: args(:)
         integer :: n_required = 0, res_rank = 0
         character(:), allocatable :: res_pointer, res_dummy
         logical :: res_text = .false.   ! the result is of type character
@@ -145,14 +145,14 @@ module metafor_generator
 
     !> A binding, or the custom constructor of the type (constructor: the
     !> specifics of the generic interface named after the type).
-    type :: gbinding_t
+    type :: binding_plan
         character(:), allocatable :: name
         logical :: is_function = .false., callable = .false., generic = .false., constructor = .false.
         integer :: min_args = 0, max_args = 0
-        type(sig_t), allocatable :: sigs(:)
+        type(signature), allocatable :: sigs(:)
     end type
 
-    type :: gfield_t
+    type :: field_plan
         character(:), allocatable :: name, decl, type_name, type_module, kind, owner, guard
         integer :: rank = 0
         logical :: gettable = .false., allocatable = .false., pointer = .false., polymorphic = .false., &
@@ -160,14 +160,14 @@ module metafor_generator
     end type
 
     !> What the generated submodule of one type contains.
-    type :: plan_t
+    type :: type_plan
         integer :: t = 0
         character(:), allocatable :: id, name, module, parent
         logical :: abstract = .false.
-        type(gfield_t), allocatable :: fields(:)
-        type(gbinding_t), allocatable :: bindings(:)
-        type(gbinding_t), allocatable :: ctor
-        type(import_t), allocatable :: imports(:)
+        type(field_plan), allocatable :: fields(:)
+        type(binding_plan), allocatable :: bindings(:)
+        type(binding_plan), allocatable :: ctor
+        type(import_item), allocatable :: imports(:)
         integer :: n_type_imports = 0
     end type
     !> @endcond
@@ -283,9 +283,9 @@ contains
     !!
     !! @ingroup group_generator
     function reflected_types(m, include, exclude) result(ids)
-        type(model_t), intent(in) :: m
-        type(name_t), intent(in)  :: include(:), exclude(:)
-        integer, allocatable      :: ids(:)
+        type(model), intent(in)      :: m
+        type(name_entry), intent(in) :: include(:), exclude(:)
+        integer, allocatable         :: ids(:)
         !private
         integer :: t, k
         logical :: take
@@ -320,7 +320,7 @@ contains
     !> @cond
     !> Whether type t or one of its ancestors has type parameters.
     logical function has_type_params(m, t) result(yes)
-        type(model_t), intent(in) :: m
+        type(model), intent(in)   :: m
         integer, intent(in)       :: t
         !private
         integer :: k, steps
@@ -342,9 +342,9 @@ contains
     ! ------------------------------------------------------------------
 
     function plan_type(m, t) result(p)
-        type(model_t), intent(in) :: m
+        type(model), intent(in)   :: m
         integer, intent(in)       :: t
-        type(plan_t)              :: p
+        type(type_plan)           :: p
         !private
         integer, allocatable :: comps(:)
         character(:), allocatable :: alias
@@ -371,10 +371,10 @@ contains
     !> type itself, 'mf_1', 'mf_2', ... for other types, 'mf_k_<name>' for
     !> kind constants.
     function add_import(p, module, original, intrinsic, is_type) result(alias)
-        type(plan_t), intent(inout) :: p
-        character(*), intent(in)    :: module, original
-        logical, intent(in)         :: intrinsic, is_type
-        character(:), allocatable   :: alias
+        type(type_plan), intent(inout) :: p
+        character(*), intent(in)       :: module, original
+        logical, intent(in)            :: intrinsic, is_type
+        character(:), allocatable      :: alias
         !private
         integer :: i, k
         character(16) :: buf
@@ -404,7 +404,7 @@ contains
                 alias = 'mf_k_' // original(1:min(len(original), 50)) // '_' // trim(buf)
             end do
         end if
-        p%imports = [p%imports, import_t(module=module, original=original, alias=alias, &
+        p%imports = [p%imports, import_item(module=module, original=original, alias=alias, &
                 intrinsic=intrinsic, is_type=is_type)]
     contains
         logical function alias_taken(a)
@@ -420,10 +420,10 @@ contains
     end function
 
     function plan_field(m, p, v) result(f)
-        type(model_t), intent(in)   :: m
-        type(plan_t), intent(inout) :: p
-        integer, intent(in)         :: v
-        type(gfield_t)              :: f
+        type(model), intent(in)        :: m
+        type(type_plan), intent(inout) :: p
+        integer, intent(in)            :: v
+        type(field_plan)               :: f
         !private
         character(:), allocatable :: alias
 
@@ -475,8 +475,8 @@ contains
     !> 'integer', 'real', 'complex', 'logical', 'character', the name of a
     !> derived type ('*' for TYPE(*) and CLASS(*)), 'procedure'.
     function type_word(m, ts) result(s)
-        type(model_t), intent(in)    :: m
-        type(typespec_t), intent(in) :: ts
+        type(model), intent(in)      :: m
+        type(typespec), intent(in)   :: ts
         character(:), allocatable    :: s
 
         select case (ts%base)
@@ -496,8 +496,8 @@ contains
     !> Whether the generated code can name the derived type of ts: a public
     !> type of a module, without type parameters.
     logical function importable_type(m, ts) result(yes)
-        type(model_t), intent(in)    :: m
-        type(typespec_t), intent(in) :: ts
+        type(model), intent(in)      :: m
+        type(typespec), intent(in)   :: ts
 
         yes = .false.
         if (ts%type_ref <= 0 .or. ts%params /= '') return
@@ -508,12 +508,12 @@ contains
     !> The listed bindings of p's type: its public specific bindings and
     !> public generic bindings (one entry per generic name).
     subroutine plan_bindings(m, p)
-        type(model_t), intent(in)   :: m
-        type(plan_t), intent(inout) :: p
+        type(model), intent(in)        :: m
+        type(type_plan), intent(inout) :: p
         !private
         integer, allocatable :: ids(:)
-        type(gbinding_t) :: gb
-        type(sig_t) :: sig
+        type(binding_plan) :: gb
+        type(signature) :: sig
         logical :: is_function
         integer :: i, j, k, target, found
 
@@ -525,7 +525,7 @@ contains
                 case (BINDING_SPECIFIC)
                     ! The name is set apart: gfortran 13 loses it when a deferred-length
                     ! component is given to the structure constructor.
-                    gb = gbinding_t(name='')
+                    gb = binding_plan(name='')
                     gb%name = b%name
                     call plan_specific(m, p, ids(i), sig, gb%is_function)
                     gb%sigs = [sig]
@@ -539,7 +539,7 @@ contains
                         if (p%bindings(k)%generic .and. p%bindings(k)%name == b%name) found = k
                     end do
                     if (found == 0) then
-                        gb = gbinding_t(name='', generic=.true.)
+                        gb = binding_plan(name='', generic=.true.)
                         gb%name = b%name
                         allocate(gb%sigs(0))
                         p%bindings = [p%bindings, gb]
@@ -560,7 +560,7 @@ contains
 
     !> The specific binding named name among ids (any access); 0 if none.
     integer function specific_named(m, ids, name) result(b)
-        type(model_t), intent(in) :: m
+        type(model), intent(in)   :: m
         integer, intent(in)       :: ids(:)
         character(*), intent(in)  :: name
         !private
@@ -575,8 +575,8 @@ contains
     !> A generic binding is callable through its specifics that are (all of
     !> the same kind); counts are over those, or over all if none is.
     subroutine settle_generic(gb, abstract)
-        type(gbinding_t), intent(inout) :: gb
-        logical, intent(in)             :: abstract
+        type(binding_plan), intent(inout) :: gb
+        logical, intent(in)               :: abstract
         !private
         integer :: k
         logical :: any_ok
@@ -601,10 +601,10 @@ contains
     !> of the type. The generated code calls the generic through the alias
     !> of the type (a USE rename covers both).
     subroutine plan_constructor(m, p)
-        type(model_t), intent(in)   :: m
-        type(plan_t), intent(inout) :: p
+        type(model), intent(in)        :: m
+        type(type_plan), intent(inout) :: p
         !private
-        type(sig_t) :: sig
+        type(signature) :: sig
         logical :: is_function
         integer :: md, k, j, pr, res
 
@@ -640,11 +640,11 @@ contains
     !> The signature of specific binding b (its procedure, or its interface
     !> when deferred): sig%ok when the generated code can call it.
     subroutine plan_specific(m, p, b, sig, is_function)
-        type(model_t), intent(in)   :: m
-        type(plan_t), intent(inout) :: p
-        integer, intent(in)         :: b
-        type(sig_t), intent(out)    :: sig
-        logical, intent(out)        :: is_function
+        type(model), intent(in)        :: m
+        type(type_plan), intent(inout) :: p
+        integer, intent(in)            :: b
+        type(signature), intent(out)   :: sig
+        logical, intent(out)           :: is_function
         !private
         character(:), allocatable :: pname, pass
         integer :: md, pr
@@ -671,16 +671,16 @@ contains
     !> The signature of procedure pr, without its dummy named pass ('' for
     !> none): sig%ok when the generated code can call it.
     subroutine plan_proc(m, p, pr, pass, sig, is_function)
-        type(model_t), intent(in)   :: m
-        type(plan_t), intent(inout) :: p
-        integer, intent(in)         :: pr
-        character(*), intent(in)    :: pass
-        type(sig_t), intent(out)    :: sig
-        logical, intent(out)        :: is_function
+        type(model), intent(in)        :: m
+        type(type_plan), intent(inout) :: p
+        integer, intent(in)            :: pr
+        character(*), intent(in)       :: pass
+        type(signature), intent(out)   :: sig
+        logical, intent(out)           :: is_function
         !private
         integer :: i, n, res
         logical :: ok
-        type(arg_t) :: arg
+        type(dummy_arg) :: arg
 
         allocate(sig%args(0))
         sig%res_pointer = ''
@@ -720,11 +720,11 @@ contains
     !> How the generated code matches dummy v of procedure pr; ok false when
     !> it cannot.
     subroutine plan_arg(m, p, pr, v, arg, ok)
-        type(model_t), intent(in)   :: m
-        type(plan_t), intent(inout) :: p
-        integer, intent(in)         :: pr, v
-        type(arg_t), intent(out)    :: arg
-        logical, intent(out)        :: ok
+        type(model), intent(in)        :: m
+        type(type_plan), intent(inout) :: p
+        integer, intent(in)            :: pr, v
+        type(dummy_arg), intent(out)   :: arg
+        logical, intent(out)           :: ok
         !private
         character(:), allocatable :: spec
         logical :: pointer, alloc
@@ -794,13 +794,13 @@ contains
     !> ('character(*)', 'character(len=*, kind=k)') when guard, deferred
     !> ('character(len=:)') otherwise.
     function intrinsic_spec(m, p, pr, ts, guard, ok) result(s)
-        type(model_t), intent(in)    :: m
-        type(plan_t), intent(inout)  :: p
-        integer, intent(in)          :: pr
-        type(typespec_t), intent(in) :: ts
-        logical, intent(in)          :: guard
-        logical, intent(out)         :: ok
-        character(:), allocatable    :: s
+        type(model), intent(in)        :: m
+        type(type_plan), intent(inout) :: p
+        integer, intent(in)            :: pr
+        type(typespec), intent(in)     :: ts
+        logical, intent(in)            :: guard
+        logical, intent(out)           :: ok
+        character(:), allocatable      :: s
         !private
         character(:), allocatable :: k
 
@@ -829,12 +829,12 @@ contains
     !> as intrinsic_spec (deferred length), 'type(mf_1)', 'class(mf_1)',
     !> 'class(*)'.
     function local_spec(m, p, pr, ts, ok) result(s)
-        type(model_t), intent(in)    :: m
-        type(plan_t), intent(inout)  :: p
-        integer, intent(in)          :: pr
-        type(typespec_t), intent(in) :: ts
-        logical, intent(out)         :: ok
-        character(:), allocatable    :: s
+        type(model), intent(in)        :: m
+        type(type_plan), intent(inout) :: p
+        integer, intent(in)            :: pr
+        type(typespec), intent(in)     :: ts
+        logical, intent(out)           :: ok
+        character(:), allocatable      :: s
         !private
         character(:), allocatable :: alias
 
@@ -867,12 +867,12 @@ contains
     !> alias in the generated code (added to the imports); ok false when a
     !> name cannot be imported.
     function named_expr(m, p, pr, text, ok) result(s)
-        type(model_t), intent(in)   :: m
-        type(plan_t), intent(inout) :: p
-        integer, intent(in)         :: pr
-        character(*), intent(in)    :: text
-        logical, intent(out)        :: ok
-        character(:), allocatable   :: s
+        type(model), intent(in)        :: m
+        type(type_plan), intent(inout) :: p
+        integer, intent(in)            :: pr
+        character(*), intent(in)       :: text
+        logical, intent(out)           :: ok
+        character(:), allocatable      :: s
         !private
         character(:), allocatable :: name, module, original
         integer :: i, j, n
@@ -954,7 +954,7 @@ contains
     !> from: the module that declares it (where it must be public), or the
     !> intrinsic or unknown module it is used from, and its name there.
     subroutine resolve_constant(m, md, pr, name, module, original, intrinsic, ok)
-        type(model_t), intent(in)              :: m
+        type(model), intent(in)                :: m
         integer, intent(in)                    :: md, pr
         character(*), intent(in)               :: name
         character(:), allocatable, intent(out) :: module, original
@@ -985,7 +985,7 @@ contains
     !> The variable named name declared in the specification part of unit
     !> md; 0 if none.
     integer function local_var(m, md, name) result(v)
-        type(model_t), intent(in) :: m
+        type(model), intent(in)   :: m
         integer, intent(in)       :: md
         character(*), intent(in)  :: name
         !private
@@ -1004,7 +1004,7 @@ contains
     !> ONLY items and renames first, then modules used without ONLY (modules
     !> of the model, then intrinsic and unknown ones).
     recursive subroutine via_uses(m, first, n, name, depth, module, original, intrinsic, ok)
-        type(model_t), intent(in)                :: m
+        type(model), intent(in)                  :: m
         integer, intent(in)                      :: first, n, depth
         character(*), intent(in)                 :: name
         character(:), allocatable, intent(inout) :: module, original
@@ -1056,7 +1056,7 @@ contains
 
     !> The origin of name as module md makes it accessible to its users.
     recursive subroutine exported_constant(m, md, name, depth, module, original, intrinsic, ok)
-        type(model_t), intent(in)                :: m
+        type(model), intent(in)                  :: m
         integer, intent(in)                      :: md, depth
         character(*), intent(in)                 :: name
         character(:), allocatable, intent(inout) :: module, original
@@ -1084,7 +1084,7 @@ contains
     !> The accessibility of a name in module md given by its PUBLIC and
     !> PRIVATE statements, or its default.
     integer function access_in(m, md, name) result(a)
-        type(model_t), intent(in) :: m
+        type(model), intent(in)   :: m
         integer, intent(in)       :: md
         character(*), intent(in)  :: name
         !private
@@ -1100,7 +1100,7 @@ contains
     !> The procedure (or interface body) named name in the scope of unit md:
     !> declared there, or made accessible by its USE statements.
     recursive integer function find_proc(m, md, name, depth) result(pr)
-        type(model_t), intent(in) :: m
+        type(model), intent(in)   :: m
         integer, intent(in)       :: md, depth
         character(*), intent(in)  :: name
         !private
@@ -1155,12 +1155,12 @@ contains
     !!
     !! @ingroup group_generator
     function render_type(m, t) result(text)
-        type(model_t), intent(in) :: m
+        type(model), intent(in)   :: m
         integer, intent(in)       :: t
         character(:), allocatable :: text
         !private
-        type(plan_t) :: p
-        type(text_buffer_t) :: b
+        type(type_plan) :: p
+        type(text_buffer) :: b
 
         p = plan_type(m, t)
         call emit_type(p, b)
@@ -1182,11 +1182,11 @@ contains
     !!
     !! @ingroup group_generator
     function render_registry(m, ids) result(text)
-        type(model_t), intent(in) :: m
+        type(model), intent(in)   :: m
         integer, intent(in)       :: ids(:)
         character(:), allocatable :: text
         !private
-        type(text_buffer_t) :: b
+        type(text_buffer) :: b
         character(:), allocatable :: id
         character(16) :: buf
         integer :: k
@@ -1207,7 +1207,11 @@ contains
             call b%put('    end interface' // NL // NL)
         end if
         call b%put('contains' // NL // NL)
-        call b%put('    module procedure register_types' // NL)
+        ! The full form (MODULE SUBROUTINE with its arguments) rather than MODULE
+        ! PROCEDURE: the source browser of Intel Fortran in Visual Studio crashes on
+        ! separate module procedure bodies.
+        call b%put('    module subroutine register_types(table)' // NL)
+        call b%put('        type(descriptor_slot), allocatable, intent(out) :: table(:)' // NL)
         write(buf, '(i0)') size(ids)
         call b%put('        allocate (table(' // trim(buf) // '))' // NL)
         do k = 1, size(ids)
@@ -1215,7 +1219,7 @@ contains
             write(buf, '(i0)') k
             call b%put('        allocate (table(' // trim(buf) // ')%d, source=mf_make_' // id // '())' // NL)
         end do
-        call b%put('    end procedure register_types' // NL // NL)
+        call b%put('    end subroutine register_types' // NL // NL)
         call b%put('end submodule registry' // NL)
         text = ''
         call b%append_to(text)
@@ -1223,8 +1227,8 @@ contains
 
     !> @cond
     subroutine emit_type(p, b)
-        type(plan_t), intent(in)           :: p
-        type(text_buffer_t), intent(inout) :: b
+        type(type_plan), intent(in)        :: p
+        type(text_buffer), intent(inout)   :: b
         !private
         logical :: concrete, gettable, settable, texts, has_subs, has_funs
         integer :: k
@@ -1297,8 +1301,8 @@ contains
     !> USE statements of the imports, one per module (in the order of their
     !> first import), with renames only.
     subroutine emit_uses(p, b)
-        type(plan_t), intent(in)           :: p
-        type(text_buffer_t), intent(inout) :: b
+        type(type_plan), intent(in)        :: p
+        type(text_buffer), intent(inout)   :: b
         !private
         logical :: done(size(p%imports))
         character(:), allocatable :: head, line, item
@@ -1333,14 +1337,16 @@ contains
     end subroutine
 
     subroutine emit_make(p, b)
-        type(plan_t), intent(in)           :: p
-        type(text_buffer_t), intent(inout) :: b
+        type(type_plan), intent(in)        :: p
+        type(text_buffer), intent(inout)   :: b
         !private
         character(:), allocatable :: flags
         character(16) :: buf
         integer :: k
 
-        call b%put('    module procedure mf_make_' // p%id // NL)
+        ! MODULE FUNCTION rather than MODULE PROCEDURE: see render_registry.
+        call b%put('    module function mf_make_' // p%id // '() result(d)' // NL)
+        call b%put('        class(type_descriptor), allocatable :: d' // NL)
         call b%put('        type(descriptor), allocatable :: x' // NL)
         call b%put('        allocate (x)' // NL)
         call b%put('        x%name = ' // lit(p%name, 20) // NL)
@@ -1398,7 +1404,7 @@ contains
                     logical_text(p%ctor%callable) // ', .true., ' // trim(buf) // ')' // NL)
         end if
         call b%put('        call move_alloc(x, d)' // NL)
-        call b%put('    end procedure mf_make_' // p%id // NL)
+        call b%put('    end function mf_make_' // p%id // NL)
     contains
         subroutine add_flag(name)
             character(*), intent(in) :: name
@@ -1412,8 +1418,8 @@ contains
     end subroutine
 
     subroutine emit_is_type_of(p, b)
-        type(plan_t), intent(in)           :: p
-        type(text_buffer_t), intent(inout) :: b
+        type(type_plan), intent(in)        :: p
+        type(text_buffer), intent(inout)   :: b
 
         call b%put(NL // '    logical function is_type_of(self, obj)' // NL)
         call b%put('        class(descriptor), intent(in) :: self' // NL)
@@ -1431,8 +1437,8 @@ contains
     end subroutine
 
     subroutine emit_get_field(p, b)
-        type(plan_t), intent(in)           :: p
-        type(text_buffer_t), intent(inout) :: b
+        type(type_plan), intent(in)        :: p
+        type(text_buffer), intent(inout)   :: b
         !private
         character(:), allocatable :: target
         integer :: k
@@ -1441,7 +1447,7 @@ contains
         call b%put('        class(descriptor), intent(in) :: self' // NL)
         call b%put('        class(*), intent(in), target :: obj' // NL)
         call b%put('        integer, intent(in) :: i' // NL)
-        call b%put('        type(value_t) :: v' // NL)
+        call b%put('        type(value_ref) :: v' // NL)
         call b%put('        select type (x => obj)' // NL)
         call b%put('        type is (mf_t)' // NL)
         call b%put('            select case (i)' // NL)
@@ -1470,7 +1476,7 @@ contains
 
     !> Whether f is a character array that get can point at.
     logical function is_text_array(f) result(yes)
-        type(gfield_t), intent(in) :: f
+        type(field_plan), intent(in) :: f
 
         yes = f%gettable .and. f%rank > 0 .and. f%type_name == 'character'
     end function
@@ -1478,8 +1484,8 @@ contains
     !> point_element: points at an element of a character array component,
     !! whose subscripts are within its bounds (see mf_point_text).
     subroutine emit_point_element(p, b)
-        type(plan_t), intent(in)           :: p
-        type(text_buffer_t), intent(inout) :: b
+        type(type_plan), intent(in)        :: p
+        type(text_buffer), intent(inout)   :: b
         !private
         character(:), allocatable :: subscripts
         integer :: j, k
@@ -1511,8 +1517,8 @@ contains
     !! '(lbound(x%f, 1):, ...)'. They are the default ones, but flang (23 at
     !! least) starts a CLASS(*) pointer from 1.
     function lower_bounds(f) result(s)
-        type(gfield_t), intent(in) :: f
-        character(:), allocatable  :: s
+        type(field_plan), intent(in) :: f
+        character(:), allocatable    :: s
         !private
         integer :: j
 
@@ -1526,8 +1532,8 @@ contains
     end function
 
     subroutine emit_set_field(p, b)
-        type(plan_t), intent(in)           :: p
-        type(text_buffer_t), intent(inout) :: b
+        type(type_plan), intent(in)        :: p
+        type(text_buffer), intent(inout)   :: b
         !private
         character(:), allocatable :: ind
         integer :: k
@@ -1578,7 +1584,7 @@ contains
     !> The procedure setting a character array component f, called by set_field.
     !! It works around two bugs of gfortran (13 and 14 at least):
     !!  - selected from a CLASS(*) array that was itself passed as CLASS(*), such
-    !!    as the pointer of a value_t, the elements of value all read as the
+    !!    as the pointer of a value_ref, the elements of value all read as the
     !!    first one. They are right in a dummy argument of type character.
     !!  - an array of deferred length loses the length of its elements in
     !!    intrinsic assignment, with SOURCE= and with MOVE_ALLOC. It is
@@ -1587,9 +1593,9 @@ contains
     !! of assumed shape, not where its rank was just selected.
     !! The value is copied first, since it may be the component itself.
     subroutine emit_character_setter(f, hname, b)
-        type(gfield_t), intent(in)         :: f
+        type(field_plan), intent(in)       :: f
         character(*), intent(in)           :: hname
-        type(text_buffer_t), intent(inout) :: b
+        type(text_buffer), intent(inout)   :: b
         !private
         character(:), allocatable :: x, dims_f, extents, subscripts, ind, kind_spec
         integer :: j
@@ -1649,8 +1655,8 @@ contains
     !> invoke_binding (subroutines) or evaluate_binding (functions): a case
     !> per callable binding, calling its procedure mf_b_<binding>.
     subroutine emit_dispatch(p, b, functions)
-        type(plan_t), intent(in)           :: p
-        type(text_buffer_t), intent(inout) :: b
+        type(type_plan), intent(in)        :: p
+        type(text_buffer), intent(inout)   :: b
         logical, intent(in)                :: functions
         !private
         integer :: k
@@ -1663,8 +1669,8 @@ contains
         call b%put('        class(descriptor), intent(in) :: self' // NL)
         call b%put('        class(*), intent(inout), target :: obj' // NL)
         call b%put('        integer, intent(in) :: i' // NL)
-        call b%put('        type(argument_t), intent(in) :: args(:)' // NL)
-        if (functions) call b%put('        type(result_t), intent(inout) :: res' // NL)
+        call b%put('        type(argument_ref), intent(in) :: args(:)' // NL)
+        if (functions) call b%put('        type(call_result), intent(inout) :: res' // NL)
         call b%put('        integer, intent(out) :: stat' // NL)
         call b%put('        stat = META_NOT_CALLABLE' // NL)
         call b%put('        select type (x => obj)' // NL)
@@ -1695,8 +1701,8 @@ contains
     !> matches the arguments, else, without arguments, a default-initialized
     !> object.
     subroutine emit_create(p, b)
-        type(plan_t), intent(in)           :: p
-        type(text_buffer_t), intent(inout) :: b
+        type(type_plan), intent(in)        :: p
+        type(text_buffer), intent(inout)   :: b
         !private
         logical :: ctor
 
@@ -1704,8 +1710,8 @@ contains
         if (allocated(p%ctor)) ctor = p%ctor%callable
         call b%put(NL // '    subroutine create_instance(self, args, res, stat)' // NL)
         call b%put('        class(descriptor), intent(in) :: self' // NL)
-        call b%put('        type(argument_t), intent(in) :: args(:)' // NL)
-        call b%put('        type(result_t), intent(inout) :: res' // NL)
+        call b%put('        type(argument_ref), intent(in) :: args(:)' // NL)
+        call b%put('        type(call_result), intent(inout) :: res' // NL)
         call b%put('        integer, intent(out) :: stat' // NL)
         call b%put('        stat = META_BAD_ARGUMENTS' // NL)
         if (ctor) then
@@ -1722,9 +1728,9 @@ contains
 
     !> 'mf_s_<field>', or 'mf_s<k>' when that would pass 63 characters.
     function setter_name(p, k) result(s)
-        type(plan_t), intent(in)  :: p
-        integer, intent(in)       :: k
-        character(:), allocatable :: s
+        type(type_plan), intent(in) :: p
+        integer, intent(in)         :: k
+        character(:), allocatable   :: s
 
         s = 'mf_s_' // p%fields(k)%name
         if (len(s) > 63) s = 'mf_s' // itoa(k)
@@ -1732,9 +1738,9 @@ contains
 
     !> 'mf_b_<binding>', or 'mf_b<k>' when that would pass 63 characters.
     function helper_name(p, k) result(s)
-        type(plan_t), intent(in)  :: p
-        integer, intent(in)       :: k
-        character(:), allocatable :: s
+        type(type_plan), intent(in) :: p
+        integer, intent(in)         :: k
+        character(:), allocatable   :: s
 
         s = 'mf_b_' // p%bindings(k)%name
         if (len(s) > 63) s = 'mf_b' // itoa(k)
@@ -1747,9 +1753,9 @@ contains
     !> resolves a generic one). A function result goes to the component of
     !> res of its rank.
     subroutine emit_binding(g, hname, b)
-        type(gbinding_t), intent(in)       :: g
+        type(binding_plan), intent(in)     :: g
         character(*), intent(in)           :: hname
-        type(text_buffer_t), intent(inout) :: b
+        type(text_buffer), intent(inout)   :: b
         !private
         character(:), allocatable :: ranks
         integer :: s, n, j
@@ -1772,9 +1778,9 @@ contains
             call b%put('    subroutine ' // hname // '(x, args, stat)' // NL)
         end if
         if (.not. g%constructor) call b%put('        type(mf_t), intent(inout) :: x' // NL)
-        call b%put('        type(argument_t), intent(in) :: args(:)' // NL)
+        call b%put('        type(argument_ref), intent(in) :: args(:)' // NL)
         call b%put('        integer, intent(inout) :: stat' // NL)
-        if (g%is_function) call b%put('        type(result_t), intent(inout) :: res' // NL)
+        if (g%is_function) call b%put('        type(call_result), intent(inout) :: res' // NL)
         do s = 1, size(g%sigs)
             if (.not. g%sigs(s)%ok) cycle
             do n = g%sigs(s)%n_required, size(g%sigs(s)%args)
@@ -1804,8 +1810,8 @@ contains
     !! by a local pointer of deferred length instead, the target of a
     !! function result loses its length in gfortran (13 and 14 at least).
     subroutine emit_keepers(g, b)
-        type(gbinding_t), intent(in)       :: g
-        type(text_buffer_t), intent(inout) :: b
+        type(binding_plan), intent(in)     :: g
+        type(text_buffer), intent(inout)   :: b
         !private
         character(:), allocatable :: name
         integer :: s
@@ -1829,8 +1835,8 @@ contains
     !> The first specific of g whose pointer result has the type and rank of
     !! that of sig: they share an internal procedure.
     integer function keeper(g, sig) result(s)
-        type(gbinding_t), intent(in) :: g
-        type(sig_t), intent(in)      :: sig
+        type(binding_plan), intent(in) :: g
+        type(signature), intent(in)    :: sig
 
         do s = 1, size(g%sigs)
             if (.not. g%sigs(s)%ok) cycle
@@ -1841,11 +1847,11 @@ contains
     !> The nested matching of arguments j..n of sig; names: the actual
     !> arguments matched so far.
     recursive subroutine emit_nest(g, sig, n, j, names, ind, b)
-        type(gbinding_t), intent(in)       :: g
-        type(sig_t), intent(in)            :: sig
+        type(binding_plan), intent(in)     :: g
+        type(signature), intent(in)        :: sig
         integer, intent(in)                :: n, j
         character(*), intent(in)           :: names(:), ind
-        type(text_buffer_t), intent(inout) :: b
+        type(text_buffer), intent(inout)   :: b
         !private
         integer :: r
 
@@ -1866,11 +1872,11 @@ contains
     end subroutine
 
     recursive subroutine emit_one_rank(g, sig, n, j, names, r, ind, b)
-        type(gbinding_t), intent(in)       :: g
-        type(sig_t), intent(in)            :: sig
+        type(binding_plan), intent(in)     :: g
+        type(signature), intent(in)        :: sig
         integer, intent(in)                :: n, j, r
         character(*), intent(in)           :: names(:), ind
-        type(text_buffer_t), intent(inout) :: b
+        type(text_buffer), intent(inout)   :: b
         !private
         character(:), allocatable :: a, ptr
         character(4) :: t
@@ -1925,10 +1931,10 @@ contains
     end subroutine
 
     subroutine emit_call(g, sig, names, ind, b)
-        type(gbinding_t), intent(in)       :: g
-        type(sig_t), intent(in)            :: sig
+        type(binding_plan), intent(in)     :: g
+        type(signature), intent(in)        :: sig
         character(*), intent(in)           :: names(:), ind
-        type(text_buffer_t), intent(inout) :: b
+        type(text_buffer), intent(inout)   :: b
         !private
         character(:), allocatable :: ref, comp
         integer :: k
@@ -2009,17 +2015,17 @@ contains
     !!
     !! @ingroup group_generator
     subroutine generate(m, outdir, include, exclude, check, changed, stat, msg)
-        type(model_t), intent(in)              :: m
-        character(*), intent(in)               :: outdir
-        type(name_t), intent(in)               :: include(:), exclude(:)
-        logical, intent(in)                    :: check
-        type(name_t), allocatable, intent(out) :: changed(:)
-        integer, intent(out)                   :: stat
-        character(:), allocatable, intent(out) :: msg
+        type(model), intent(in)                    :: m
+        character(*), intent(in)                   :: outdir
+        type(name_entry), intent(in)               :: include(:), exclude(:)
+        logical, intent(in)                        :: check
+        type(name_entry), allocatable, intent(out) :: changed(:)
+        integer, intent(out)                       :: stat
+        character(:), allocatable, intent(out)     :: msg
         !private
         integer, allocatable :: ids(:)
-        type(name_t), allocatable :: produced(:)
-        type(dir_entry_t), allocatable :: entries(:)
+        type(name_entry), allocatable :: produced(:)
+        type(dir_entry), allocatable :: entries(:)
         character(:), allocatable :: path
         integer :: k, st
 
@@ -2077,7 +2083,7 @@ contains
 
     !> @cond
     logical function any_name(list, s)
-        type(name_t), intent(in) :: list(:)
+        type(name_entry), intent(in) :: list(:)
         character(*), intent(in) :: s
         !private
         integer :: k

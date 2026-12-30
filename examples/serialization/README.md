@@ -9,7 +9,7 @@ the metafor runtime API: `fields()` lists the components, `get()` reads one,
 use json_serializer, only: to_json, from_json
 use xml_serializer, only: to_xml, from_xml
 
-type(library_t), target :: lib, copy
+type(library), target :: lib, copy
 character(:), allocatable :: text, msg
 integer :: stat
 
@@ -28,7 +28,7 @@ With metafor installed (`fpm install` in the metafor folder), `fpm @run`
 regenerates the reflection code first (see `fpm.rsp`); `fpm @build` and
 `fpm @test` do the same for the other commands.
 
-The program fills a `library_t` and writes it to JSON and XML. It reads each
+The program fills a `library` and writes it to JSON and XML. It reads each
 text back into an empty object, writes that object again and checks that the
 texts are the same. It then shows how errors are reported.
 
@@ -36,7 +36,7 @@ texts are the same. It then shows how errors are reported.
 
 | Folder          | Contents                                                       |
 |-----------------|----------------------------------------------------------------|
-| `src/user`      | The user's types (`person_t`, `book_t`, `library_t`)           |
+| `src/user`      | The user's types (`person`, `book`, `library`)                 |
 | `src/generated` | The reflection code metafor writes for them (do not edit)      |
 | `src/serial`    | The serializers                                                |
 | `app`           | The demonstration program                                      |

@@ -38,7 +38,7 @@
 !! @endcode
 module metafor_model_dump
     use metafor_model
-    use metafor_text_buffer, only: text_buffer_t
+    use metafor_text_buffer, only: text_buffer
     implicit none
     private
     public :: dump_model
@@ -59,10 +59,10 @@ contains
     !!
     !! @ingroup group_model_dump
     subroutine dump_model(m, text)
-        type(model_t), intent(in)                :: m
+        type(model), intent(in)                  :: m
         character(:), allocatable, intent(inout) :: text
         !private
-        type(text_buffer_t) :: b
+        type(text_buffer) :: b
         integer :: md
 
         do md = 1, m%n_modules
@@ -72,9 +72,9 @@ contains
     end subroutine
 
     subroutine dump_unit(m, md, b)
-        type(model_t), intent(in)          :: m
+        type(model), intent(in)            :: m
         integer, intent(in)                :: md
-        type(text_buffer_t), intent(inout) :: b
+        type(text_buffer), intent(inout)   :: b
         !private
         integer :: i
 
@@ -114,9 +114,9 @@ contains
     end subroutine
 
     subroutine dump_type(m, t, b)
-        type(model_t), intent(in)          :: m
+        type(model), intent(in)            :: m
         integer, intent(in)                :: t
-        type(text_buffer_t), intent(inout) :: b
+        type(text_buffer), intent(inout)   :: b
         !private
         integer :: i
 
@@ -148,9 +148,9 @@ contains
     end subroutine
 
     subroutine dump_enum(m, e, b)
-        type(model_t), intent(in)          :: m
+        type(model), intent(in)            :: m
         integer, intent(in)                :: e
-        type(text_buffer_t), intent(inout) :: b
+        type(text_buffer), intent(inout)   :: b
         !private
         integer :: i
 
@@ -172,9 +172,9 @@ contains
     end subroutine
 
     subroutine dump_proc(m, p, b)
-        type(model_t), intent(in)          :: m
+        type(model), intent(in)            :: m
         integer, intent(in)                :: p
-        type(text_buffer_t), intent(inout) :: b
+        type(text_buffer), intent(inout)   :: b
         !private
         integer :: i
 
@@ -225,7 +225,7 @@ contains
     end subroutine
 
     function use_line(m, i) result(s)
-        type(model_t), intent(in) :: m
+        type(model), intent(in)   :: m
         integer, intent(in)       :: i
         character(:), allocatable :: s
         !private
@@ -250,7 +250,7 @@ contains
     end function
 
     function var_line(m, v, show_access) result(s)
-        type(model_t), intent(in)     :: m
+        type(model), intent(in)       :: m
         integer, intent(in)           :: v
         logical, intent(in), optional :: show_access
         character(:), allocatable     :: s
@@ -268,7 +268,7 @@ contains
     end function
 
     function binding_line(m, b) result(s)
-        type(model_t), intent(in) :: m
+        type(model), intent(in)   :: m
         integer, intent(in)       :: b
         character(:), allocatable :: s
 
@@ -296,7 +296,7 @@ contains
     !> @cond
     !> names(first : first+n-1) separated by commas.
     function names(m, first, n) result(s)
-        type(model_t), intent(in) :: m
+        type(model), intent(in)   :: m
         integer, intent(in)       :: first, n
         character(:), allocatable :: s
         !private
@@ -310,7 +310,7 @@ contains
     end function
 
     function type_ref(m, t) result(s)
-        type(model_t), intent(in) :: m
+        type(model), intent(in)   :: m
         integer, intent(in)       :: t
         character(:), allocatable :: s
 

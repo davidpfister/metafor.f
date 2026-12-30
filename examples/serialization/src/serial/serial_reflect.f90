@@ -11,7 +11,7 @@
 !> allocatable array of them resized), then filled from the document.
 module serial_reflect
     use, intrinsic :: iso_fortran_env, only: int8, int16, int32, int64, real32, real64
-    use metafor, only: field_info, value_t, fields, get, set, create, is_registered, type_name, &
+    use metafor, only: field_info, value_ref, fields, get, set, create, is_registered, type_name, &
             META_OK, META_NOT_DEFINED, META_TYPE_MISMATCH, &
             FIELD_ALLOCATABLE, FIELD_POINTER, FIELD_POLYMORPHIC, FIELD_PROCEDURE, FIELD_SETTABLE
     use serial_doc
@@ -30,13 +30,13 @@ contains
 
     !> Adds obj to doc as an object node named name, under parent (0: root).
     recursive integer function to_doc(doc, obj, name, parent) result(id)
-        type(doc_t), intent(inout)   :: doc
-        class(*), intent(in), target :: obj
-        character(*), intent(in)     :: name
-        integer, intent(in)          :: parent
+        type(document), intent(inout) :: doc
+        class(*), intent(in), target  :: obj
+        character(*), intent(in)      :: name
+        integer, intent(in)           :: parent
         !private
         type(field_info), allocatable :: f(:)
-        type(value_t) :: v
+        type(value_ref) :: v
         integer :: i, k, arr, st, c
         logical :: fixed
 
@@ -66,11 +66,11 @@ contains
 
     !> Adds the scalar x to doc; a reflected derived type becomes an object.
     recursive integer function value_node(doc, x, name, parent, fixed) result(id)
-        type(doc_t), intent(inout)   :: doc
-        class(*), intent(in), target :: x
-        character(*), intent(in)     :: name
-        integer, intent(in)          :: parent
-        logical, intent(in)          :: fixed
+        type(document), intent(inout) :: doc
+        class(*), intent(in), target  :: x
+        character(*), intent(in)      :: name
+        integer, intent(in)           :: parent
+        logical, intent(in)           :: fixed
 
         select type (x)
         type is (integer(int8))
@@ -105,7 +105,7 @@ contains
 
     !> Sets the components of obj from the object node id of doc.
     recursive subroutine from_doc(doc, id, obj, stat, msg)
-        type(doc_t), intent(in)                  :: doc
+        type(document), intent(in)               :: doc
         integer, intent(in)                      :: id
         class(*), intent(inout), target          :: obj
         integer, intent(out)                     :: stat
@@ -142,7 +142,7 @@ contains
 
     !> Sets the scalar component f of obj from node k.
     recursive subroutine read_scalar(doc, k, obj, f, stat, msg)
-        type(doc_t), intent(in)                  :: doc
+        type(document), intent(in)               :: doc
         integer, intent(in)                      :: k
         class(*), intent(inout), target          :: obj
         type(field_info), intent(in)             :: f
@@ -150,7 +150,7 @@ contains
         character(:), allocatable, intent(inout) :: msg
         !private
         class(*), allocatable :: tmp
-        type(value_t) :: v
+        type(value_ref) :: v
         integer(int64) :: iv
         real(real64) :: rv
         integer :: ios, st
@@ -215,7 +215,7 @@ contains
 
     !> Sets the rank-1 component f of obj from the children of node k.
     recursive subroutine read_array(doc, k, obj, f, stat, msg)
-        type(doc_t), intent(in)                  :: doc
+        type(document), intent(in)               :: doc
         integer, intent(in)                      :: k
         class(*), intent(inout), target          :: obj
         type(field_info), intent(in)             :: f
@@ -223,7 +223,7 @@ contains
         character(:), allocatable, intent(inout) :: msg
         !private
         class(*), allocatable :: tmp(:), proto
-        type(value_t) :: v
+        type(value_ref) :: v
         integer(int64), allocatable :: iv(:)
         real(real64), allocatable :: rv(:)
         logical, allocatable :: lv(:)

@@ -41,8 +41,8 @@ TESTPROGRAM(test_generator)
         logical :: update
         integer :: i
         character(256) :: arg
-        type(model_t) :: m, k
-        type(name_t), allocatable :: none(:), changed(:)
+        type(model) :: m, k
+        type(name_entry), allocatable :: none(:), changed(:)
         integer, allocatable :: ids(:)
         character(40), allocatable :: sources(:)
         character(:), allocatable :: text, msg, path
@@ -91,11 +91,11 @@ TESTPROGRAM(test_generator)
         END_TEST
 
         TEST('selection')
-            ids = reflected_types(m, [name_t('shapes::*')], none)
+            ids = reflected_types(m, [name_entry('shapes::*')], none)
             ASSERT_EQ(size(ids), 3)                                               ! include shapes::*
-            ids = reflected_types(m, [name_t('shapes')], [name_t('*::ring_t')])
+            ids = reflected_types(m, [name_entry('shapes')], [name_entry('*::ring_t')])
             ASSERT_EQ(size(ids), 2)                                               ! include a module, exclude a type
-            ids = reflected_types(m, none, [name_t('test_basic_types')])
+            ids = reflected_types(m, none, [name_entry('test_basic_types')])
             ASSERT_EQ(size(ids), 5)                                               ! exclude a module
         END_TEST
 

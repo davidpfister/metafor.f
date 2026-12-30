@@ -6,7 +6,7 @@
 module serial_doc
     implicit none
     private
-    public :: doc_t, D_NULL, D_BOOL, D_NUMBER, D_STRING, D_ARRAY, D_OBJECT
+    public :: document, D_NULL, D_BOOL, D_NUMBER, D_STRING, D_ARRAY, D_OBJECT
 
     integer, parameter :: D_NULL = 0, D_BOOL = 1, D_NUMBER = 2, D_STRING = 3, D_ARRAY = 4, D_OBJECT = 5
 
@@ -16,7 +16,7 @@ module serial_doc
         integer :: first = 0, last = 0, next = 0, nkids = 0
     end type
 
-    type :: doc_t
+    type :: document
         type(dnode_t), allocatable :: n(:)
         integer :: count = 0
     contains
@@ -29,9 +29,9 @@ contains
 
     !> Creates a node, appended to the children of parent when parent > 0.
     integer function add(doc, kind, name, text, parent) result(id)
-        class(doc_t), intent(inout) :: doc
-        integer, intent(in)         :: kind, parent
-        character(*), intent(in)    :: name, text
+        class(document), intent(inout) :: doc
+        integer, intent(in)            :: kind, parent
+        character(*), intent(in)       :: name, text
         !private
         type(dnode_t), allocatable :: tmp(:)
         integer :: k
@@ -68,8 +68,8 @@ contains
 
     !> The k-th child of a node (from 1), 0 when there are fewer.
     integer function kid(doc, id, k) result(c)
-        class(doc_t), intent(in) :: doc
-        integer, intent(in)      :: id, k
+        class(document), intent(in) :: doc
+        integer, intent(in)         :: id, k
         !private
         integer :: j
 
@@ -82,9 +82,9 @@ contains
 
     !> The first child of a node with the given name, 0 when there is none.
     integer function kid_named(doc, id, name) result(c)
-        class(doc_t), intent(in) :: doc
-        integer, intent(in)      :: id
-        character(*), intent(in) :: name
+        class(document), intent(in) :: doc
+        integer, intent(in)         :: id
+        character(*), intent(in)    :: name
 
         c = doc%n(id)%first
         do while (c /= 0)

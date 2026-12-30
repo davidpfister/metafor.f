@@ -68,7 +68,7 @@ module metafor_base
     private
     public :: i4, i8, sp, dp, lower, int_str, object_of, die, quit, source_name, set_source_name, add_source_file, &
             EXIT_SOURCE_ERROR, EXIT_RUNTIME_ERROR, exit_hook, failing, hook_proc
-    public :: diag_t, diags, n_diags, recover, warn, clear_diags, SEV_ERROR, SEV_WARNING
+    public :: diagnostic, diags, n_diags, recover, warn, clear_diags, SEV_ERROR, SEV_WARNING
 
     !> Kind of 32-bit integers (`int32`).
     !! @ingroup group_base
@@ -90,7 +90,7 @@ module metafor_base
     !! Exit status for a failure at run time.
     !! @ingroup group_base
 
-    !> Severity of a diagnostic (@ref metafor_base::diag_t "diag_t"): an
+    !> Severity of a diagnostic (@ref metafor_base::diagnostic "diagnostic"): an
     !! error; the file failed.
     !! @ingroup group_base
     integer, parameter :: SEV_ERROR = 1, SEV_WARNING = 2
@@ -106,7 +106,7 @@ module metafor_base
     !! file that holds the line (see @ref metafor_base::add_source_file
     !! "add_source_file"), so it can be printed as `file:line:col`.
     !!
-    !! @section diag_t_examples Examples
+    !! @section diagnostic_examples Examples
     !! @code{.f90}
     !!    do i = 1, n_diags
     !!        if (diags(i)%severity == SEV_ERROR) &
@@ -115,7 +115,7 @@ module metafor_base
     !! @endcode
     !!
     !! @ingroup group_base
-    type :: diag_t
+    type :: diagnostic
         integer :: severity = SEV_ERROR      !< @ref metafor_base::sev_error "SEV_ERROR" or @ref metafor_base::sev_warning "SEV_WARNING".
         character(:), allocatable :: file    !< The file the diagnostic is about (`<input>` for a text without name).
         integer :: line = 0, col = 0         !< Line and column in that file, from 1.
@@ -124,7 +124,7 @@ module metafor_base
     !> The diagnostics recorded since the last @ref metafor_base::clear_diags
     !! "clear_diags", in `diags(1:n_diags)` (the array may be larger).
     !! @ingroup group_base
-    type(diag_t), allocatable :: diags(:)
+    type(diagnostic), allocatable :: diags(:)
     !> The number of diagnostics recorded in @ref metafor_base::diags "diags".
     !! @ingroup group_base
     integer :: n_diags = 0
@@ -146,11 +146,11 @@ module metafor_base
     ! A run of lines of the program text from one file: its first line in the
     ! text is line local of the file. A file has several runs when it
     ! INCLUDEs others, or is resumed after them.
-    type :: source_file_t
+    type :: source_file
         character(:), allocatable :: name
         integer :: first = 1, local = 1
     end type
-    type(source_file_t), allocatable :: source_files(:)
+    type(source_file), allocatable :: source_files(:)
 
     !> @endcond
 
@@ -217,7 +217,7 @@ contains
         integer, intent(in)           :: first
         integer, intent(in), optional :: local
         !private
-        type(source_file_t), allocatable :: tmp(:)
+        type(source_file), allocatable :: tmp(:)
         integer :: n
 
         if (.not. allocated(source_files)) allocate(source_files(0))
@@ -342,7 +342,7 @@ contains
         integer, intent(in)      :: severity, line, col
         character(*), intent(in) :: msg
         !private
-        type(diag_t), allocatable :: tmp(:)
+        type(diagnostic), allocatable :: tmp(:)
         character(:), allocatable :: where
         integer :: at
 

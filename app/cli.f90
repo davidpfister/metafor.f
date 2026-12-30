@@ -37,21 +37,21 @@ console(metafor_cli)
                 SEV_ERROR
         use metafor_parser, only: parse_file, &
                 spec_only
-        use metafor_model, only: model_t, &
-                name_t, &
+        use metafor_model, only: model, &
+                name_entry, &
                 append_name
         use metafor_model_builder, only: build_file, &
                 resolve_model
-        use metafor_sources, only: path_list_t, &
+        use metafor_sources, only: path_list, &
                 collect_sources
         use metafor_generator, only: generate, &
                 reflected_types
 
         character(:), allocatable :: arg, msg, file, outdir
         logical :: quiet, check, list_mode, bad_input
-        type(model_t) :: model
-        type(path_list_t) :: files
-        type(name_t), allocatable :: include(:), exclude(:), changed(:)
+        type(model) :: m
+        type(path_list) :: files
+        type(name_entry), allocatable :: include(:), exclude(:), changed(:)
         integer, allocatable :: ids(:)
         integer :: i, k, n, root, nfailed, stat
 
@@ -120,24 +120,24 @@ console(metafor_cli)
             if (failing .or. root == 0) then
                 nfailed = nfailed + 1
             else
-                call build_file(model, root, file)
+                call build_file(m, root, file)
             end if
         end do
         if (nfailed > 0 .or. bad_input) then
             print '(i0,a,i0,a)', files%n - nfailed, ' of ', files%n, ' files parsed'
             stop 1, quiet=.true.
         end if
-        call resolve_model(model)
+        call resolve_model(m)
 
         if (list_mode) then
-            ids = reflected_types(model, include, exclude)
+            ids = reflected_types(m, include, exclude)
             do k = 1, size(ids)
-                write(*, '(a)') model%qualified_name(ids(k))
+                write(*, '(a)') m%qualified_name(ids(k))
             end do
             stop
         end if
 
-        call generate(model, outdir, include, exclude, check, changed, stat, msg)
+        call generate(m, outdir, include, exclude, check, changed, stat, msg)
         if (stat /= 0) then
             write(*, '(a)') 'error: ' // msg
             stop 1, quiet=.true.
@@ -159,7 +159,7 @@ console(metafor_cli)
                     write(*, '(a)') 'wrote ' // changed(k)%s
                 end if
             end do
-            print '(i0,a,i0,a)', size(reflected_types(model, include, exclude)), ' types, ', size(changed), &
+            print '(i0,a,i0,a)', size(reflected_types(m, include, exclude)), ' types, ', size(changed), &
                     ' files changed'
         end if
     endmain

@@ -30,17 +30,17 @@ console(metafor_ast_cli)
         use metafor_parser, only: parse_file, &
                 spec_only
         use metafor_ast_dump, only: dump_tree
-        use metafor_model, only: model_t
+        use metafor_model, only: model
         use metafor_model_builder, only: build_file, &
                 resolve_model
         use metafor_model_dump, only: dump_model
-        use metafor_sources, only: path_list_t, &
+        use metafor_sources, only: path_list, &
                 collect_sources
 
         character(:), allocatable :: arg, text, msg, file
         logical :: quiet, model_mode, list_mode, bad_input
-        type(model_t) :: model
-        type(path_list_t) :: files
+        type(model) :: m
+        type(path_list) :: files
         integer :: i, k, root, nfailed, stat
 
         recover = .true.
@@ -95,7 +95,7 @@ console(metafor_ast_cli)
             if (failing .or. root == 0) then
                 nfailed = nfailed + 1
             else if (model_mode) then
-                call build_file(model, root, file)
+                call build_file(m, root, file)
             else if (.not. quiet) then
                 text = ''
                 call dump_tree(root, text)
@@ -103,10 +103,10 @@ console(metafor_ast_cli)
             end if
         end do
 
-        if (model_mode) call resolve_model(model)
+        if (model_mode) call resolve_model(m)
         if (model_mode .and. .not. quiet) then
             text = ''
-            call dump_model(model, text)
+            call dump_model(m, text)
             write(*, '(a)', advance='no') text
         end if
         if (quiet .or. nfailed > 0) print '(i0,a,i0,a)', files%n - nfailed, ' of ', files%n, ' files parsed'

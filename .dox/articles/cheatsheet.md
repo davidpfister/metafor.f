@@ -48,12 +48,12 @@ use metafor
 | `field_count(obj)`                  | Number of fields                                     |
 | `field_names(obj)`                  | Field names                                          |
 | `has_field(obj, name)`              | Whether the field exists                             |
-| `v = get(obj, name [, stat])`       | `value_t` pointing at the component (`obj` a TARGET) |
+| `v = get(obj, name [, stat])`       | `value_ref` pointing at the component (`obj` a TARGET) |
 | `v = get(obj, i [, stat])`          | The same, by position                                |
 | `call set(obj, name, value [, stat])` | Assign a value of the field's type, kind and rank  |
 | `value_text(v)`                     | Short text: `2.5`, `<point_t>`, `real(3,2)`, ...     |
 
-`value_t`: `v%defined`, `v%rank`, and the pointer of that rank,
+`value_ref`: `v%defined`, `v%rank`, and the pointer of that rank,
 `v%scalar` or `v%r1` to `v%r7`, all `class(*)`.
 
 `field_info`: `name`, `declaration`, `type_name`, `kind`, `owner`, `rank`,

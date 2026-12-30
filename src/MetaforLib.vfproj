@@ -55,20 +55,24 @@
 		</Configuration>
 	</Configurations>
 	<Files>
-		<File RelativePath=".\metafor_base.f90"/>
-		<File RelativePath=".\metafor_lexer.f90"/>
-		<File RelativePath=".\metafor_parser.f90"/>
-		<File RelativePath=".\metafor_ast.f90"/>
-		<File RelativePath=".\metafor_ast_dump.f90"/>
-		<File RelativePath=".\metafor_ast_text.f90"/>
-		<File RelativePath=".\metafor_text_buffer.f90"/>
-		<File RelativePath=".\metafor_fs.F90"/>
-		<File RelativePath=".\metafor_sources.f90"/>
-		<File RelativePath=".\metafor_model.f90"/>
-		<File RelativePath=".\metafor_model_builder.f90"/>
-		<File RelativePath=".\metafor_model_dump.f90"/>
-		<File RelativePath=".\metafor_model_query.f90"/>
-		<File RelativePath=".\metafor_generator.f90"/>
+		<Filter Name="parser">
+			<File RelativePath=".\parser\lexer.f90"/>
+			<File RelativePath=".\parser\parser.f90"/>
+			<File RelativePath=".\parser\ast.f90"/>
+			<File RelativePath=".\parser\ast_dump.f90"/>
+			<File RelativePath=".\parser\ast_text.f90"/>
+		</Filter>
+		<Filter Name="model">
+			<File RelativePath=".\model\model.f90"/>
+			<File RelativePath=".\model\builder.f90"/>
+			<File RelativePath=".\model\dump.f90"/>
+			<File RelativePath=".\model\query.f90"/>
+		</Filter>
+		<File RelativePath=".\base.f90"/>
+		<File RelativePath=".\text_buffer.f90"/>
+		<File RelativePath=".\fs.F90"/>
+		<File RelativePath=".\sources.f90"/>
+		<File RelativePath=".\generator.f90"/>
 		<File RelativePath=".\metafor.f90"/>
 	</Files>
 	<Globals/>

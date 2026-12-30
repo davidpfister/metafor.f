@@ -9,7 +9,8 @@ submodule (metafor:registry) mf_shapes__shape_t
 
 contains
 
-    module procedure mf_make_shapes__shape_t
+    module function mf_make_shapes__shape_t() result(d)
+        class(type_descriptor), allocatable :: d
         type(descriptor), allocatable :: x
         allocate (x)
         x%name = 'shape_t'
@@ -38,7 +39,7 @@ contains
             binding_info('center_view', BINDING_FUNCTION, .false., .false., 0, 0), &
             binding_info('title', BINDING_FUNCTION, .false., .false., 0, 0)]
         call move_alloc(x, d)
-    end procedure mf_make_shapes__shape_t
+    end function mf_make_shapes__shape_t
 
     logical function is_type_of(self, obj)
         class(descriptor), intent(in) :: self

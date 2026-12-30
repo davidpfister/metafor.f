@@ -80,7 +80,7 @@ module metafor_parser
     !! @ingroup group_parser
     logical, public :: spec_only = .false.
 
-    type(token_list_t) :: tl
+    type(token_list) :: tl
     integer :: p
     ! Depth of (/ ... /) constructors, where "/)" ends the constructor rather
     ! than continuing a division.
@@ -106,11 +106,11 @@ module metafor_parser
     ! of the program units being parsed (a procedure's internal procedures
     ! are above it). When a unit ends, each reference becomes an N_STR node
     ! holding the format, so later stages see a format given as a string.
-    type :: format_t
+    type :: format_ref
         integer :: label = 0, node = 0, line = 0, col = 0
         character(:), allocatable :: text
     end type
-    type(format_t), allocatable :: fmt_defs(:), fmt_refs(:)
+    type(format_ref), allocatable :: fmt_defs(:), fmt_refs(:)
     integer :: nfmt_defs = 0, nfmt_refs = 0
 
 contains
@@ -1239,13 +1239,13 @@ contains
     end subroutine
 
     subroutine add_format(list, n, lbl, node, text, line, col)
-        type(format_t), allocatable, intent(inout) :: list(:)
-        integer, intent(inout)                     :: n
-        integer, intent(in)                        :: lbl, node
-        character(*), intent(in)                   :: text
-        integer, intent(in), optional              :: line, col
+        type(format_ref), allocatable, intent(inout) :: list(:)
+        integer, intent(inout)                       :: n
+        integer, intent(in)                          :: lbl, node
+        character(*), intent(in)                     :: text
+        integer, intent(in), optional                :: line, col
         !private
-        type(format_t), allocatable :: tmp(:)
+        type(format_ref), allocatable :: tmp(:)
 
         if (.not. allocated(list)) allocate(list(16))
         if (n == size(list)) then

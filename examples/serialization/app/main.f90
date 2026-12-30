@@ -1,12 +1,12 @@
-!> A library_t written to JSON and XML, read back into empty objects, and
+!> A library written to JSON and XML, read back into empty objects, and
 !> written again: the texts must be the same. Then a few errors.
 program serialization
-    use library, only: library_t, person_t, dp, i8
+    use library_types, only: library, person, dp, i8
     use json_serializer, only: to_json, from_json
     use xml_serializer, only: to_xml, from_xml
     implicit none
 
-    type(library_t), target :: lib, from_j, from_x, bad
+    type(library), target :: lib, from_j, from_x, bad
     character(:), allocatable :: json, xml, msg
     integer :: stat
     logical :: ok
@@ -33,9 +33,9 @@ program serialization
     lib%books(2)%available = .false.
     lib%books(2)%ratings = [3.0, 4.0, 3.5]
     ! books(2)%chapters stays unallocated: null in JSON, left out of XML
-    lib%director = person_t('Ada Lovelace', 1815)
-    lib%staff = [person_t('Grace Hopper', 1906), person_t('John Backus', 1924), &
-            person_t('Frances Allen', 1932)]
+    lib%director = person('Ada Lovelace', 1815)
+    lib%staff = [person('Grace Hopper', 1906), person('John Backus', 1924), &
+            person('Frances Allen', 1932)]
 
     ok = .true.
 
@@ -76,7 +76,7 @@ program serialization
     call report('wrong length', stat, msg)
     call from_json('{"name": "x",' // new_line('a') // '  "year" 2001}', bad, stat, msg)
     call report('bad JSON', stat, msg)
-    call from_xml('<library_t><name>x</nom></library_t>', bad, stat, msg)
+    call from_xml('<library><name>x</nom></library>', bad, stat, msg)
     call report('bad XML', stat, msg)
 
     if (.not. ok) error stop 1

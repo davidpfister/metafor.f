@@ -24,7 +24,7 @@
 !! Features:
 !! - Listing the entries of a directory, each classified as a file, a
 !!   directory or something else (@ref metafor_fs::list_directory
-!!   "list_directory", @ref metafor_fs::dir_entry_t "dir_entry_t").
+!!   "list_directory", @ref metafor_fs::dir_entry "dir_entry").
 !! - Telling whether a path is a directory (@ref metafor_fs::is_directory
 !!   "is_directory").
 !! - The current directory, absolute paths, parent directories and joining
@@ -55,7 +55,7 @@
 !!
 !! 1. List a directory:
 !! @code{.f90}
-!!    type(dir_entry_t), allocatable :: entries(:)
+!!    type(dir_entry), allocatable :: entries(:)
 !!    integer :: k, stat
 !!    call list_directory('src', entries, stat)
 !!    if (stat /= 0) error stop 'cannot read src'
@@ -75,7 +75,7 @@
 !! @code{.f90}
 !!    recursive subroutine walk(dir)
 !!        character(*), intent(in) :: dir
-!!        type(dir_entry_t), allocatable :: entries(:)
+!!        type(dir_entry), allocatable :: entries(:)
 !!        integer :: k, stat
 !!        call list_directory(dir, entries, stat)
 !!        if (stat /= 0) return
@@ -114,9 +114,9 @@ module metafor_fs
     !! kind. Join the name to the directory with @ref metafor_fs::join_path
     !! "join_path" to get a usable path.
     !!
-    !! @section dir_entry_t_examples Examples
+    !! @section dir_entry_examples Examples
     !! @code{.f90}
-    !!    type(dir_entry_t), allocatable :: entries(:)
+    !!    type(dir_entry), allocatable :: entries(:)
     !!    integer :: stat
     !!    call list_directory('.', entries, stat)
     !!    print '(a)', pack([(entries(k)%name, k = 1, size(entries))], &
@@ -124,20 +124,20 @@ module metafor_fs
     !! @endcode
     !!
     !! @ingroup group_fs
-    type, public :: dir_entry_t
+    type, public :: dir_entry
         character(len=:), allocatable :: name   !< The entry's name, without the directory.
         integer :: kind = ENTRY_OTHER           !< @ref metafor_fs::entry_file "ENTRY_FILE", @ref metafor_fs::entry_dir "ENTRY_DIR" or @ref metafor_fs::entry_other "ENTRY_OTHER".
     end type
 
     !> @cond
 #ifdef _WIN32
-    integer, parameter :: MAX_PATH = 260                            ! length of a name in `find_data_t`
+    integer, parameter :: MAX_PATH = 260                            ! length of a name in `find_data`
     integer(c_intptr_t), parameter :: INVALID_HANDLE_VALUE = -1     ! `FindFirstFileA` failed
     integer(c_int32_t), parameter :: INVALID_FILE_ATTRIBUTES = -1   ! `GetFileAttributesA` failed
     integer(c_int32_t), parameter :: FILE_ATTRIBUTE_DIRECTORY = int(z'10', c_int32_t)
     integer(c_int32_t), parameter :: FILE_ATTRIBUTE_REPARSE_POINT = int(z'400', c_int32_t)   ! a link
 
-    type, bind(c) :: find_data_t
+    type, bind(c) :: find_data
         ! `WIN32_FIND_DATAA`: what `FindFirstFileA` and `FindNextFileA` return for an entry.
         integer(c_int32_t) :: attributes            ! `dwFileAttributes`: `FILE_ATTRIBUTE_*` bits
         integer(c_int32_t) :: times(6)              ! creation, last access and last write (`FILETIME`s)
@@ -151,20 +151,20 @@ module metafor_fs
         function find_first_file(pattern, data) bind(c, name='FindFirstFileA') result(handle)
             ! `FindFirstFileA`: start a listing of the entries matching `pattern`, with the first in
             ! `data`; `INVALID_HANDLE_VALUE` if nothing matches or the directory cannot be read.
-            import :: c_char, c_intptr_t, find_data_t
+            import :: c_char, c_intptr_t, find_data
             implicit none
             ! allow(C071)
             character(kind=c_char), intent(in) :: pattern(*)   ! a directory and a wildcard, NUL-terminated
-            type(find_data_t), intent(out)     :: data             ! receives the first entry
+            type(find_data), intent(out)       :: data             ! receives the first entry
             integer(c_intptr_t)                :: handle
         end function
 
         function find_next_file(handle, data) bind(c, name='FindNextFileA') result(ok)
             ! `FindNextFileA`: the next entry of the listing `handle` in `data`; 0 at the end.
-            import :: c_int, c_intptr_t, find_data_t
+            import :: c_int, c_intptr_t, find_data
             implicit none
             integer(c_intptr_t), value     :: handle               ! a listing started by `find_first_file`
-            type(find_data_t), intent(out) :: data             ! receives the entry
+            type(find_data), intent(out)   :: data             ! receives the entry
             integer(c_int)                 :: ok
         end function
 
@@ -267,11 +267,11 @@ contains
     !! @ingroup group_fs
     subroutine list_directory(path, entries, stat)
         character(len=*), intent(in)                :: path
-        type(dir_entry_t), allocatable, intent(out) :: entries(:)
+        type(dir_entry), allocatable, intent(out)   :: entries(:)
         integer, intent(out)                        :: stat
         !private
-        type(find_data_t) :: data
-        type(dir_entry_t) :: e
+        type(find_data) :: data
+        type(dir_entry) :: e
         integer(c_intptr_t) :: handle
         integer :: status
 
@@ -346,11 +346,11 @@ contains
     ! POSIX versions of the procedures above (documented there).
     subroutine list_directory(path, entries, stat)
         character(len=*), intent(in)                :: path   ! the directory
-        type(dir_entry_t), allocatable, intent(out) :: entries(:)   ! the entries; empty if `stat` is nonzero
+        type(dir_entry), allocatable, intent(out)   :: entries(:)   ! the entries; empty if `stat` is nonzero
         integer, intent(out)                        :: stat        ! 0, or 1 if the listing failed
         !private
         type(c_ptr) :: dir, p
-        type(dir_entry_t) :: e
+        type(dir_entry) :: e
         integer :: dtype, status
 
         allocate(entries(0))

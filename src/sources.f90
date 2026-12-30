@@ -36,7 +36,7 @@
 !!
 !! 1. Collect the sources of a folder:
 !! @code{.f90}
-!!    type(path_list_t) :: files
+!!    type(path_list) :: files
 !!    integer :: stat, k
 !!    character(:), allocatable :: msg
 !!
@@ -57,7 +57,7 @@
 !!
 !! 3. List the source folders of an fpm package:
 !! @code{.f90}
-!!    type(path_list_t) :: dirs
+!!    type(path_list) :: dirs
 !!
 !!    call fpm_source_dirs('fpm.toml', dirs, stat, msg)
 !!    ! dirs: ./src, ./app, ./test, ... (those that exist)
@@ -67,7 +67,7 @@ module metafor_sources
             is_directory, &
             join_path, &
             parent_directory, &
-            dir_entry_t, &
+            dir_entry, &
             ENTRY_FILE, &
             ENTRY_DIR
     implicit none
@@ -75,7 +75,7 @@ module metafor_sources
     public :: collect_sources, is_fortran_source, fpm_source_dirs
 
     !> @cond
-    type :: path_t
+    type :: path_entry
         character(:), allocatable :: s
     end type
     !> @endcond
@@ -87,9 +87,9 @@ module metafor_sources
     !! yields each file once. Paths are compared as written: `src/a.f90` and
     !! `./src/a.f90` are different entries.
     !!
-    !! @section path_list_t_examples Examples
+    !! @section path_list_examples Examples
     !! @code{.f90}
-    !!    type(path_list_t) :: list
+    !!    type(path_list) :: list
     !!
     !!    call list%add('src/a.f90')
     !!    call list%add('src/b.f90')
@@ -100,8 +100,8 @@ module metafor_sources
     !! @endcode
     !!
     !! @ingroup group_sources
-    type, public :: path_list_t
-        type(path_t), allocatable :: items(:) !< The storage; only the first `n` are in use.
+    type, public :: path_list
+        type(path_entry), allocatable :: items(:) !< The storage; only the first `n` are in use.
         integer :: n = 0 !< The number of paths in the list.
     contains
         procedure :: add => list_add
@@ -134,11 +134,11 @@ contains
     !! @ingroup group_sources
     subroutine collect_sources(input, files, stat, msg)
         character(*), intent(in)               :: input
-        type(path_list_t), intent(inout)       :: files
+        type(path_list), intent(inout)         :: files
         integer, intent(out)                   :: stat
         character(:), allocatable, intent(out) :: msg
         !private
-        type(path_list_t) :: dirs
+        type(path_list) :: dirs
         integer :: k
         logical :: exists
 
@@ -208,12 +208,12 @@ contains
     !! @ingroup group_sources
     subroutine fpm_source_dirs(path, dirs, stat, msg)
         character(*), intent(in)               :: path
-        type(path_list_t), intent(inout)       :: dirs
+        type(path_list), intent(inout)         :: dirs
         integer, intent(out)                   :: stat
         character(:), allocatable, intent(out) :: msg
         !private
         character(*), parameter :: defaults(*) = [character(7) :: 'src', 'app', 'test', 'example']
-        type(path_list_t) :: declared
+        type(path_list) :: declared
         character(:), allocatable :: root, line, table, key, value
         character(4096) :: buf
         integer :: u, ios, eq, k
@@ -267,9 +267,9 @@ contains
     !> Add the sources under folder dir, sorted by name within each folder.
     recursive subroutine walk(dir, files)
         character(*), intent(in)         :: dir
-        type(path_list_t), intent(inout) :: files
+        type(path_list), intent(inout)   :: files
         !private
-        type(dir_entry_t), allocatable :: entries(:)
+        type(dir_entry), allocatable :: entries(:)
         integer :: stat, k
 
         call list_directory(dir, entries, stat)
@@ -289,9 +289,9 @@ contains
 
     !> Sort entries by name (insertion sort: folders are small).
     subroutine sort_entries(entries)
-        type(dir_entry_t), intent(inout) :: entries(:)
+        type(dir_entry), intent(inout) :: entries(:)
         !private
-        type(dir_entry_t) :: e
+        type(dir_entry) :: e
         integer :: i, j
 
         do i = 2, size(entries)
@@ -321,10 +321,10 @@ contains
     !!
     !! @ingroup group_sources
     subroutine list_add(list, path)
-        class(path_list_t), intent(inout) :: list
+        class(path_list), intent(inout)   :: list
         character(*), intent(in)          :: path
         !private
-        type(path_t), allocatable :: tmp(:)
+        type(path_entry), allocatable :: tmp(:)
         integer :: k
 
         if (list%has(path)) return
@@ -350,7 +350,7 @@ contains
     !!
     !! @ingroup group_sources
     logical function list_has(list, path) result(yes)
-        class(path_list_t), intent(in) :: list
+        class(path_list), intent(in)   :: list
         character(*), intent(in)       :: path
         !private
         integer :: k
@@ -374,7 +374,7 @@ contains
     !!
     !! @ingroup group_sources
     function list_get(list, k) result(path)
-        class(path_list_t), intent(in) :: list
+        class(path_list), intent(in)   :: list
         integer, intent(in)            :: k
         character(:), allocatable      :: path
 

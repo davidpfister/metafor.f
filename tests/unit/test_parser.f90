@@ -113,10 +113,10 @@ TESTPROGRAM(test_parser)
         ! written with the macros of include/.)
 #ifdef _FPM
         character(*), parameter :: files(*) = [character(64) :: &
-                'src/metafor_base.f90', 'src/metafor_ast.f90', 'src/metafor_lexer.f90', 'src/metafor_parser.f90', &
-                'src/metafor_ast_dump.f90', 'src/metafor_ast_text.f90', 'src/metafor_text_buffer.f90', &
-                'src/metafor_sources.f90', 'src/metafor_model.f90', 'src/metafor_model_builder.f90', &
-                'src/metafor_model_dump.f90', 'src/metafor_model_query.f90', 'src/metafor_generator.f90', &
+                'src/base.f90', 'src/parser/ast.f90', 'src/parser/lexer.f90', 'src/parser/parser.f90', &
+                'src/parser/ast_dump.f90', 'src/parser/ast_text.f90', 'src/text_buffer.f90', &
+                'src/sources.f90', 'src/model/model.f90', 'src/model/builder.f90', &
+                'src/model/dump.f90', 'src/model/query.f90', 'src/generator.f90', &
                 'src/metafor.f90', 'tests/unit/test_support.f90']
         ! Generated reflection code (tests/runtime), parsed in full.
         character(*), parameter :: generated(*) = [character(64) :: &
@@ -124,10 +124,10 @@ TESTPROGRAM(test_parser)
                 'tests/runtime/src/generated/test_basic_types__simple_type7.f90']
 #else
         character(*), parameter :: files(*) = [character(64) :: &
-                '../../src/metafor_base.f90', '../../src/metafor_ast.f90', '../../src/metafor_lexer.f90', '../../src/metafor_parser.f90', &
-                '../../src/metafor_ast_dump.f90', '../../src/metafor_ast_text.f90', '../../src/metafor_text_buffer.f90', &
-                '../../src/metafor_sources.f90', '../../src/metafor_model.f90', '../../src/metafor_model_builder.f90', &
-                '../../src/metafor_model_dump.f90', '../../src/metafor_model_query.f90', '../../src/metafor_generator.f90', &
+                '../../src/base.f90', '../../src/parser/ast.f90', '../../src/parser/lexer.f90', '../../src/parser/parser.f90', &
+                '../../src/parser/ast_dump.f90', '../../src/parser/ast_text.f90', '../../src/text_buffer.f90', &
+                '../../src/sources.f90', '../../src/model/model.f90', '../../src/model/builder.f90', &
+                '../../src/model/dump.f90', '../../src/model/query.f90', '../../src/generator.f90', &
                 '../../src/metafor.f90', 'test_support.f90']
         ! Generated reflection code (tests/runtime), parsed in full.
         character(*), parameter :: generated(*) = [character(64) :: &

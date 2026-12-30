@@ -40,8 +40,7 @@ type, look one up by name, or generate code from a type's definition. metafor
 adds this as a code-generation step:
 
 1. Fortran sources are parsed by a front end derived from
-   [sfort](https://github.com/Beliavsky/sfort) (`src/metafor_lexer.f90`,
-   `metafor_parser.f90`, `metafor_ast.f90`).
+   [sfort](https://github.com/Beliavsky/sfort) (`src/parser/`).
 2. The syntax tree is turned into a semantic model: modules, derived types,
    components, type-bound procedures, visibility, inheritance.
 3. From that model metafor generates Fortran code:
@@ -57,7 +56,7 @@ and user code `use`s `metafor`.
 use metafor
 
 type(circle_t) :: c
-type(value_t) :: v
+type(value_ref) :: v
 real(dp) :: x, y
 class(*), allocatable :: a, pts(:), obj
 
@@ -330,9 +329,9 @@ By contributing to _metafor.f_, you certify that you own or are allowed to share
 <!-- LICENSE -->
 ## License
 
-Distributed under the MIT License. The front end (`src/metafor_base.f90`, `metafor_lexer.f90`,
-`metafor_parser.f90`, `metafor_ast*.f90`) is derived from [sfort](https://github.com/Beliavsky/sfort) (MIT);
-`src/metafor_fs.F90` (directory listing) comes from [fformat](https://github.com/jacobwilliams/fformat) (MIT).
+Distributed under the MIT License. The front end (`src/base.f90` and
+`src/parser/`) is derived from [sfort](https://github.com/Beliavsky/sfort) (MIT);
+`src/fs.F90` (directory listing) comes from [fformat](https://github.com/jacobwilliams/fformat) (MIT).
 
 [![Contributors][contributors-shield]][contributors-url]
 [![Forks][forks-shield]][forks-url]

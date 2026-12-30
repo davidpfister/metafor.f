@@ -26,12 +26,12 @@ include-dir = ["include"]
 [[executable]]
 name       = "metafor-ast"
 source-dir = "app"
-main       = "metafor_ast_cli.f90"
+main       = "ast_cli.f90"
 
 [[executable]]
 name       = "metafor"
 source-dir = "app"
-main       = "metafor_cli.f90"
+main       = "cli.f90"
 
 [[test]]
 name       = "smoke"

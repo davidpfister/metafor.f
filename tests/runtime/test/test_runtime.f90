@@ -1,7 +1,7 @@
 !> Runtime API tests: the metafor module (from the dependency) with the code
 !> the generator writes for the user modules of src/user (src/generated).
 module test_runtime_helpers
-    use metafor, only: binding_info, value_t, get, META_OK
+    use metafor, only: binding_info, value_ref, get, META_OK
     use, intrinsic :: iso_fortran_env, only: real64
     implicit none
     private
@@ -54,7 +54,7 @@ contains
         class(*), intent(in), target :: obj
         character(*), intent(in)     :: name
         !private
-        type(value_t) :: v
+        type(value_ref) :: v
 
         v = get(obj, name)
         real_of = as_real(v%scalar)
@@ -65,7 +65,7 @@ contains
         class(*), intent(in), target :: obj
         character(*), intent(in)     :: name
         !private
-        type(value_t) :: v
+        type(value_ref) :: v
 
         v = get(obj, name)
         sum_of = as_reals(v%r1)
@@ -77,7 +77,7 @@ contains
         character(*), intent(in)     :: name
         character(:), allocatable    :: t
         !private
-        type(value_t) :: v
+        type(value_ref) :: v
         integer :: st
 
         t = '?'
@@ -94,7 +94,7 @@ contains
         class(*), intent(in), target :: obj
         character(*), intent(in)     :: name
         !private
-        type(value_t) :: v
+        type(value_ref) :: v
         integer :: st
 
         v = get(obj, name, st)
@@ -145,7 +145,7 @@ contains
     !> The elements of a character array value, each between brackets, taken
     !> with at.
     function listed(v) result(t)
-        type(value_t), intent(in) :: v
+        type(value_ref), intent(in) :: v
         character(:), allocatable :: t
         !private
         integer :: i, j
@@ -242,7 +242,7 @@ TESTPROGRAM(test_runtime)
             type(simple_type), target :: s
             type(simple_type5), target :: m
             type(simple_type8), target :: p
-            type(value_t) :: v
+            type(value_ref) :: v
             integer, target :: n
             integer :: stat
             s = simple_type(3, 4.5)
@@ -581,10 +581,10 @@ TESTPROGRAM(test_runtime)
         END_TEST
 
         ! gfortran loses the length of the elements of character arrays in
-        ! several uses of CLASS(*): see value_t and emit_character_setter.
+        ! several uses of CLASS(*): see value_ref and emit_character_setter.
         TEST('character arrays')
             type(strings_t), target :: s, c
-            type(value_t) :: v
+            type(value_ref) :: v
             class(*), allocatable :: res(:)
             character(4), target :: names(3) = [character(4) :: 'p1', 'p22', 'p333']
             character(6), target :: q(2) = [character(6) :: 'q1', 'q22']
@@ -698,7 +698,7 @@ TESTPROGRAM(test_runtime)
         TEST('elements of a value')
             type(strings_t), target :: s
             type(simple_type5), target :: m
-            type(value_t) :: v
+            type(value_ref) :: v
             class(*), pointer :: e
             ! the subscripts are those of the component
             allocate(m%a(3, 0:3))
@@ -732,7 +732,7 @@ TESTPROGRAM(test_runtime)
         TEST('values after other calls')
             type(strings_t), target :: s
             type(simple_type), target :: n
-            type(value_t) :: v, w, t
+            type(value_ref) :: v, w, t
             class(*), pointer :: e, second, x
             s%static = ['one  ', 'two  ', 'three']
             allocate(s%fixed(2))
@@ -777,7 +777,7 @@ TESTPROGRAM(test_runtime)
 
         TEST('errors')
             type(simple_type), target :: s
-            type(value_t) :: v
+            type(value_ref) :: v
             integer :: stat
             real :: not_reflected
             ! unknown component

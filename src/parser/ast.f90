@@ -67,19 +67,19 @@ module metafor_ast
             dp
     implicit none
     private
-    public :: node_t, nodes, new_node, add_kid, nkids, kid, node_count, reset_nodes
+    public :: node, nodes, new_node, add_kid, nkids, kid, node_count, reset_nodes
 
     !> @defgroup group_ast_kinds Node kinds
-    !! The kinds of syntax-tree nodes (`node_t%kind`).
+    !! The kinds of syntax-tree nodes (`node%kind`).
     !! @ingroup group_ast
 
     !> @defgroup group_ast_ops Operators
-    !! The operators of `N_UNARY` and `N_BINARY` nodes (`node_t%op`).
+    !! The operators of `N_UNARY` and `N_BINARY` nodes (`node%op`).
     !! @ingroup group_ast
 
     !> @defgroup group_ast_attrs Attribute codes
-    !! Base types, attribute bits and other codes held in `node_t%op` and
-    !! `node_t%ival`, by node kind.
+    !! Base types, attribute bits and other codes held in `node%op` and
+    !! `node%ival`, by node kind.
     !! @ingroup group_ast
 
     ! Expression node kinds
@@ -805,7 +805,7 @@ module metafor_ast
     !!   WRITE, an `N_ARGLIST` of `END=`, `ERR=` and `EOR=` specifiers;
     !! - `rval`: a real value, for the stages that need one.
     !!
-    !! @section node_t_examples Examples
+    !! @section node_examples Examples
     !! @code{.f90}
     !!    ! The type of the first component of a derived type definition
     !!    decl = kid(typedef, 1)
@@ -813,7 +813,7 @@ module metafor_ast
     !! @endcode
     !!
     !! @ingroup group_ast
-    type :: node_t
+    type :: node
         integer :: kind = 0, op = 0, line = 0, col = 0
         integer :: a = 0, b = 0, c = 0, d = 0, e = 0, f = 0
         integer(i8) :: ival = 0
@@ -832,7 +832,7 @@ module metafor_ast
     !! use. The array is reallocated as it grows.
     !!
     !! @ingroup group_ast
-    type(node_t), allocatable :: nodes(:)
+    type(node), allocatable :: nodes(:)
     integer :: count = 0
 
 contains
@@ -856,7 +856,7 @@ contains
     integer function new_node(kind, line, col) result(id)
         integer, intent(in) :: kind, line, col
         !private
-        type(node_t), allocatable :: tmp(:)
+        type(node), allocatable :: tmp(:)
         integer :: i, k, ln, cl
 
         ! Copy the arguments first: callers often pass components of nodes
@@ -889,7 +889,7 @@ contains
     ! Move node src into dst, leaving the allocatable components of src
     ! deallocated.
     subroutine move_node(src, dst)
-        type(node_t), intent(inout) :: src, dst
+        type(node), intent(inout) :: src, dst
 
         dst%kind = src%kind
         dst%op = src%op

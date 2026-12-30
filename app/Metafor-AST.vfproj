@@ -28,7 +28,7 @@
 		</Configuration>
 	</Configurations>
 	<Files>
-		<File RelativePath=".\metafor_ast_cli.f90">
+		<File RelativePath=".\ast_cli.f90">
 		</File>
 	</Files>
 	<Globals/>

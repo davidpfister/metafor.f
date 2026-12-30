@@ -29,6 +29,21 @@
 	</Configurations>
 	<Files>
 		<Filter Name="generated">
+			<File RelativePath=".\src\generated\long_names__a_derived_type_whose_name_takes__41a47e9f.f90"/>
+			<File RelativePath=".\src\generated\registry.f90"/>
+			<File RelativePath=".\src\generated\shapes__circle_t.f90"/>
+			<File RelativePath=".\src\generated\shapes__ring_t.f90"/>
+			<File RelativePath=".\src\generated\shapes__shape_t.f90"/>
+			<File RelativePath=".\src\generated\strings__strings_t.f90"/>
+			<File RelativePath=".\src\generated\test_basic_types__simple_type.f90"/>
+			<File RelativePath=".\src\generated\test_basic_types__simple_type2.f90"/>
+			<File RelativePath=".\src\generated\test_basic_types__simple_type3.f90"/>
+			<File RelativePath=".\src\generated\test_basic_types__simple_type4.f90"/>
+			<File RelativePath=".\src\generated\test_basic_types__simple_type5.f90"/>
+			<File RelativePath=".\src\generated\test_basic_types__simple_type6.f90"/>
+			<File RelativePath=".\src\generated\test_basic_types__simple_type7.f90"/>
+			<File RelativePath=".\src\generated\test_basic_types__simple_type8.f90"/>
+			<File RelativePath=".\src\generated\test_basic_types__visibility_type.f90"/>
 		</Filter>
 		<File RelativePath=".\src\user\basic_types.f90"/>
 		<File RelativePath=".\src\user\long_names.f90"/>

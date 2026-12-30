@@ -33,7 +33,7 @@
 !!
 !! 1. Print the tokens of a statement:
 !! @code{.f90}
-!!    type(token_list_t) :: tl
+!!    type(token_list) :: tl
 !!    integer :: i
 !!
 !!    call tokenize('real(dp) :: x = 1.0_dp', tl)
@@ -57,7 +57,7 @@ module metafor_lexer
             EXIT_SOURCE_ERROR
     implicit none
     private
-    public :: token_list_t, tokenize, T_EOF, T_EOS, T_NAME, T_INT, T_REAL, T_STR, T_OP, T_LOGIC, T_BOZ
+    public :: token_list, tokenize, T_EOF, T_EOS, T_NAME, T_INT, T_REAL, T_STR, T_OP, T_LOGIC, T_BOZ
 
     !> Token kind: the end of the source.
     !! @ingroup group_lexer
@@ -95,7 +95,7 @@ module metafor_lexer
     !! `line(i)` and `col(i)` and has the text `str(i)`. The texts live in one
     !! buffer: token `i` is `text(first(i):last(i))`.
     !!
-    !! @section token_list_t_examples Examples
+    !! @section token_list_examples Examples
     !! @code{.f90}
     !!    call tokenize('x = a .eq. b', tl)
     !!    print '(a)', tl%str(4)        ! ==
@@ -103,7 +103,7 @@ module metafor_lexer
     !! @endcode
     !!
     !! @ingroup group_lexer
-    type :: token_list_t
+    type :: token_list
         integer :: n = 0 !< The number of tokens.
         integer, allocatable :: kind(:), line(:), col(:), first(:), last(:)
         character(:), allocatable :: text
@@ -126,7 +126,7 @@ contains
     !!
     !! @ingroup group_lexer
     function token_str(self, i) result(s)
-        class(token_list_t), intent(in) :: self
+        class(token_list), intent(in)   :: self
         integer, intent(in)             :: i
         character(:), allocatable       :: s
 
@@ -134,7 +134,7 @@ contains
     end function
 
     subroutine push(tl, kind, text, line, col)
-        type(token_list_t), intent(inout) :: tl
+        type(token_list), intent(inout)   :: tl
         integer, intent(in)               :: kind, line, col
         character(*), intent(in)          :: text
         !private
@@ -322,7 +322,7 @@ contains
     !! @ingroup group_lexer
     subroutine tokenize(src, tl)
         character(*), intent(in)        :: src
-        type(token_list_t), intent(out) :: tl
+        type(token_list), intent(out)   :: tl
         !private
         character(:), allocatable :: clean
         integer :: i, k
@@ -343,7 +343,7 @@ contains
 
     subroutine tokenize_text(src, tl)
         character(*), intent(in)          :: src
-        type(token_list_t), intent(inout) :: tl
+        type(token_list), intent(inout)   :: tl
         !private
         integer :: i, n, line, line_start, start, col, next
         character :: c, q

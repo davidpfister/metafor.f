@@ -27,7 +27,7 @@ contains
         character(*), intent(in), optional :: tag
         character(:), allocatable          :: text
         !private
-        type(doc_t) :: doc
+        type(document) :: doc
         integer :: root
 
         text = ''
@@ -49,7 +49,7 @@ contains
         integer, intent(out)                             :: stat
         character(:), allocatable, intent(out), optional :: msg
         !private
-        type(doc_t) :: doc
+        type(document) :: doc
         character(:), allocatable :: m
         integer :: p, root
 
@@ -79,7 +79,7 @@ contains
     ! ---- writing --------------------------------------------------------------
 
     recursive subroutine emit(doc, id, ind, out)
-        type(doc_t), intent(in)                  :: doc
+        type(document), intent(in)               :: doc
         integer, intent(in)                      :: id, ind
         character(:), allocatable, intent(inout) :: out
         !private
@@ -135,7 +135,7 @@ contains
     recursive integer function parse_element(text, p, doc, parent, m) result(id)
         character(*), intent(in)                 :: text
         integer, intent(inout)                   :: p
-        type(doc_t), intent(inout)               :: doc
+        type(document), intent(inout)            :: doc
         integer, intent(in)                      :: parent
         character(:), allocatable, intent(inout) :: m
         !private

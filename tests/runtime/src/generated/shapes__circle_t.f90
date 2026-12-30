@@ -16,7 +16,8 @@ submodule (metafor:registry) mf_shapes__circle_t
 
 contains
 
-    module procedure mf_make_shapes__circle_t
+    module function mf_make_shapes__circle_t() result(d)
+        class(type_descriptor), allocatable :: d
         type(descriptor), allocatable :: x
         allocate (x)
         x%name = 'circle_t'
@@ -51,7 +52,7 @@ contains
         x%creatable = .true.
         x%constructor = binding_info('circle_t', BINDING_FUNCTION, .true., .true., 1, 2)
         call move_alloc(x, d)
-    end procedure mf_make_shapes__circle_t
+    end function mf_make_shapes__circle_t
 
     logical function is_type_of(self, obj)
         class(descriptor), intent(in) :: self
@@ -67,7 +68,7 @@ contains
         class(descriptor), intent(in) :: self
         class(*), intent(in), target :: obj
         integer, intent(in) :: i
-        type(value_t) :: v
+        type(value_ref) :: v
         select type (x => obj)
         type is (mf_t)
             select case (i)
@@ -128,7 +129,7 @@ contains
         class(descriptor), intent(in) :: self
         class(*), intent(inout), target :: obj
         integer, intent(in) :: i
-        type(argument_t), intent(in) :: args(:)
+        type(argument_ref), intent(in) :: args(:)
         integer, intent(out) :: stat
         stat = META_NOT_CALLABLE
         select type (x => obj)
@@ -159,8 +160,8 @@ contains
         class(descriptor), intent(in) :: self
         class(*), intent(inout), target :: obj
         integer, intent(in) :: i
-        type(argument_t), intent(in) :: args(:)
-        type(result_t), intent(inout) :: res
+        type(argument_ref), intent(in) :: args(:)
+        type(call_result), intent(inout) :: res
         integer, intent(out) :: stat
         stat = META_NOT_CALLABLE
         select type (x => obj)
@@ -189,8 +190,8 @@ contains
 
     subroutine create_instance(self, args, res, stat)
         class(descriptor), intent(in) :: self
-        type(argument_t), intent(in) :: args(:)
-        type(result_t), intent(inout) :: res
+        type(argument_ref), intent(in) :: args(:)
+        type(call_result), intent(inout) :: res
         integer, intent(out) :: stat
         stat = META_BAD_ARGUMENTS
         call mf_new(args, stat, res)
@@ -205,7 +206,7 @@ contains
     ! Subroutine describe.
     subroutine mf_b_describe(x, args, stat)
         type(mf_t), intent(inout) :: x
-        type(argument_t), intent(in) :: args(:)
+        type(argument_ref), intent(in) :: args(:)
         integer, intent(inout) :: stat
         if (size(args) == 0) then
             call x%describe()
@@ -217,7 +218,7 @@ contains
     ! Subroutine move.
     subroutine mf_b_move(x, args, stat)
         type(mf_t), intent(inout) :: x
-        type(argument_t), intent(in) :: args(:)
+        type(argument_ref), intent(in) :: args(:)
         integer, intent(inout) :: stat
         if (size(args) == 2) then
             if (args(1)%rank == 0 .and. args(2)%rank == 0) then
@@ -237,7 +238,7 @@ contains
     ! Subroutine get_center.
     subroutine mf_b_get_center(x, args, stat)
         type(mf_t), intent(inout) :: x
-        type(argument_t), intent(in) :: args(:)
+        type(argument_ref), intent(in) :: args(:)
         integer, intent(inout) :: stat
         if (size(args) == 2) then
             if (args(1)%rank == 0 .and. args(2)%rank == 0) then
@@ -257,7 +258,7 @@ contains
     ! Subroutine set_label.
     subroutine mf_b_set_label(x, args, stat)
         type(mf_t), intent(inout) :: x
-        type(argument_t), intent(in) :: args(:)
+        type(argument_ref), intent(in) :: args(:)
         integer, intent(inout) :: stat
         if (size(args) == 1) then
             if (args(1)%rank == 0) then
@@ -287,7 +288,7 @@ contains
     ! Subroutine offset.
     subroutine mf_b_offset(x, args, stat)
         type(mf_t), intent(inout) :: x
-        type(argument_t), intent(in) :: args(:)
+        type(argument_ref), intent(in) :: args(:)
         integer, intent(inout) :: stat
         if (size(args) == 1) then
             select case (args(1)%rank)
@@ -354,7 +355,7 @@ contains
     ! Subroutine zero_view.
     subroutine mf_b_zero_view(x, args, stat)
         type(mf_t), intent(inout) :: x
-        type(argument_t), intent(in) :: args(:)
+        type(argument_ref), intent(in) :: args(:)
         integer, intent(inout) :: stat
         if (size(args) == 1) then
             if (args(1)%rank == 1) then
@@ -371,7 +372,7 @@ contains
     ! Subroutine grow.
     subroutine mf_b_grow(x, args, stat)
         type(mf_t), intent(inout) :: x
-        type(argument_t), intent(in) :: args(:)
+        type(argument_ref), intent(in) :: args(:)
         integer, intent(inout) :: stat
         if (size(args) == 0) then
             call x%grow()
@@ -383,7 +384,7 @@ contains
     ! Subroutine scale (generic: one block per specific).
     subroutine mf_b_scale(x, args, stat)
         type(mf_t), intent(inout) :: x
-        type(argument_t), intent(in) :: args(:)
+        type(argument_ref), intent(in) :: args(:)
         integer, intent(inout) :: stat
         if (size(args) == 1) then
             if (args(1)%rank == 0) then
@@ -410,9 +411,9 @@ contains
     ! Function area.
     subroutine mf_b_area(x, args, stat, res)
         type(mf_t), intent(inout) :: x
-        type(argument_t), intent(in) :: args(:)
+        type(argument_ref), intent(in) :: args(:)
         integer, intent(inout) :: stat
-        type(result_t), intent(inout) :: res
+        type(call_result), intent(inout) :: res
         if (size(args) == 0) then
             allocate (res%scalar, source=x%area())
             res%rank = 0
@@ -424,9 +425,9 @@ contains
     ! Function distance.
     subroutine mf_b_distance(x, args, stat, res)
         type(mf_t), intent(inout) :: x
-        type(argument_t), intent(in) :: args(:)
+        type(argument_ref), intent(in) :: args(:)
         integer, intent(inout) :: stat
-        type(result_t), intent(inout) :: res
+        type(call_result), intent(inout) :: res
         if (size(args) == 1) then
             if (args(1)%rank == 0) then
                 select type (a1 => args(1)%scalar)
@@ -443,9 +444,9 @@ contains
     ! Function contains_point.
     subroutine mf_b_contains_point(x, args, stat, res)
         type(mf_t), intent(inout) :: x
-        type(argument_t), intent(in) :: args(:)
+        type(argument_ref), intent(in) :: args(:)
         integer, intent(inout) :: stat
-        type(result_t), intent(inout) :: res
+        type(call_result), intent(inout) :: res
         if (size(args) == 1) then
             if (args(1)%rank == 1) then
                 select type (a1 => args(1)%r1)
@@ -462,9 +463,9 @@ contains
     ! Function count_items.
     subroutine mf_b_count_items(x, args, stat, res)
         type(mf_t), intent(inout) :: x
-        type(argument_t), intent(in) :: args(:)
+        type(argument_ref), intent(in) :: args(:)
         integer, intent(inout) :: stat
-        type(result_t), intent(inout) :: res
+        type(call_result), intent(inout) :: res
         if (size(args) == 1) then
             select case (args(1)%rank)
             case (0)
@@ -530,9 +531,9 @@ contains
     ! Function total.
     subroutine mf_b_total(x, args, stat, res)
         type(mf_t), intent(inout) :: x
-        type(argument_t), intent(in) :: args(:)
+        type(argument_ref), intent(in) :: args(:)
         integer, intent(inout) :: stat
-        type(result_t), intent(inout) :: res
+        type(call_result), intent(inout) :: res
         if (size(args) == 1) then
             if (args(1)%rank == 1) then
                 select type (a1 => args(1)%r1)
@@ -553,9 +554,9 @@ contains
     ! Function center_copy.
     subroutine mf_b_center_copy(x, args, stat, res)
         type(mf_t), intent(inout) :: x
-        type(argument_t), intent(in) :: args(:)
+        type(argument_ref), intent(in) :: args(:)
         integer, intent(inout) :: stat
-        type(result_t), intent(inout) :: res
+        type(call_result), intent(inout) :: res
         if (size(args) == 0) then
             allocate (res%r1, source=x%center_copy())
             res%rank = 1
@@ -567,9 +568,9 @@ contains
     ! Function center_view.
     subroutine mf_b_center_view(x, args, stat, res)
         type(mf_t), intent(inout) :: x
-        type(argument_t), intent(in) :: args(:)
+        type(argument_ref), intent(in) :: args(:)
         integer, intent(inout) :: stat
-        type(result_t), intent(inout) :: res
+        type(call_result), intent(inout) :: res
         if (size(args) == 0) then
             block
                 real(mf_k_real64), pointer :: r(:)
@@ -585,9 +586,9 @@ contains
     ! Function title.
     subroutine mf_b_title(x, args, stat, res)
         type(mf_t), intent(inout) :: x
-        type(argument_t), intent(in) :: args(:)
+        type(argument_ref), intent(in) :: args(:)
         integer, intent(inout) :: stat
-        type(result_t), intent(inout) :: res
+        type(call_result), intent(inout) :: res
         if (size(args) == 0) then
             call mf_keep_text(x%title(), res)
             res%rank = 0
@@ -598,9 +599,9 @@ contains
 
     ! Constructor circle_t (generic: one block per specific).
     subroutine mf_new(args, stat, res)
-        type(argument_t), intent(in) :: args(:)
+        type(argument_ref), intent(in) :: args(:)
         integer, intent(inout) :: stat
-        type(result_t), intent(inout) :: res
+        type(call_result), intent(inout) :: res
         if (size(args) == 1) then
             if (args(1)%rank == 0) then
                 select type (a1 => args(1)%scalar)

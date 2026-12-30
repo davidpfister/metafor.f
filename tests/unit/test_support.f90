@@ -5,7 +5,7 @@ module test_support
             clear_diags, &
             failing
     use metafor_parser, only: parse_file
-    use metafor_model, only: model_t
+    use metafor_model, only: model
     use metafor_model_builder, only: build_file, &
             resolve_model
     implicit none
@@ -49,7 +49,7 @@ contains
     !> Parse files into a fresh model, then resolve it. False when a file
     !> fails to parse (its first diagnostic is printed).
     logical function load_model(m, files) result(ok)
-        type(model_t), intent(inout) :: m
+        type(model), intent(inout)   :: m
         character(*), intent(in)     :: files(:)
         !private
         integer :: k, root

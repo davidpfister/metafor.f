@@ -3,7 +3,7 @@
 #   src/user        the user's types
 #   src/generated   the reflection code metafor writes for them
 #   src/serial      the serializers
-#   app             a round trip of a library_t through JSON and XML
+#   app             a round trip of a library through JSON and XML
 #
 # Regenerate after changing src/user (from the root of metafor):
 #   fpm run metafor -- -o examples/serialization/src/generated examples/serialization/src/user

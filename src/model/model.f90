@@ -10,8 +10,8 @@
 !! and main programs are kept too, with everything in them private.
 !!
 !! Features:
-!! - one flat array per kind of entity in @ref metafor_model::model_t
-!!   "model_t", with entities referring to each other by index;
+!! - one flat array per kind of entity in @ref metafor_model::model
+!!   "model", with entities referring to each other by index;
 !! - names resolved across files: the module a USE names, the parent type
 !!   of an extension, the derived type of a declaration;
 !! - queries on inheritance: ancestors, inherited components in structure
@@ -38,7 +38,7 @@
 !!
 !! 1. Build the model of a file and print the components of a type:
 !! @code{.f90}
-!!    type(model_t) :: m
+!!    type(model) :: m
 !!    integer :: t, i
 !!    integer, allocatable :: comps(:)
 !!
@@ -80,7 +80,7 @@ module metafor_model
     implicit none
     private
 
-    ! Program units (module_t%kind)
+    ! Program units (program_unit%kind)
     !> Program unit kind: a module.
     !! @ingroup group_model
     integer, parameter, public :: UNIT_MODULE = 1, UNIT_SUBMODULE = 2, UNIT_PROGRAM = 3
@@ -103,7 +103,7 @@ module metafor_model
     !! Accessibility PRIVATE; everything in a submodule or program is PRIVATE.
     !! @ingroup group_model
 
-    ! Declared types (typespec_t%base)
+    ! Declared types (typespec%base)
     !> Declared type: none (implicitly typed, or no type).
     !! @ingroup group_model
     integer, parameter, public :: TS_NONE = 0, TS_INTEGER = 1, TS_REAL = 2, TS_COMPLEX = 3, &
@@ -182,7 +182,7 @@ module metafor_model
     !! INTENT(INOUT).
     !! @ingroup group_model
 
-    ! Attribute bits (var_t%attrs)
+    ! Attribute bits (data_entity%attrs)
     !> Variable attribute PARAMETER.
     !! @ingroup group_model
     integer, parameter, public :: ATTR_PARAMETER = 1, ATTR_ALLOCATABLE = 2, ATTR_POINTER = 4, &
@@ -243,7 +243,7 @@ module metafor_model
     !! A LEN type parameter.
     !! @ingroup group_model
 
-    ! Derived type attribute bits (type_t%attrs)
+    ! Derived type attribute bits (derived_type%attrs)
     !> Derived type attribute ABSTRACT.
     !! @ingroup group_model
     integer, parameter, public :: TYPEATTR_ABSTRACT = 1, TYPEATTR_BIND_C = 2, TYPEATTR_SEQUENCE = 4
@@ -254,7 +254,7 @@ module metafor_model
     !! Derived type with a SEQUENCE statement.
     !! @ingroup group_model
 
-    ! Type-bound procedures (binding_t%kind) and their attribute bits
+    ! Type-bound procedures (binding%kind) and their attribute bits
     !> Binding kind: a specific type-bound procedure.
     !! @ingroup group_model
     integer, parameter, public :: BINDING_SPECIFIC = 1, BINDING_GENERIC = 2, BINDING_FINAL = 3
@@ -275,7 +275,7 @@ module metafor_model
     !! Binding attribute NON_OVERRIDABLE.
     !! @ingroup group_model
 
-    ! Procedures (proc_t%kind) and their prefix bits (proc_t%prefix)
+    ! Procedures (subprogram%kind) and their prefix bits (subprogram%prefix)
     !> Procedure kind: a function.
     !! @ingroup group_model
     integer, parameter, public :: PROCKIND_FUNCTION = 1, PROCKIND_SUBROUTINE = 2, &
@@ -311,16 +311,16 @@ module metafor_model
     !! Procedure prefix NON_RECURSIVE.
     !! @ingroup group_model
 
-    public :: model_t, module_t, use_t, rename_t, access_t, type_t, var_t, binding_t, proc_t, &
-            generic_t, enum_t, typespec_t, name_t
+    public :: model, program_unit, use_statement, rename, access_statement, derived_type, data_entity, binding, subprogram, &
+            generic_interface, enumeration, typespec, name_entry
     public :: append_name
     public :: typespec_text, decl_text, is_intrinsic_module
 
     !> A name, the element of the shared list of names of the model.
     !!
-    !! The targets of bindings and generics are ranges of `model_t%names`.
+    !! The targets of bindings and generics are ranges of `model%names`.
     !!
-    !! @section name_t_examples Examples
+    !! @section name_entry_examples Examples
     !! @code{.f90}
     !!    do k = b%first_target, b%first_target + b%n_target - 1
     !!        print '(a)', m%names(k)%s
@@ -328,7 +328,7 @@ module metafor_model
     !! @endcode
     !!
     !! @ingroup group_model
-    type :: name_t
+    type :: name_entry
         character(:), allocatable :: s !< The name.
     end type
 
@@ -343,9 +343,9 @@ module metafor_model
     !!   default; `len` is `*` or `:` when assumed or deferred;
     !! - `params`: the type parameter values of a parameterized derived type,
     !!   as text;
-    !! - `type_ref`: the derived type in `model_t%types` once resolved, or 0.
+    !! - `type_ref`: the derived type in `model%types` once resolved, or 0.
     !!
-    !! @section typespec_t_examples Examples
+    !! @section typespec_examples Examples
     !! @code{.f90}
     !!    ! real(dp), allocatable :: x(:)
     !!    print '(a)', typespec_text(v%ts)      ! real(dp)
@@ -353,7 +353,7 @@ module metafor_model
     !! @endcode
     !!
     !! @ingroup group_model
-    type :: typespec_t
+    type :: typespec
         integer :: base = TS_NONE
         character(:), allocatable :: name, kind, len, params
         integer :: type_ref = 0
@@ -370,14 +370,14 @@ module metafor_model
     !! - `first_*`, `n_*`: the ranges of its USE statements, access
     !!   statements, types, variables, procedures, generics and enumerations.
     !!
-    !! @section module_t_examples Examples
+    !! @section program_unit_examples Examples
     !! @code{.f90}
     !!    md = m%find_module('shapes', UNIT_MODULE)
     !!    print '(a,": ",i0," types")', m%modules(md)%file, m%modules(md)%n_type
     !! @endcode
     !!
     !! @ingroup group_model
-    type :: module_t
+    type :: program_unit
         character(:), allocatable :: name, file, parent
         integer :: kind = UNIT_MODULE, line = 0, default_access = ACCESS_PUBLIC
         integer :: first_use = 0, n_use = 0, first_access = 0, n_access = 0
@@ -397,7 +397,7 @@ module metafor_model
     !! - `intrinsic`, `only`: whether the statement says INTRINSIC or ONLY;
     !! - `first_rename`, `n_rename`: its ONLY items and renames.
     !!
-    !! @section use_t_examples Examples
+    !! @section use_statement_examples Examples
     !! @code{.f90}
     !!    ! use, intrinsic :: iso_fortran_env, only: dp => real64
     !!    associate(u => m%uses(k))
@@ -407,7 +407,7 @@ module metafor_model
     !! @endcode
     !!
     !! @ingroup group_model
-    type :: use_t
+    type :: use_statement
         character(:), allocatable :: name
         integer :: owner_kind = OWNER_MODULE, owner = 0, module_ref = 0
         logical :: intrinsic = .false., only = .false.
@@ -418,7 +418,7 @@ module metafor_model
     !!
     !! For an ONLY item that is not renamed, both names are equal.
     !!
-    !! @section rename_t_examples Examples
+    !! @section rename_examples Examples
     !! @code{.f90}
     !!    associate(r => m%renames(k))
     !!        if (r%local /= r%original) print '(a," renames ",a)', r%local, r%original
@@ -426,7 +426,7 @@ module metafor_model
     !! @endcode
     !!
     !! @ingroup group_model
-    type :: rename_t
+    type :: rename
         character(:), allocatable :: local, original !< The local and the original name.
     end type
 
@@ -434,7 +434,7 @@ module metafor_model
     !!
     !! The builder applies these statements to the entities of the unit.
     !!
-    !! @section access_t_examples Examples
+    !! @section access_statement_examples Examples
     !! @code{.f90}
     !!    ! public :: circle_t
     !!    associate(a => m%accesses(k))
@@ -443,7 +443,7 @@ module metafor_model
     !! @endcode
     !!
     !! @ingroup group_model
-    type :: access_t
+    type :: access_statement
         character(:), allocatable :: name !< The name.
         integer :: access = ACCESS_PUBLIC !< `ACCESS_PUBLIC` or `ACCESS_PRIVATE`.
     end type
@@ -460,7 +460,7 @@ module metafor_model
     !! - `first_param`, `first_comp`, `first_binding` and their counts: its
     !!   type parameters and components (in `vars`) and bindings.
     !!
-    !! @section type_t_examples Examples
+    !! @section derived_type_examples Examples
     !! @code{.f90}
     !!    t = m%find_type('shapes', 'circle_t')
     !!    if (iand(m%types(t)%attrs, TYPEATTR_ABSTRACT) /= 0) print '(a)', 'abstract'
@@ -468,7 +468,7 @@ module metafor_model
     !! @endcode
     !!
     !! @ingroup group_model
-    type :: type_t
+    type :: derived_type
         character(:), allocatable :: name, parent_name
         integer :: module = 0, line = 0, parent = 0, attrs = 0, access = ACCESS_DEFAULT
         logical :: private_components = .false., private_bindings = .false.
@@ -491,7 +491,7 @@ module metafor_model
     !! - `pass`: the PASS argument of a procedure pointer component;
     !!   `bind_name`: the NAME= of BIND(C).
     !!
-    !! @section var_t_examples Examples
+    !! @section data_entity_examples Examples
     !! @code{.f90}
     !!    v = m%types(t)%first_comp
     !!    print '(a)', decl_text(m%vars(v))     ! real(dp), allocatable :: x(:, :)
@@ -499,9 +499,9 @@ module metafor_model
     !! @endcode
     !!
     !! @ingroup group_model
-    type :: var_t
+    type :: data_entity
         character(:), allocatable :: name, shape, coshape, init, pass, bind_name
-        type(typespec_t) :: ts
+        type(typespec) :: ts
         integer :: owner_kind = 0, owner = 0, role = 0, attrs = 0, intent = INTENT_NONE
         integer :: rank = 0, corank = 0, access = ACCESS_DEFAULT, line = 0
         logical :: pointer_init = .false.
@@ -519,9 +519,9 @@ module metafor_model
     !!   `access`: its accessibility;
     !! - `owner`, `line`: the type and where the binding is declared;
     !! - `first_target`, `n_target`: the specifics of a GENERIC or the
-    !!   subroutines of a FINAL, in `model_t%names`.
+    !!   subroutines of a FINAL, in `model%names`.
     !!
-    !! @section binding_t_examples Examples
+    !! @section binding_examples Examples
     !! @code{.f90}
     !!    ids = m%all_bindings(t)
     !!    do i = 1, size(ids)
@@ -532,7 +532,7 @@ module metafor_model
     !! @endcode
     !!
     !! @ingroup group_model
-    type :: binding_t
+    type :: binding
         character(:), allocatable :: name, procedure, interface, pass
         integer :: owner = 0, kind = BINDING_SPECIFIC, attrs = 0, access = ACCESS_DEFAULT, line = 0
         integer :: first_target = 0, n_target = 0
@@ -552,7 +552,7 @@ module metafor_model
     !! - `bind_c`, `bind_name`: BIND(C) and its NAME=; `access`: its
     !!   accessibility.
     !!
-    !! @section proc_t_examples Examples
+    !! @section subprogram_examples Examples
     !! @code{.f90}
     !!    associate(p => m%procs(k))
     !!        do a = p%first_arg, p%first_arg + p%n_arg - 1
@@ -562,7 +562,7 @@ module metafor_model
     !! @endcode
     !!
     !! @ingroup group_model
-    type :: proc_t
+    type :: subprogram
         character(:), allocatable :: name, bind_name, generic
         integer :: module = 0, kind = PROCKIND_SUBROUTINE, prefix = 0, result = 0
         integer :: first_arg = 0, n_arg = 0, first_use = 0, n_use = 0
@@ -577,7 +577,7 @@ module metafor_model
     !! `read(formatted)` and the like. The specific procedures are
     !! `names(first_target : first_target + n_target - 1)`.
     !!
-    !! @section generic_t_examples Examples
+    !! @section generic_interface_examples Examples
     !! @code{.f90}
     !!    associate(g => m%generics(k))
     !!        print '(a,": ",i0," specifics")', g%name, g%n_target   ! area: 2 specifics
@@ -585,7 +585,7 @@ module metafor_model
     !! @endcode
     !!
     !! @ingroup group_model
-    type :: generic_t
+    type :: generic_interface
         character(:), allocatable :: name
         integer :: module = 0, access = ACCESS_DEFAULT, line = 0
         integer :: first_target = 0, n_target = 0
@@ -598,7 +598,7 @@ module metafor_model
     !! with the role `ROLE_ENUMERATOR` and the value written in the source,
     !! if any, as `init`.
     !!
-    !! @section enum_t_examples Examples
+    !! @section enumeration_examples Examples
     !! @code{.f90}
     !!    associate(e => m%enums(k))
     !!        do v = e%first_value, e%first_value + e%n_value - 1
@@ -608,7 +608,7 @@ module metafor_model
     !! @endcode
     !!
     !! @ingroup group_model
-    type :: enum_t
+    type :: enumeration
         character(:), allocatable :: name
         integer :: module = 0, access = ACCESS_DEFAULT, line = 0
         logical :: bind_c = .false.
@@ -626,9 +626,9 @@ module metafor_model
     !! query methods answer the questions code generation asks (find a type,
     !! walk the inheritance chain, list inherited components and bindings).
     !!
-    !! @section model_t_examples Examples
+    !! @section model_type_examples Examples
     !! @code{.f90}
-    !!    type(model_t) :: m
+    !!    type(model) :: m
     !!
     !!    call build_file(m, parse_file('src/shapes.f90'), 'src/shapes.f90')
     !!    call resolve_model(m)
@@ -640,18 +640,18 @@ module metafor_model
     !! @endcode
     !!
     !! @ingroup group_model
-    type :: model_t
-        type(module_t), allocatable :: modules(:)
-        type(use_t), allocatable :: uses(:)
-        type(rename_t), allocatable :: renames(:)
-        type(access_t), allocatable :: accesses(:)
-        type(type_t), allocatable :: types(:)
-        type(var_t), allocatable :: vars(:)
-        type(binding_t), allocatable :: bindings(:)
-        type(proc_t), allocatable :: procs(:)
-        type(generic_t), allocatable :: generics(:)
-        type(enum_t), allocatable :: enums(:)
-        type(name_t), allocatable :: names(:)
+    type :: model
+        type(program_unit), allocatable :: modules(:)
+        type(use_statement), allocatable :: uses(:)
+        type(rename), allocatable :: renames(:)
+        type(access_statement), allocatable :: accesses(:)
+        type(derived_type), allocatable :: types(:)
+        type(data_entity), allocatable :: vars(:)
+        type(binding), allocatable :: bindings(:)
+        type(subprogram), allocatable :: procs(:)
+        type(generic_interface), allocatable :: generics(:)
+        type(enumeration), allocatable :: enums(:)
+        type(name_entry), allocatable :: names(:)
         integer :: n_modules = 0, n_uses = 0, n_renames = 0, n_accesses = 0, n_types = 0, &
                 n_vars = 0, n_bindings = 0, n_procs = 0, n_generics = 0, n_enums = 0, n_names = 0
     contains
@@ -684,9 +684,9 @@ contains
     !!
     !! @ingroup group_model
     integer function new_module(m) result(id)
-        class(model_t), intent(inout) :: m
+        class(model), intent(inout) :: m
         !private
-        type(module_t), allocatable :: tmp(:)
+        type(program_unit), allocatable :: tmp(:)
         integer :: i
 
         if (.not. allocated(m%modules)) allocate(m%modules(16))
@@ -699,7 +699,7 @@ contains
         end if
         m%n_modules = m%n_modules + 1
         id = m%n_modules
-        m%modules(id) = module_t(name='', file='', parent='')
+        m%modules(id) = program_unit(name='', file='', parent='')
     end function
 
     !> Adds an empty USE statement.
@@ -714,9 +714,9 @@ contains
     !!
     !! @ingroup group_model
     integer function new_use(m) result(id)
-        class(model_t), intent(inout) :: m
+        class(model), intent(inout) :: m
         !private
-        type(use_t), allocatable :: tmp(:)
+        type(use_statement), allocatable :: tmp(:)
         integer :: i
 
         if (.not. allocated(m%uses)) allocate(m%uses(16))
@@ -729,7 +729,7 @@ contains
         end if
         m%n_uses = m%n_uses + 1
         id = m%n_uses
-        m%uses(id) = use_t(name='')
+        m%uses(id) = use_statement(name='')
     end function
 
     !> Adds a rename or ONLY item.
@@ -748,10 +748,10 @@ contains
     !!
     !! @ingroup group_model
     integer function new_rename(m, local, original) result(id)
-        class(model_t), intent(inout) :: m
+        class(model), intent(inout)   :: m
         character(*), intent(in)      :: local, original
         !private
-        type(rename_t), allocatable :: tmp(:)
+        type(rename), allocatable :: tmp(:)
         character(:), allocatable :: l, o
         integer :: i
 
@@ -767,7 +767,7 @@ contains
         end if
         m%n_renames = m%n_renames + 1
         id = m%n_renames
-        m%renames(id) = rename_t(local=l, original=o)
+        m%renames(id) = rename(local=l, original=o)
     end function
 
     !> Adds a name of an access statement.
@@ -786,11 +786,11 @@ contains
     !!
     !! @ingroup group_model
     integer function new_access(m, name, access) result(id)
-        class(model_t), intent(inout) :: m
+        class(model), intent(inout)   :: m
         character(*), intent(in)      :: name
         integer, intent(in)           :: access
         !private
-        type(access_t), allocatable :: tmp(:)
+        type(access_statement), allocatable :: tmp(:)
         character(:), allocatable :: nm
         integer :: i, a
 
@@ -806,7 +806,7 @@ contains
         end if
         m%n_accesses = m%n_accesses + 1
         id = m%n_accesses
-        m%accesses(id) = access_t(name=nm, access=a)
+        m%accesses(id) = access_statement(name=nm, access=a)
     end function
 
     !> Adds an empty derived type.
@@ -821,9 +821,9 @@ contains
     !!
     !! @ingroup group_model
     integer function new_type(m) result(id)
-        class(model_t), intent(inout) :: m
+        class(model), intent(inout) :: m
         !private
-        type(type_t), allocatable :: tmp(:)
+        type(derived_type), allocatable :: tmp(:)
         integer :: i
 
         if (.not. allocated(m%types)) allocate(m%types(16))
@@ -836,7 +836,7 @@ contains
         end if
         m%n_types = m%n_types + 1
         id = m%n_types
-        m%types(id) = type_t(name='', parent_name='')
+        m%types(id) = derived_type(name='', parent_name='')
     end function
 
     !> Adds an empty data entity.
@@ -851,9 +851,9 @@ contains
     !!
     !! @ingroup group_model
     integer function new_var(m) result(id)
-        class(model_t), intent(inout) :: m
+        class(model), intent(inout) :: m
         !private
-        type(var_t), allocatable :: tmp(:)
+        type(data_entity), allocatable :: tmp(:)
         integer :: i
 
         if (.not. allocated(m%vars)) allocate(m%vars(64))
@@ -866,8 +866,8 @@ contains
         end if
         m%n_vars = m%n_vars + 1
         id = m%n_vars
-        m%vars(id) = var_t(name='', shape='', coshape='', init='', pass='', bind_name='', &
-                ts=typespec_t(name='', kind='', len='', params=''))
+        m%vars(id) = data_entity(name='', shape='', coshape='', init='', pass='', bind_name='', &
+                ts=typespec(name='', kind='', len='', params=''))
     end function
 
     !> Adds an empty binding.
@@ -882,9 +882,9 @@ contains
     !!
     !! @ingroup group_model
     integer function new_binding(m) result(id)
-        class(model_t), intent(inout) :: m
+        class(model), intent(inout) :: m
         !private
-        type(binding_t), allocatable :: tmp(:)
+        type(binding), allocatable :: tmp(:)
         integer :: i
 
         if (.not. allocated(m%bindings)) allocate(m%bindings(16))
@@ -897,7 +897,7 @@ contains
         end if
         m%n_bindings = m%n_bindings + 1
         id = m%n_bindings
-        m%bindings(id) = binding_t(name='', procedure='', interface='', pass='')
+        m%bindings(id) = binding(name='', procedure='', interface='', pass='')
     end function
 
     !> Adds an empty procedure.
@@ -912,9 +912,9 @@ contains
     !!
     !! @ingroup group_model
     integer function new_proc(m) result(id)
-        class(model_t), intent(inout) :: m
+        class(model), intent(inout) :: m
         !private
-        type(proc_t), allocatable :: tmp(:)
+        type(subprogram), allocatable :: tmp(:)
         integer :: i
 
         if (.not. allocated(m%procs)) allocate(m%procs(16))
@@ -927,7 +927,7 @@ contains
         end if
         m%n_procs = m%n_procs + 1
         id = m%n_procs
-        m%procs(id) = proc_t(name='', bind_name='', generic='')
+        m%procs(id) = subprogram(name='', bind_name='', generic='')
     end function
 
     !> Adds an empty generic interface.
@@ -942,9 +942,9 @@ contains
     !!
     !! @ingroup group_model
     integer function new_generic(m) result(id)
-        class(model_t), intent(inout) :: m
+        class(model), intent(inout) :: m
         !private
-        type(generic_t), allocatable :: tmp(:)
+        type(generic_interface), allocatable :: tmp(:)
         integer :: i
 
         if (.not. allocated(m%generics)) allocate(m%generics(16))
@@ -957,7 +957,7 @@ contains
         end if
         m%n_generics = m%n_generics + 1
         id = m%n_generics
-        m%generics(id) = generic_t(name='')
+        m%generics(id) = generic_interface(name='')
     end function
 
     !> Adds an empty enumeration.
@@ -972,9 +972,9 @@ contains
     !!
     !! @ingroup group_model
     integer function new_enum(m) result(id)
-        class(model_t), intent(inout) :: m
+        class(model), intent(inout) :: m
         !private
-        type(enum_t), allocatable :: tmp(:)
+        type(enumeration), allocatable :: tmp(:)
         integer :: i
 
         if (.not. allocated(m%enums)) allocate(m%enums(16))
@@ -987,7 +987,7 @@ contains
         end if
         m%n_enums = m%n_enums + 1
         id = m%n_enums
-        m%enums(id) = enum_t(name='')
+        m%enums(id) = enumeration(name='')
     end function
 
     !> Adds a name to the shared list of names.
@@ -1004,10 +1004,10 @@ contains
     !!
     !! @ingroup group_model
     integer function new_name(m, s) result(id)
-        class(model_t), intent(inout) :: m
+        class(model), intent(inout)   :: m
         character(*), intent(in)      :: s
         !private
-        type(name_t), allocatable :: tmp(:)
+        type(name_entry), allocatable :: tmp(:)
         character(:), allocatable :: v
         integer :: i
 
@@ -1022,7 +1022,7 @@ contains
         end if
         m%n_names = m%n_names + 1
         id = m%n_names
-        m%names(id) = name_t(s=v)
+        m%names(id) = name_entry(s=v)
     end function
 
     !> Removes every entity.
@@ -1034,7 +1034,7 @@ contains
     !!
     !! @ingroup group_model
     subroutine clear(m)
-        class(model_t), intent(inout) :: m
+        class(model), intent(inout) :: m
 
         if (allocated(m%modules)) deallocate(m%modules)
         if (allocated(m%uses)) deallocate(m%uses)
@@ -1076,7 +1076,7 @@ contains
     !!
     !! @ingroup group_model
     integer function find_module(m, name, kind) result(id)
-        class(model_t), intent(in)    :: m
+        class(model), intent(in)      :: m
         character(*), intent(in)      :: name
         integer, intent(in), optional :: kind
         !private
@@ -1102,7 +1102,7 @@ contains
     !!
     !! @ingroup group_model
     integer function find_type(m, module_name, type_name) result(id)
-        class(model_t), intent(in) :: m
+        class(model), intent(in)   :: m
         character(*), intent(in)   :: module_name, type_name
         !private
         integer :: md
@@ -1124,7 +1124,7 @@ contains
     !!
     !! @ingroup group_model
     integer function local_type(m, md, name) result(id)
-        class(model_t), intent(in) :: m
+        class(model), intent(in)   :: m
         integer, intent(in)        :: md
         character(*), intent(in)   :: name
         !private
@@ -1150,7 +1150,7 @@ contains
     !!
     !! @ingroup group_model
     function qualified_name(m, t) result(s)
-        class(model_t), intent(in) :: m
+        class(model), intent(in)   :: m
         integer, intent(in)        :: t
         character(:), allocatable  :: s
 
@@ -1171,7 +1171,7 @@ contains
     !!
     !! @ingroup group_model
     logical function is_extension(m, t, base) result(yes)
-        class(model_t), intent(in) :: m
+        class(model), intent(in)   :: m
         integer, intent(in)        :: t, base
         !private
         integer :: k, steps
@@ -1203,7 +1203,7 @@ contains
     !!
     !! @ingroup group_model
     logical function extends_name(m, t, name) result(yes)
-        class(model_t), intent(in) :: m
+        class(model), intent(in)   :: m
         integer, intent(in)        :: t
         character(*), intent(in)   :: name
         !private
@@ -1237,7 +1237,7 @@ contains
     !!
     !! @ingroup group_model
     integer function depth(m, t) result(d)
-        class(model_t), intent(in) :: m
+        class(model), intent(in)   :: m
         integer, intent(in)        :: t
         !private
         integer :: k
@@ -1261,7 +1261,7 @@ contains
     !!
     !! @ingroup group_model
     function all_components(m, t) result(ids)
-        class(model_t), intent(in) :: m
+        class(model), intent(in)   :: m
         integer, intent(in)        :: t
         integer, allocatable       :: ids(:)
         !private
@@ -1290,7 +1290,7 @@ contains
     !!
     !! @ingroup group_model
     function all_bindings(m, t) result(ids)
-        class(model_t), intent(in) :: m
+        class(model), intent(in)   :: m
         integer, intent(in)        :: t
         integer, allocatable       :: ids(:)
         !private
@@ -1330,7 +1330,7 @@ contains
     !!
     !! @ingroup group_model
     logical function is_public_type(m, t) result(yes)
-        class(model_t), intent(in) :: m
+        class(model), intent(in)   :: m
         integer, intent(in)        :: t
 
         yes = m%types(t)%access == ACCESS_PUBLIC
@@ -1350,7 +1350,7 @@ contains
     !!
     !! @ingroup group_model
     function public_components(m, t) result(ids)
-        class(model_t), intent(in) :: m
+        class(model), intent(in)   :: m
         integer, intent(in)        :: t
         integer, allocatable       :: ids(:)
         !private
@@ -1367,7 +1367,7 @@ contains
     !> @cond
     !> chain(0) = t, chain(1) its parent, ...; returns the index of the last.
     integer function chain_of(m, t, chain) result(n)
-        class(model_t), intent(in) :: m
+        class(model), intent(in)   :: m
         integer, intent(in)        :: t
         integer, intent(out)       :: chain(0:64)
         !private
@@ -1428,7 +1428,7 @@ contains
     !!
     !! @ingroup group_model
     function typespec_text(ts) result(s)
-        type(typespec_t), intent(in) :: ts
+        type(typespec), intent(in)   :: ts
         character(:), allocatable    :: s
 
         select case (ts%base)
@@ -1475,8 +1475,8 @@ contains
     !!
     !! @ingroup group_model
     function decl_text(v) result(s)
-        type(var_t), intent(in)   :: v
-        character(:), allocatable :: s
+        type(data_entity), intent(in) :: v
+        character(:), allocatable     :: s
 
         s = typespec_text(v%ts)
         call attr(ATTR_PARAMETER, 'parameter')
@@ -1550,7 +1550,7 @@ contains
 
     !> Appends a name to a list.
     !!
-    !! Not `list = [list, name_t(s)]`: gfortran 13 loses the text when `s` is
+    !! Not `list = [list, name_entry(s)]`: gfortran 13 loses the text when `s` is
     !! an expression.
     !!
     !! @param[inout] list
@@ -1560,10 +1560,10 @@ contains
     !!
     !! @ingroup group_model
     subroutine append_name(list, s)
-        type(name_t), allocatable, intent(inout) :: list(:)
-        character(*), intent(in)                 :: s
+        type(name_entry), allocatable, intent(inout) :: list(:)
+        character(*), intent(in)                     :: s
         !private
-        type(name_t), allocatable :: longer(:)
+        type(name_entry), allocatable :: longer(:)
         integer :: i
 
         allocate(longer(size(list) + 1))

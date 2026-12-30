@@ -72,7 +72,7 @@
 !!
 !! 2. Read and set fields by name:
 !! @code{.f90}
-!!    type(value_t) :: v
+!!    type(value_ref) :: v
 !!
 !!    call set(c, 'radius', 2.0_dp)
 !!    v = get(c, 'radius')                      ! a pointer to c%radius
@@ -115,7 +115,7 @@ module metafor
     implicit none
     private
 
-    public :: type_descriptor, descriptor_slot, field_info, binding_info, value_t
+    public :: type_descriptor, descriptor_slot, field_info, binding_info, value_ref
     public :: type_name, qualified_type_name, type_info, find_type, is_registered, extends_type, &
             registered_types
     public :: fields, field_count, field_names, has_field, get, set
@@ -282,9 +282,9 @@ module metafor
     !! The copy, and what `at` allocates to point at a character element, are
     !! not deallocated.
     !!
-    !! @section value_t_examples Examples
+    !! @section value_ref_examples Examples
     !! @code{.f90}
-    !!    type(value_t) :: v
+    !!    type(value_ref) :: v
     !!
     !!    v = get(c, 'center')
     !!    if (v%defined .and. v%rank == 1) then
@@ -304,7 +304,7 @@ module metafor
     !! @endcode
     !!
     !! @ingroup group_runtime
-    type :: value_t
+    type :: value_ref
         class(*), pointer :: scalar => null()
         class(*), pointer :: r1(:) => null()
         class(*), pointer :: r2(:, :) => null()
@@ -330,7 +330,7 @@ module metafor
     !> which has a polymorphic assumed-rank allocatable dummy, makes ifx
     !> 2024.2 corrupt the heap.) Private: only the generated submodules,
     !> which see this module's private entities, use it.
-    type :: argument_t
+    type :: argument_ref
         class(*), pointer :: scalar
         class(*), pointer :: r1(:)
         class(*), pointer :: r2(:, :)
@@ -344,8 +344,8 @@ module metafor
 
     !> The result of a function binding, set by the generated code: the
     !> component of its rank is allocated (unless it is a disassociated
-    !> pointer). Private, as argument_t.
-    type :: result_t
+    !> pointer). Private, as argument_ref.
+    type :: call_result
         class(*), allocatable :: scalar
         class(*), allocatable :: r1(:)
         class(*), allocatable :: r2(:, :)
@@ -471,7 +471,7 @@ module metafor
     !! @param[out] stat
     !!   `META_OK`, `META_UNKNOWN_TYPE`, `META_UNKNOWN_FIELD` or
     !!   `META_NOT_DEFINED` (optional).
-    !! @return A @ref metafor::value_t "value_t" pointing at the component.
+    !! @return A @ref metafor::value_ref "value_ref" pointing at the component.
     !!
     !! @ingroup group_runtime
     interface get
@@ -513,7 +513,7 @@ module metafor
     logical, parameter :: LFORTRAN = index(compiler_version(), 'LFortran') > 0
 
     !> A pointer to a string whose length is in allocated memory.
-    type :: string_pointer_t
+    type :: string_pointer
         character(:), pointer :: s => null()
     end type
 
@@ -807,7 +807,7 @@ contains
         class(*), intent(in), target   :: obj
         character(*), intent(in)       :: name
         integer, intent(out), optional :: stat
-        type(value_t)                  :: v
+        type(value_ref)                :: v
         !private
         class(type_descriptor), pointer :: d
         integer :: i, st
@@ -844,7 +844,7 @@ contains
         class(*), intent(in), target   :: obj
         integer, intent(in)            :: i
         integer, intent(out), optional :: stat
-        type(value_t)                  :: v
+        type(value_ref)                :: v
         !private
         class(type_descriptor), pointer :: d
         integer :: st
@@ -913,22 +913,22 @@ contains
         call report(st, stat, 'set', name)
     end subroutine
 
-    !> v%at(i): the element i of a rank-1 value (see value_t).
+    !> v%at(i): the element i of a rank-1 value (see value_ref).
     function value_at_index(self, i) result(p)
-        class(value_t), intent(in) :: self
-        integer, intent(in)        :: i
-        class(*), pointer          :: p
+        class(value_ref), intent(in) :: self
+        integer, intent(in)          :: i
+        class(*), pointer            :: p
 
         p => value_at_indices(self, [i])
     end function
 
-    !> v%at([i, j, ...]): an element of a value (see value_t).
+    !> v%at([i, j, ...]): an element of a value (see value_ref).
     !! Each array pointer is copied to a local one before it is indexed:
     !! gfortran gets the size of a character element right only then.
     function value_at_indices(self, i) result(p)
-        class(value_t), intent(in) :: self
-        integer, intent(in)        :: i(:)
-        class(*), pointer          :: p
+        class(value_ref), intent(in) :: self
+        integer, intent(in)          :: i(:)
+        class(*), pointer            :: p
         !private
         class(type_descriptor), pointer :: d
         class(*), pointer :: a1(:), a2(:, :), a3(:, :, :), a4(:, :, :, :), a5(:, :, :, :, :), &
@@ -1072,7 +1072,7 @@ contains
         integer, intent(out), optional  :: stat
         !private
         class(type_descriptor), pointer :: d
-        type(argument_t) :: args(MAX_ARGUMENTS)
+        type(argument_ref) :: args(MAX_ARGUMENTS)
         integer :: i, nargs, st
 
         call bind_arguments(args, nargs, a1, a2, a3, a4, a5, a6, a7, a8)
@@ -1134,8 +1134,8 @@ contains
         integer, intent(out), optional     :: stat
         !private
         class(type_descriptor), pointer :: d
-        type(argument_t) :: args(MAX_ARGUMENTS)
-        type(result_t) :: box
+        type(argument_ref) :: args(MAX_ARGUMENTS)
+        type(call_result) :: box
         integer :: nargs, st
 
         d => find_type(name)
@@ -1173,8 +1173,8 @@ contains
         class(*), optional, target         :: a1(..), a2(..), a3(..), a4(..), a5(..), a6(..), a7(..), a8(..)
         integer, intent(out), optional     :: stat
         !private
-        type(argument_t) :: args(MAX_ARGUMENTS)
-        type(result_t) :: box
+        type(argument_ref) :: args(MAX_ARGUMENTS)
+        type(call_result) :: box
         integer :: nargs, st
 
         call bind_arguments(args, nargs, a1, a2, a3, a4, a5, a6, a7, a8)
@@ -1195,8 +1195,8 @@ contains
         class(*), optional, target         :: a1(..), a2(..), a3(..), a4(..), a5(..), a6(..), a7(..), a8(..)
         integer, intent(out), optional     :: stat
         !private
-        type(argument_t) :: args(MAX_ARGUMENTS)
-        type(result_t) :: box
+        type(argument_ref) :: args(MAX_ARGUMENTS)
+        type(call_result) :: box
         integer :: nargs, st
 
         call bind_arguments(args, nargs, a1, a2, a3, a4, a5, a6, a7, a8)
@@ -1217,8 +1217,8 @@ contains
         class(*), optional, target         :: a1(..), a2(..), a3(..), a4(..), a5(..), a6(..), a7(..), a8(..)
         integer, intent(out), optional     :: stat
         !private
-        type(argument_t) :: args(MAX_ARGUMENTS)
-        type(result_t) :: box
+        type(argument_ref) :: args(MAX_ARGUMENTS)
+        type(call_result) :: box
         integer :: nargs, st
 
         call bind_arguments(args, nargs, a1, a2, a3, a4, a5, a6, a7, a8)
@@ -1239,8 +1239,8 @@ contains
         class(*), optional, target         :: a1(..), a2(..), a3(..), a4(..), a5(..), a6(..), a7(..), a8(..)
         integer, intent(out), optional     :: stat
         !private
-        type(argument_t) :: args(MAX_ARGUMENTS)
-        type(result_t) :: box
+        type(argument_ref) :: args(MAX_ARGUMENTS)
+        type(call_result) :: box
         integer :: nargs, st
 
         call bind_arguments(args, nargs, a1, a2, a3, a4, a5, a6, a7, a8)
@@ -1261,8 +1261,8 @@ contains
         class(*), optional, target         :: a1(..), a2(..), a3(..), a4(..), a5(..), a6(..), a7(..), a8(..)
         integer, intent(out), optional     :: stat
         !private
-        type(argument_t) :: args(MAX_ARGUMENTS)
-        type(result_t) :: box
+        type(argument_ref) :: args(MAX_ARGUMENTS)
+        type(call_result) :: box
         integer :: nargs, st
 
         call bind_arguments(args, nargs, a1, a2, a3, a4, a5, a6, a7, a8)
@@ -1283,8 +1283,8 @@ contains
         class(*), optional, target         :: a1(..), a2(..), a3(..), a4(..), a5(..), a6(..), a7(..), a8(..)
         integer, intent(out), optional     :: stat
         !private
-        type(argument_t) :: args(MAX_ARGUMENTS)
-        type(result_t) :: box
+        type(argument_ref) :: args(MAX_ARGUMENTS)
+        type(call_result) :: box
         integer :: nargs, st
 
         call bind_arguments(args, nargs, a1, a2, a3, a4, a5, a6, a7, a8)
@@ -1305,8 +1305,8 @@ contains
         class(*), optional, target         :: a1(..), a2(..), a3(..), a4(..), a5(..), a6(..), a7(..), a8(..)
         integer, intent(out), optional     :: stat
         !private
-        type(argument_t) :: args(MAX_ARGUMENTS)
-        type(result_t) :: box
+        type(argument_ref) :: args(MAX_ARGUMENTS)
+        type(call_result) :: box
         integer :: nargs, st
 
         call bind_arguments(args, nargs, a1, a2, a3, a4, a5, a6, a7, a8)
@@ -1327,8 +1327,8 @@ contains
         class(*), optional, target         :: a1(..), a2(..), a3(..), a4(..), a5(..), a6(..), a7(..), a8(..)
         integer, intent(out), optional     :: stat
         !private
-        type(argument_t) :: args(MAX_ARGUMENTS)
-        type(result_t) :: box
+        type(argument_ref) :: args(MAX_ARGUMENTS)
+        type(call_result) :: box
         integer :: nargs, st
 
         call bind_arguments(args, nargs, a1, a2, a3, a4, a5, a6, a7, a8)
@@ -1344,12 +1344,12 @@ contains
     !> The result of function binding name of obj, for a result variable of
     !> rank rank, in box.
     subroutine evaluate_box(obj, name, rank, args, nargs, box, st)
-        class(*), intent(inout), target :: obj
-        character(*), intent(in)        :: name
-        integer, intent(in)             :: rank, nargs
-        type(argument_t), intent(in)    :: args(:)
-        type(result_t), intent(inout)   :: box
-        integer, intent(out)            :: st
+        class(*), intent(inout), target  :: obj
+        character(*), intent(in)         :: name
+        integer, intent(in)              :: rank, nargs
+        type(argument_ref), intent(in)   :: args(:)
+        type(call_result), intent(inout) :: box
+        integer, intent(out)             :: st
         !private
         class(type_descriptor), pointer :: d
         integer :: i
@@ -1371,9 +1371,9 @@ contains
     !> be of type character. And as the pointer would hold only until the
     !> return, v gets a copy there, and at asks obj for the element.
     subroutine mf_point_text(v, a, lower, obj, i)
-        type(value_t), intent(inout) :: v
-        class(*), intent(in), target :: a(..), obj
-        integer, intent(in)          :: lower(:), i
+        type(value_ref), intent(inout) :: v
+        class(*), intent(in), target   :: a(..), obj
+        integer, intent(in)            :: lower(:), i
 
         if (LFORTRAN) then
             call copy_text(v, a, lower, lower + shape(a) - 1)
@@ -1400,9 +1400,9 @@ contains
     end subroutine
 
     subroutine copy_text(v, a, lower, upper)
-        type(value_t), intent(inout) :: v
-        class(*), intent(in)         :: a(..)
-        integer, intent(in)          :: lower(:), upper(:)
+        type(value_ref), intent(inout) :: v
+        class(*), intent(in)           :: a(..)
+        integer, intent(in)            :: lower(:), upper(:)
 
         select rank (x => a)
         rank(1)
@@ -1442,7 +1442,7 @@ contains
         character(*), intent(in), target :: c
         class(*), pointer, intent(out)   :: p
         !private
-        type(string_pointer_t), pointer :: h
+        type(string_pointer), pointer :: h
 
         allocate(h)
         h%s => c
@@ -1459,8 +1459,8 @@ contains
     !> Copy a function result of type character to res. As for mf_point_text,
     !> LFortran cannot do it where the type is known.
     subroutine mf_keep_text(value, res)
-        class(*), intent(in)          :: value(..)
-        type(result_t), intent(inout) :: res
+        class(*), intent(in)             :: value(..)
+        type(call_result), intent(inout) :: res
 
         select rank (x => value)
         rank(0)
@@ -1485,7 +1485,7 @@ contains
     !> Whether box holds a result: not when the function returned a
     !> disassociated pointer.
     logical function has_result(box)
-        type(result_t), intent(in) :: box
+        type(call_result), intent(in) :: box
 
         select case (box%rank)
         case (0); has_result = allocated(box%scalar)
@@ -1503,7 +1503,7 @@ contains
     !> Point args(k) at each argument ak given; nargs: how many (-1 if one is
     !> present after an absent one, or cannot be bound).
     subroutine bind_arguments(args, nargs, a1, a2, a3, a4, a5, a6, a7, a8)
-        type(argument_t), intent(out)          :: args(:)
+        type(argument_ref), intent(out)        :: args(:)
         integer, intent(out)                   :: nargs
         class(*), optional, intent(in), target :: a1(..), a2(..), a3(..), a4(..), a5(..), a6(..), a7(..), a8(..)
         !private
@@ -1536,9 +1536,9 @@ contains
     !> associated with the caller's argument after the return (a is a
     !> TARGET, passed without a copy), and it is used only during the call.
     subroutine bind_argument(v, a, ok)
-        type(argument_t), intent(out) :: v
-        class(*), intent(in), target  :: a(..)
-        logical, intent(inout)        :: ok
+        type(argument_ref), intent(out) :: v
+        class(*), intent(in), target    :: a(..)
+        logical, intent(inout)          :: ok
 
         v%scalar => null()
         v%r1 => null()
@@ -1576,8 +1576,8 @@ contains
     !> v%scalar => s (ifx 2024.2 refuses this pointer assignment inside the
     !> RANK (0) block of bind_argument).
     subroutine point_scalar(v, s)
-        type(argument_t), intent(inout) :: v
-        class(*), intent(in), target    :: s
+        type(argument_ref), intent(inout) :: v
+        class(*), intent(in), target      :: s
 
         v%scalar => s
     end subroutine
@@ -1644,7 +1644,7 @@ contains
     !> Returns a short text for a value.
     !!
     !! @param[in] v
-    !!   A @ref metafor::value_t "value_t", or any scalar.
+    !!   A @ref metafor::value_ref "value_ref", or any scalar.
     !! @return The value of a scalar of an intrinsic type, such as `2.5` or
     !!   `.true.`; `<type>` for a derived type, such as `<point_t>`; the
     !!   element type and the shape for an array, such as `real(3,2)`;
@@ -1656,7 +1656,7 @@ contains
         character(:), allocatable :: s
 
         select type (v)
-        type is (value_t)
+        type is (value_ref)
             if (.not. v%defined) then
                 s = '(undefined)'
                 return
@@ -1742,7 +1742,7 @@ contains
         class(type_descriptor), intent(in) :: self
         class(*), intent(in), target       :: obj
         integer, intent(in)                :: i
-        type(value_t)                      :: v
+        type(value_ref)                    :: v
     end function
 
     subroutine no_set_field(self, obj, i, value, stat)
@@ -1771,7 +1771,7 @@ contains
         class(type_descriptor), intent(in) :: self
         class(*), intent(inout), target    :: obj
         integer, intent(in)                :: i
-        type(argument_t), intent(in)       :: args(:)
+        type(argument_ref), intent(in)     :: args(:)
         integer, intent(out)               :: stat
 
         stat = META_NOT_CALLABLE
@@ -1782,8 +1782,8 @@ contains
         class(type_descriptor), intent(in) :: self
         class(*), intent(inout), target    :: obj
         integer, intent(in)                :: i
-        type(argument_t), intent(in)       :: args(:)
-        type(result_t), intent(inout)      :: res
+        type(argument_ref), intent(in)     :: args(:)
+        type(call_result), intent(inout)   :: res
         integer, intent(out)               :: stat
 
         stat = META_NOT_CALLABLE
@@ -1794,8 +1794,8 @@ contains
     !> empty. The object goes to res%scalar.
     subroutine no_create_instance(self, args, res, stat)
         class(type_descriptor), intent(in) :: self
-        type(argument_t), intent(in)       :: args(:)
-        type(result_t), intent(inout)      :: res
+        type(argument_ref), intent(in)     :: args(:)
+        type(call_result), intent(inout)   :: res
         integer, intent(out)               :: stat
 
         stat = META_NOT_CREATABLE
@@ -1861,8 +1861,8 @@ contains
     !> Record the rank of a value returned by get_field, and whether it is
     !> associated.
     subroutine settle(v, rank)
-        type(value_t), intent(inout) :: v
-        integer, intent(in)          :: rank
+        type(value_ref), intent(inout) :: v
+        integer, intent(in)            :: rank
 
         v%rank = rank
         select case (rank)

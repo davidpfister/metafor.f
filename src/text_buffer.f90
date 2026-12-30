@@ -7,20 +7,20 @@
 !! with `text = text // piece` creates, at every step, a temporary as long as
 !! the whole text, which some compilers place on the stack (ifx does) and
 !! which copies the text each time: large outputs overflow the stack and the
-!! cost grows quadratically. @ref metafor_text_buffer::text_buffer_t
-!! "text_buffer_t" keeps the text on the heap and grows it geometrically, so
+!! cost grows quadratically. @ref metafor_text_buffer::text_buffer
+!! "text_buffer" keeps the text on the heap and grows it geometrically, so
 !! appending is amortized constant time.
 !!
 !! Features:
-!! - Appending pieces of any length (@ref metafor_text_buffer::text_buffer_t::put "put").
+!! - Appending pieces of any length (@ref metafor_text_buffer::text_buffer::put "put").
 !! - Copying the collected text to a deferred-length character variable
-!!   (@ref metafor_text_buffer::text_buffer_t::append_to "append_to").
+!!   (@ref metafor_text_buffer::text_buffer::append_to "append_to").
 !!
 !! @section text_buffer_examples Examples
 !!
 !! 1. Build a text, then get it:
 !! @code{.f90}
-!!    type(text_buffer_t) :: b
+!!    type(text_buffer) :: b
 !!    character(:), allocatable :: text
 !!    call b%put('module m' // new_line('a'))
 !!    call b%put('end module m' // new_line('a'))
@@ -32,7 +32,7 @@
 !! @code{.f90}
 !!    subroutine dump(items, text)
 !!        character(:), allocatable, intent(inout) :: text
-!!        type(text_buffer_t) :: b
+!!        type(text_buffer) :: b
 !!        integer :: k
 !!        do k = 1, size(items)
 !!            call b%put(items(k)%name // new_line('a'))
@@ -52,10 +52,10 @@ module metafor_text_buffer
     !! of length L costs O(L) copies in all. A default-initialized buffer is
     !! empty and ready to use; it needs no constructor.
     !!
-    !! @section text_buffer_t_examples Examples
+    !! @section text_buffer_type_examples Examples
     !!
     !! @code{.f90}
-    !!    type(text_buffer_t) :: b
+    !!    type(text_buffer) :: b
     !!    character(:), allocatable :: listing
     !!    integer :: k
     !!    do k = 1, 100000
@@ -66,7 +66,7 @@ module metafor_text_buffer
     !! @endcode
     !!
     !! @ingroup group_text_buffer
-    type, public :: text_buffer_t
+    type, public :: text_buffer
         character(:), allocatable :: s  !< Storage: the text in s(1:n), then spare capacity.
         integer :: n = 0                !< Length of the text appended so far.
     contains
@@ -88,7 +88,7 @@ contains
     !!
     !! @ingroup group_text_buffer
     subroutine put(b, x)
-        class(text_buffer_t), intent(inout) :: b
+        class(text_buffer), intent(inout)   :: b
         character(*), intent(in)            :: x
         !private
         character(:), allocatable :: tmp
@@ -119,7 +119,7 @@ contains
     !!
     !! @ingroup group_text_buffer
     subroutine append_to(b, text)
-        class(text_buffer_t), intent(in)         :: b
+        class(text_buffer), intent(in)           :: b
         character(:), allocatable, intent(inout) :: text
         !private
         character(:), allocatable :: tmp

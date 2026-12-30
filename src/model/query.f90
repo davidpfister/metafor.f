@@ -5,8 +5,8 @@
 !!
 !! A query names an entity kind, `type`, `procedure` or `module`, followed
 !! by filters in brackets, all of which must hold. The result is the list
-!! of matching indices into `model_t%types`, `model_t%procs` or
-!! `model_t%modules`.
+!! of matching indices into `model%types`, `model%procs` or
+!! `model%modules`.
 !!
 !! Features:
 !! - for `type`: `name`, `module`, `parent` (the direct parent), `extends`
@@ -60,7 +60,7 @@ module metafor_model_query
     implicit none
     private
 
-    public :: reflect_query, filter_t
+    public :: reflect_query, filter
     public :: query_from_string, find
     public :: types, types_where_name, types_extending, procedures_where_name, &
             procedures_where_result, modules_where_name
@@ -70,14 +70,14 @@ module metafor_model_query
     !! The key is in lower case; the value is unquoted but otherwise as
     !! written.
     !!
-    !! @section filter_t_examples Examples
+    !! @section filter_examples Examples
     !! @code{.f90}
     !!    q = query_from_string("type[module='Shapes']")
     !!    print '(a,"=",a)', q%filters(1)%key, q%filters(1)%value   ! module=Shapes
     !! @endcode
     !!
     !! @ingroup group_model_query
-    type :: filter_t
+    type :: filter
         character(:), allocatable :: key, value !< The key and the value.
     end type
 
@@ -95,7 +95,7 @@ module metafor_model_query
     !! @ingroup group_model_query
     type :: reflect_query
         character(:), allocatable :: entity !< `type`, `procedure` or `module` in lower case; `''` when malformed.
-        type(filter_t), allocatable :: filters(:) !< The filters, in order.
+        type(filter), allocatable :: filters(:) !< The filters, in order.
     end type
 
 contains
@@ -113,7 +113,7 @@ contains
         type(reflect_query)      :: q
         !private
         character(:), allocatable :: rest
-        type(filter_t), allocatable :: tmp(:)
+        type(filter), allocatable :: tmp(:)
         integer :: lb, rb, eq, n, k
 
         rest = trim(adjustl(str))
@@ -133,7 +133,7 @@ contains
                 return
             end if
             ! Grown by hand: gfortran double-frees the deferred-length
-            ! components in [q%filters, filter_t(...)] built from ASSOCIATE names.
+            ! components in [q%filters, filter(...)] built from ASSOCIATE names.
             n = size(q%filters)
             allocate(tmp(n + 1))
             do k = 1, n
@@ -159,7 +159,7 @@ contains
     !!
     !! @ingroup group_model_query
     function find(m, str) result(ids)
-        type(model_t), intent(in) :: m
+        type(model), intent(in)   :: m
         character(*), intent(in)  :: str
         integer, allocatable      :: ids(:)
         !private
@@ -202,9 +202,9 @@ contains
 
     !> @cond
     logical function type_holds(m, t, f) result(yes)
-        type(model_t), intent(in)  :: m
+        type(model), intent(in)    :: m
         integer, intent(in)        :: t
-        type(filter_t), intent(in) :: f
+        type(filter), intent(in)   :: f
 
         associate(ty => m%types(t))
             select case (f%key)
@@ -220,9 +220,9 @@ contains
     end function
 
     logical function proc_holds(m, p, f) result(yes)
-        type(model_t), intent(in)  :: m
+        type(model), intent(in)    :: m
         integer, intent(in)        :: p
-        type(filter_t), intent(in) :: f
+        type(filter), intent(in)   :: f
 
         associate(pr => m%procs(p))
             select case (f%key)
@@ -243,9 +243,9 @@ contains
     end function
 
     logical function module_holds(m, md, f) result(yes)
-        type(model_t), intent(in)  :: m
+        type(model), intent(in)    :: m
         integer, intent(in)        :: md
-        type(filter_t), intent(in) :: f
+        type(filter), intent(in)   :: f
 
         select case (f%key)
         case ('name'); yes = m%modules(md)%name == lower(f%value)
@@ -274,7 +274,7 @@ contains
     !!
     !! @ingroup group_model_query
     function types(m) result(ids)
-        type(model_t), intent(in) :: m
+        type(model), intent(in)   :: m
         integer, allocatable      :: ids(:)
         !private
         integer :: i
@@ -294,7 +294,7 @@ contains
     !!
     !! @ingroup group_model_query
     function types_where_name(m, name) result(ids)
-        type(model_t), intent(in) :: m
+        type(model), intent(in)   :: m
         character(*), intent(in)  :: name
         integer, allocatable      :: ids(:)
 
@@ -314,7 +314,7 @@ contains
     !!
     !! @ingroup group_model_query
     function types_extending(m, base) result(ids)
-        type(model_t), intent(in) :: m
+        type(model), intent(in)   :: m
         character(*), intent(in)  :: base
         integer, allocatable      :: ids(:)
 
@@ -333,7 +333,7 @@ contains
     !!
     !! @ingroup group_model_query
     function procedures_where_name(m, name) result(ids)
-        type(model_t), intent(in) :: m
+        type(model), intent(in)   :: m
         character(*), intent(in)  :: name
         integer, allocatable      :: ids(:)
 
@@ -352,7 +352,7 @@ contains
     !!
     !! @ingroup group_model_query
     function procedures_where_result(m, result_type) result(ids)
-        type(model_t), intent(in) :: m
+        type(model), intent(in)   :: m
         character(*), intent(in)  :: result_type
         integer, allocatable      :: ids(:)
 
@@ -371,7 +371,7 @@ contains
     !!
     !! @ingroup group_model_query
     function modules_where_name(m, name) result(ids)
-        type(model_t), intent(in) :: m
+        type(model), intent(in)   :: m
         character(*), intent(in)  :: name
         integer, allocatable      :: ids(:)
 
@@ -386,7 +386,7 @@ contains
     !> The name of the parent of t: the resolved type's own name, else the
     !> EXTENDS name as written.
     function parent_name(m, t) result(s)
-        type(model_t), intent(in) :: m
+        type(model), intent(in)   :: m
         integer, intent(in)       :: t
         character(:), allocatable :: s
 
@@ -399,7 +399,7 @@ contains
 
     !> Whether a proper ancestor of t is named name.
     logical function ancestor_named(m, t, name) result(yes)
-        type(model_t), intent(in) :: m
+        type(model), intent(in)   :: m
         integer, intent(in)       :: t
         character(*), intent(in)  :: name
 
@@ -413,7 +413,7 @@ contains
 
     !> The type name or intrinsic type word of a function result.
     function result_word(ts) result(s)
-        type(typespec_t), intent(in) :: ts
+        type(typespec), intent(in)   :: ts
         character(:), allocatable    :: s
 
         select case (ts%base)

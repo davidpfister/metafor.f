@@ -16,7 +16,8 @@ submodule (metafor:registry) mf_strings__strings_t
 
 contains
 
-    module procedure mf_make_strings__strings_t
+    module function mf_make_strings__strings_t() result(d)
+        class(type_descriptor), allocatable :: d
         type(descriptor), allocatable :: x
         allocate (x)
         x%name = 'strings_t'
@@ -49,7 +50,7 @@ contains
             binding_info('first', BINDING_FUNCTION, .true., .false., 0, 0)]
         x%creatable = .true.
         call move_alloc(x, d)
-    end procedure mf_make_strings__strings_t
+    end function mf_make_strings__strings_t
 
     logical function is_type_of(self, obj)
         class(descriptor), intent(in) :: self
@@ -65,7 +66,7 @@ contains
         class(descriptor), intent(in) :: self
         class(*), intent(in), target :: obj
         integer, intent(in) :: i
-        type(value_t) :: v
+        type(value_ref) :: v
         select type (x => obj)
         type is (mf_t)
             select case (i)
@@ -276,7 +277,7 @@ contains
         class(descriptor), intent(in) :: self
         class(*), intent(inout), target :: obj
         integer, intent(in) :: i
-        type(argument_t), intent(in) :: args(:)
+        type(argument_ref), intent(in) :: args(:)
         integer, intent(out) :: stat
         stat = META_NOT_CALLABLE
         select type (x => obj)
@@ -295,8 +296,8 @@ contains
         class(descriptor), intent(in) :: self
         class(*), intent(inout), target :: obj
         integer, intent(in) :: i
-        type(argument_t), intent(in) :: args(:)
-        type(result_t), intent(inout) :: res
+        type(argument_ref), intent(in) :: args(:)
+        type(call_result), intent(inout) :: res
         integer, intent(out) :: stat
         stat = META_NOT_CALLABLE
         select type (x => obj)
@@ -317,8 +318,8 @@ contains
 
     subroutine create_instance(self, args, res, stat)
         class(descriptor), intent(in) :: self
-        type(argument_t), intent(in) :: args(:)
-        type(result_t), intent(inout) :: res
+        type(argument_ref), intent(in) :: args(:)
+        type(call_result), intent(inout) :: res
         integer, intent(out) :: stat
         stat = META_BAD_ARGUMENTS
         if (size(args) == 0) then
@@ -331,7 +332,7 @@ contains
     ! Subroutine join.
     subroutine mf_b_join(x, args, stat)
         type(mf_t), intent(inout) :: x
-        type(argument_t), intent(in) :: args(:)
+        type(argument_ref), intent(in) :: args(:)
         integer, intent(inout) :: stat
         if (size(args) == 1) then
             if (args(1)%rank == 1) then
@@ -348,7 +349,7 @@ contains
     ! Subroutine join_allocatable.
     subroutine mf_b_join_allocatable(x, args, stat)
         type(mf_t), intent(inout) :: x
-        type(argument_t), intent(in) :: args(:)
+        type(argument_ref), intent(in) :: args(:)
         integer, intent(inout) :: stat
         if (size(args) == 1) then
             if (args(1)%rank == 1) then
@@ -369,9 +370,9 @@ contains
     ! Function twice.
     subroutine mf_b_twice(x, args, stat, res)
         type(mf_t), intent(inout) :: x
-        type(argument_t), intent(in) :: args(:)
+        type(argument_ref), intent(in) :: args(:)
         integer, intent(inout) :: stat
-        type(result_t), intent(inout) :: res
+        type(call_result), intent(inout) :: res
         if (size(args) == 1) then
             if (args(1)%rank == 1) then
                 select type (a1 => args(1)%r1)
@@ -388,9 +389,9 @@ contains
     ! Function pointed.
     subroutine mf_b_pointed(x, args, stat, res)
         type(mf_t), intent(inout) :: x
-        type(argument_t), intent(in) :: args(:)
+        type(argument_ref), intent(in) :: args(:)
         integer, intent(inout) :: stat
-        type(result_t), intent(inout) :: res
+        type(call_result), intent(inout) :: res
         if (size(args) == 0) then
             call keep1(x%pointed())
             res%rank = 1
@@ -407,9 +408,9 @@ contains
     ! Function pointed_deferred.
     subroutine mf_b_pointed_deferred(x, args, stat, res)
         type(mf_t), intent(inout) :: x
-        type(argument_t), intent(in) :: args(:)
+        type(argument_ref), intent(in) :: args(:)
         integer, intent(inout) :: stat
-        type(result_t), intent(inout) :: res
+        type(call_result), intent(inout) :: res
         if (size(args) == 0) then
             call keep1(x%pointed_deferred())
             res%rank = 1
@@ -426,9 +427,9 @@ contains
     ! Function first.
     subroutine mf_b_first(x, args, stat, res)
         type(mf_t), intent(inout) :: x
-        type(argument_t), intent(in) :: args(:)
+        type(argument_ref), intent(in) :: args(:)
         integer, intent(inout) :: stat
-        type(result_t), intent(inout) :: res
+        type(call_result), intent(inout) :: res
         if (size(args) == 0) then
             block
                 character(len=:), pointer :: r
