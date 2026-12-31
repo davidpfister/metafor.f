@@ -1,4 +1,12 @@
 module f2023
+  type holder_t  [public]
+    component real, allocatable :: values(:)  [public]
+  variable integer, parameter :: two = 2  [public]
+  variable real, allocatable :: grid(:, :)  [public]
+  variable real, allocatable :: plane(:, :)  [public]
+  variable integer, parameter :: mode = (two > 1 ? 10 : 20)  [public]
+  variable integer :: mask = int(z'ff')  [public]
+  variable real, allocatable :: copy(:)  [public]
   enumeration type color_t  [public]
     enumerator red  [public]
     enumerator green  [public]

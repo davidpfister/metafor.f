@@ -31,6 +31,7 @@ module shapes
     end type
     ! ... interfaces and procedures
 end module
+...
 @endcode
 
 Nothing in this module refers to metafor.
@@ -236,7 +237,15 @@ metafor-ast --list src/          # the files the inputs name
 metafor-ast --model src/         # the semantic model, names resolved
 metafor-ast src/user/shapes.f90  # the syntax tree of a file
 metafor-ast --quiet src/         # only diagnostics and a summary
+metafor-ast --json src/          # the syntax trees as JSON, for other tools
+metafor-ast --dot src/ > t.dot   # a class diagram: dot -Tsvg t.dot -o t.svg
+metafor-ast --mermaid src/       # the same diagram in Mermaid
 ```
+
+The class diagrams show each derived type with its components (`+` public,
+`-` private) and bindings, `extends` as an open arrow to the parent, and a
+component of a derived type as a filled diamond (an open one for a pointer).
+With `--json`, `--dot` and `--mermaid`, diagnostics go to the standard error.
 
 In the model listing, `-> module::type` after a type means that metafor found
 it, and `-> ?` that it did not: the generated code cannot name that type.

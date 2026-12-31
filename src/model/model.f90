@@ -50,6 +50,7 @@
 !!    do i = 1, size(comps)
 !!        print '(a)', decl_text(m%vars(comps(i)))   ! real(dp) :: radius = 1
 !!    end do
+!!    ...
 !! @endcode
 !!
 !! 2. Walk the types of every module, with their parents:
@@ -64,6 +65,7 @@
 !!            end do
 !!        end associate
 !!    end do
+!!    ...
 !! @endcode
 !!
 !! 3. Add entities by hand (as a builder does):
@@ -75,6 +77,7 @@
 !!    m%types(t)%module = md
 !!    m%modules(md)%first_type = t
 !!    m%modules(md)%n_type = 1
+!!    ...
 !! @endcode
 module metafor_model
     implicit none
@@ -325,6 +328,7 @@ module metafor_model
     !!    do k = b%first_target, b%first_target + b%n_target - 1
     !!        print '(a)', m%names(k)%s
     !!    end do
+    !!    ...
     !! @endcode
     !!
     !! @ingroup group_model
@@ -350,6 +354,7 @@ module metafor_model
     !!    ! real(dp), allocatable :: x(:)
     !!    print '(a)', typespec_text(v%ts)      ! real(dp)
     !!    print '(a)', v%ts%kind                ! dp
+    !!    ...
     !! @endcode
     !!
     !! @ingroup group_model
@@ -374,6 +379,7 @@ module metafor_model
     !! @code{.f90}
     !!    md = m%find_module('shapes', UNIT_MODULE)
     !!    print '(a,": ",i0," types")', m%modules(md)%file, m%modules(md)%n_type
+    !!    ...
     !! @endcode
     !!
     !! @ingroup group_model
@@ -404,6 +410,7 @@ module metafor_model
     !!        r = u%first_rename
     !!        print '(a," => ",a)', m%renames(r)%local, m%renames(r)%original   ! dp => real64
     !!    end associate
+    !!    ...
     !! @endcode
     !!
     !! @ingroup group_model
@@ -423,6 +430,7 @@ module metafor_model
     !!    associate(r => m%renames(k))
     !!        if (r%local /= r%original) print '(a," renames ",a)', r%local, r%original
     !!    end associate
+    !!    ...
     !! @endcode
     !!
     !! @ingroup group_model
@@ -440,6 +448,7 @@ module metafor_model
     !!    associate(a => m%accesses(k))
     !!        print '(a,1x,l1)', a%name, a%access == ACCESS_PUBLIC   ! circle_t T
     !!    end associate
+    !!    ...
     !! @endcode
     !!
     !! @ingroup group_model
@@ -465,6 +474,7 @@ module metafor_model
     !!    t = m%find_type('shapes', 'circle_t')
     !!    if (iand(m%types(t)%attrs, TYPEATTR_ABSTRACT) /= 0) print '(a)', 'abstract'
     !!    print '(i0)', m%depth(t)             ! 1: circle_t extends shape_t
+    !!    ...
     !! @endcode
     !!
     !! @ingroup group_model
@@ -496,6 +506,7 @@ module metafor_model
     !!    v = m%types(t)%first_comp
     !!    print '(a)', decl_text(m%vars(v))     ! real(dp), allocatable :: x(:, :)
     !!    if (iand(m%vars(v)%attrs, ATTR_ALLOCATABLE) /= 0) print '(i0)', m%vars(v)%rank   ! 2
+    !!    ...
     !! @endcode
     !!
     !! @ingroup group_model
@@ -529,6 +540,7 @@ module metafor_model
     !!            if (b%kind == BINDING_SPECIFIC) print '(a," => ",a)', b%name, b%procedure
     !!        end associate
     !!    end do
+    !!    ...
     !! @endcode
     !!
     !! @ingroup group_model
@@ -559,6 +571,7 @@ module metafor_model
     !!            print '(a)', decl_text(m%vars(a))   ! real(dp), intent(in) :: x
     !!        end do
     !!    end associate
+    !!    ...
     !! @endcode
     !!
     !! @ingroup group_model
@@ -582,6 +595,7 @@ module metafor_model
     !!    associate(g => m%generics(k))
     !!        print '(a,": ",i0," specifics")', g%name, g%n_target   ! area: 2 specifics
     !!    end associate
+    !!    ...
     !! @endcode
     !!
     !! @ingroup group_model
@@ -605,6 +619,7 @@ module metafor_model
     !!            print '(a," = ",a)', m%vars(v)%name, m%vars(v)%init   ! red = 1
     !!        end do
     !!    end associate
+    !!    ...
     !! @endcode
     !!
     !! @ingroup group_model
@@ -637,6 +652,7 @@ module metafor_model
     !!    print '(l1)', m%extends_name(t, 'shape_t')   ! T
     !!    print '(i0)', size(m%public_components(t))
     !!    call m%clear()
+    !!    ...
     !! @endcode
     !!
     !! @ingroup group_model

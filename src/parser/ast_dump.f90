@@ -1,7 +1,7 @@
 ! SPDX-License-Identifier: MIT
 !> @file
 !! @defgroup group_ast_dump AST dump
-!! Prints a syntax tree as indented text.
+!! Prints a syntax tree as indented text, or as JSON.
 !!
 !! The dump shows one node per line: its kind, its name in double quotes,
 !! then its decoded fields (base type, attribute bits, operator, ...). The
@@ -15,7 +15,10 @@
 !! - attribute and prefix bits are spelled out (`allocatable`, `pure`,
 !!   `deferred`, ...);
 !! - the output is deterministic, so it serves as a golden file in the
-!!   tests.
+!!   tests;
+!! - @ref metafor_ast_dump::dump_json "dump_json" writes the same tree as
+!!   JSON, for other tools: one object per node with `kind`, `name`,
+!!   `line`, `col`, `info` (the decoded fields), `links` and `kids`.
 !!
 !! @par Limitations
 !! The dump is meant for people and tests, not for reading back.
@@ -29,6 +32,7 @@
 !!    text = ''
 !!    call dump_tree(parse_file('shapes.f90'), text)
 !!    write (*, '(a)', advance='no') text
+!!    ...
 !! @endcode
 !!
 !! For a module with one derived type, the dump reads:
@@ -39,17 +43,27 @@
 !!       DECL real
 !!         kind: NAME "dp"
 !!         ENTITY "x"
+!! ...
 !! @endcode
 !!
 !! 2. Dump a subtree inside a larger report, indented and labelled:
 !! @code{.f90}
 !!    call dump_tree(nodes(entity)%a, text, indent=2, label='init')
+!!    ...
 !! @endcode
 !!
-!! 3. Name a node kind or a base type in a message:
+!! 3. Write the tree as JSON:
+!! @code{.f90}
+!!    text = ''
+!!    call dump_json(parse_file('shapes.f90'), text)
+!!    ...
+!! @endcode
+!!
+!! 4. Name a node kind or a base type in a message:
 !! @code{.f90}
 !!    print '(a)', kind_name(nodes(id)%kind)     ! TYPEDEF
 !!    print '(a)', base_name(BASE_DOUBLE)        ! double precision
+!!    ...
 !! @endcode
 module metafor_ast_dump
     use metafor_base, only: i8
@@ -57,7 +71,7 @@ module metafor_ast_dump
     use metafor_text_buffer, only: text_buffer
     implicit none
     private
-    public :: dump_tree, kind_name, base_name
+    public :: dump_tree, dump_json, kind_name, base_name
 
     character(*), parameter :: LF = achar(10)
 
@@ -136,6 +150,14 @@ contains
         case (N_TYPE_GUARD); s = 'TYPE_GUARD'
         case (N_SELECT_RANK); s = 'SELECT_RANK'
         case (N_RANK_CASE); s = 'RANK_CASE'
+        case (N_COND); s = 'COND'
+        case (N_MULTI); s = 'MULTI'
+        case (N_DO_CONCURRENT); s = 'DO_CONCURRENT'
+        case (N_LOCALITY); s = 'LOCALITY'
+        case (N_COINDEX); s = 'COINDEX'
+        case (N_SYNC); s = 'SYNC'
+        case (N_LOCK); s = 'LOCK'
+        case (N_EVENT); s = 'EVENT'
         case (N_FORALL); s = 'FORALL'
         case (N_FORALL_SPEC); s = 'FORALL_SPEC'
         case (N_FORALL_PUSH); s = 'FORALL_PUSH'
@@ -221,13 +243,108 @@ contains
         call buf%append_to(text)
     end subroutine
 
+    !> Appends the JSON of a subtree to a text.
+    !!
+    !! Each node is an object with its kind, its name when it has one, its
+    !! line and column, `info` (the decoded fields the text dump prints after
+    !! the name), `links` (the nodes held in link fields, by field name) and
+    !! `kids`; empty members are left out. The text ends with a newline.
+    !!
+    !! @param[in] id
+    !!   The root of the subtree, or 0 (written `null`).
+    !! @param[inout] text
+    !!   The text the JSON is appended to; it must be allocated.
+    !!
+    !! @ingroup group_ast_dump
+    subroutine dump_json(id, text)
+        integer, intent(in)                      :: id
+        character(:), allocatable, intent(inout) :: text
+        !private
+        type(text_buffer) :: buf
+
+        call json_node(id, buf, 0)
+        call buf%put(LF)
+        call buf%append_to(text)
+    end subroutine
+
+    recursive subroutine json_node(id, buf, ind)
+        integer, intent(in)              :: id
+        type(text_buffer), intent(inout) :: buf
+        integer, intent(in)              :: ind
+        !private
+        character(11) :: labels(8)
+        integer :: links(8), k, nl
+        character(:), allocatable :: pad, info
+
+        if (id == 0) then
+            call buf%put('null')
+            return
+        end if
+        pad = repeat('  ', ind + 1)
+        associate(n => nodes(id))
+            call buf%put('{' // LF // pad // '"kind": "' // kind_name(n%kind) // '"')
+            if (allocated(n%name)) then
+                if (len(n%name) > 0) call buf%put(', "name": ' // json_string(n%name))
+            end if
+            if (n%line > 0) call buf%put(', "line": ' // itoa(int(n%line, i8)) // ', "col": ' // itoa(int(n%col, i8)))
+            info = trim(adjustl(details(id)))
+            if (info /= '') call buf%put(', "info": ' // json_string(info))
+            call node_links(id, labels, links, nl)
+            if (nl > 0) then
+                call buf%put(',' // LF // pad // '"links": {')
+                do k = 1, nl
+                    if (k > 1) call buf%put(',')
+                    call buf%put(LF // pad // '  "' // trim(labels(k)) // '": ')
+                    call json_node(links(k), buf, ind + 2)
+                end do
+                call buf%put(LF // pad // '}')
+            end if
+            if (n%nk > 0) then
+                call buf%put(',' // LF // pad // '"kids": [')
+                do k = 1, n%nk
+                    if (k > 1) call buf%put(',')
+                    call buf%put(LF // pad // '  ')
+                    call json_node(n%kids(k), buf, ind + 2)
+                end do
+                call buf%put(LF // pad // ']')
+            end if
+            call buf%put(LF // repeat('  ', ind) // '}')
+        end associate
+    end subroutine
+
+    ! A JSON string: quotes, backslashes and control characters escaped.
+    function json_string(x) result(s)
+        character(*), intent(in)  :: x
+        character(:), allocatable :: s
+        !private
+        character(*), parameter :: HEX = '0123456789abcdef'
+        integer :: i, c
+
+        s = '"'
+        do i = 1, len(x)
+            c = iachar(x(i:i))
+            select case (c)
+            case (34); s = s // '\"'
+            case (92); s = s // '\\'
+            case (9); s = s // '\t'
+            case (10); s = s // '\n'
+            case (13); s = s // '\r'
+            case (0:8, 11:12, 14:31, 127)
+                s = s // '\u00' // HEX(c / 16 + 1:c / 16 + 1) // HEX(mod(c, 16) + 1:mod(c, 16) + 1)
+            case default; s = s // x(i:i)
+            end select
+        end do
+        s = s // '"'
+    end function
+
     recursive subroutine dump_node(id, buf, ind, label)
         integer, intent(in)                :: id
         type(text_buffer), intent(inout)   :: buf
         integer, intent(in)                :: ind
         character(*), intent(in), optional :: label
         !private
-        integer :: k
+        character(11) :: labels(8)
+        integer :: links(8), k, nl
         character(:), allocatable :: line
 
         line = repeat('  ', ind)
@@ -243,6 +360,25 @@ contains
             end if
             line = line // details(id)
             call buf%put(line // LF)
+            call node_links(id, labels, links, nl)
+            do k = 1, nl
+                call dump_node(links(k), buf, ind + 1, trim(labels(k)))
+            end do
+            do k = 1, n%nk
+                call dump_node(n%kids(k), buf, ind + 1)
+            end do
+        end associate
+    end subroutine
+
+    ! The nodes a node holds in its link fields, with the names of the
+    ! fields: the dumps print them before the kids.
+    subroutine node_links(id, labels, links, nl)
+        integer, intent(in)        :: id
+        character(11), intent(out) :: labels(8)
+        integer, intent(out)       :: links(8), nl
+
+        nl = 0
+        associate(n => nodes(id))
             select case (n%kind)
             case (N_TYPEDEF)
                 call link('extends', n%a)
@@ -297,16 +433,33 @@ contains
                 else
                     call link('value', n%a)
                 end if
-            case (N_STR)
+            case (N_STR, N_LOGIC)
                 call link('kind', n%a)
             case (N_NAME)
                 call link('a', n%a)
                 call link('b', n%b)
+            case (N_DO_CONCURRENT)
+                call link('header', n%a)
+                call link('mask', n%b)
+                call link('locality', n%c)
+            case (N_COINDEX)
+                call link('designator', n%a)
+            case (N_SYNC)
+                call link('images', n%a)
+            case (N_LOCK, N_EVENT)
+                call link('variable', n%a)
+            case (N_CALL)
+                call link('params', n%d)
             case (N_RANGE, N_FORALL_SPEC)
+                if (n%kind == N_FORALL_SPEC .and. n%ival == 1) then
+                    ! A typed header, (integer(k) :: i = ...).
+                    call link('kind', n%b)
+                    return
+                end if
                 call link('lo', n%a)
                 call link('hi', n%b)
                 call link('stride', n%c)
-            case (N_IMPLICIT_NONE, N_IMPLICIT, N_EQUIVALENCE, N_INCLUDE, N_SKIPPED, N_INT, N_REAL, N_LOGIC, &
+            case (N_IMPLICIT_NONE, N_IMPLICIT, N_EQUIVALENCE, N_INCLUDE, N_SKIPPED, N_INT, N_REAL, &
                         N_ACCESS, N_USE, N_IMPORT, N_NAMELIST, N_COMMON, N_INTERFACE, N_MODULE, N_FILE, N_PROGRAM, &
                         N_BLOCK_DATA, N_CONTAINS, N_ARGLIST, N_SHAPE)
                 continue
@@ -318,16 +471,18 @@ contains
                 call link('e', n%e)
                 call link('f', n%f)
             end select
-            do k = 1, n%nk
-                call dump_node(n%kids(k), buf, ind + 1)
-            end do
+            call link('branches', n%branches)
+            call link('modes', n%modes)
         end associate
     contains
-        recursive subroutine link(what, child)
+        subroutine link(what, child)
             character(*), intent(in) :: what
             integer, intent(in)      :: child
 
-            if (child /= 0) call dump_node(child, buf, ind + 1, what)
+            if (child == 0) return
+            nl = nl + 1
+            labels(nl) = what
+            links(nl) = child
         end subroutine
     end subroutine
 
@@ -417,10 +572,29 @@ contains
                 case (2); s = ' *'
                 case (3); s = ' default'
                 end select
+            case (N_LOCALITY)
+                if (n%ival == 1) s = ' default(none)'
+            case (N_BLOCK)
+                if (n%ival == 2) s = ' critical'
+            case (N_SYNC)
+                select case (n%op)
+                case (1); s = ' all'
+                case (2); s = ' images'
+                case (3); s = ' memory'
+                end select
+                if (n%ival == 1) s = s // ' *'
+            case (N_LOCK)
+                s = merge(' lock  ', ' unlock', n%op == 1)
+                s = trim(s)
+            case (N_EVENT)
+                s = merge(' post', ' wait', n%op == 1)
             case (N_PROGRAM, N_MODULE, N_FILE, N_ARGLIST, N_SHAPE, N_NAME, N_KWARG, N_CALL, N_STR, N_REAL, &
                         N_COMPONENT, N_CONTAINS, N_ATTR, N_SUBMODULE, N_BLOCK_DATA, N_BIND, N_SKIPPED, N_INCLUDE, &
                         N_NAMELIST, N_COMMON, N_ENTRY, N_IMPLICIT, N_EQUIVALENCE)
-                if (n%kind == N_NAME .and. n%op == 1) s = ' class'
+                ! (A REDUCE variable of DO CONCURRENT has an op too: its ival is
+                ! LOC_REDUCE.)
+                if (n%kind == N_NAME .and. n%op == 1 .and. n%ival /= LOC_REDUCE) s = ' class'
+                if (n%kind == N_NAME .and. n%ival == LOC_REDUCE) s = ' reduce(' // reduce_name(n%op) // ')'
                 if (n%kind == N_NAME .and. n%ival /= 0) s = s // ' ival=' // itoa(n%ival)
                 if (n%kind == N_ATTR .and. n%ival /= 0) s = s // ' ival=' // itoa(n%ival)
             case default
@@ -452,6 +626,21 @@ contains
         s = ''
         if (iand(ival, int(DECL_PUBLIC, i8)) /= 0) s = ' public'
         if (iand(ival, int(DECL_PRIVATE, i8)) /= 0) s = ' private'
+    end function
+
+    ! The operation of a REDUCE locality: an operator or an intrinsic.
+    function reduce_name(op) result(s)
+        integer, intent(in)       :: op
+        character(:), allocatable :: s
+
+        select case (op)
+        case (RED_MAX); s = 'max'
+        case (RED_MIN); s = 'min'
+        case (RED_IAND); s = 'iand'
+        case (RED_IOR); s = 'ior'
+        case (RED_IEOR); s = 'ieor'
+        case default; s = op_name(op)
+        end select
     end function
 
     function op_name(op) result(s)

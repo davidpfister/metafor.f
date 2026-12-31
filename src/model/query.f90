@@ -33,6 +33,7 @@
 !! 1. Every derived type:
 !! @code{.f90}
 !!    ids = find(m, 'type')
+!!    ...
 !! @endcode
 !!
 !! 2. The public extensions of `shape_t`, by name:
@@ -41,12 +42,14 @@
 !!    do i = 1, size(ids)
 !!        print '(a)', m%qualified_name(ids(i))
 !!    end do
+!!    ...
 !! @endcode
 !!
 !! 3. Functions returning `real`, and a module by quoted name:
 !! @code{.f90}
 !!    ids = find(m, 'procedure[result=real]')
 !!    ids = find(m, "module[name='shapes']")
+!!    ...
 !! @endcode
 !!
 !! 4. The same with the fluent helpers, and a parsed query:
@@ -54,6 +57,7 @@
 !!    ids = types_extending(m, 'shape_t')
 !!    q = query_from_string('type[abstract=true]')
 !!    print '(a,1x,i0)', q%entity, size(q%filters)     ! type 1
+!!    ...
 !! @endcode
 module metafor_model_query
     use metafor_model
@@ -74,6 +78,7 @@ module metafor_model_query
     !! @code{.f90}
     !!    q = query_from_string("type[module='Shapes']")
     !!    print '(a,"=",a)', q%filters(1)%key, q%filters(1)%value   ! module=Shapes
+    !!    ...
     !! @endcode
     !!
     !! @ingroup group_model_query
@@ -90,6 +95,7 @@ module metafor_model_query
     !!    q = query_from_string('procedure[kind=function][module=shapes]')
     !!    print '(a)', q%entity                 ! procedure
     !!    print '(i0)', size(q%filters)         ! 2
+    !!    ...
     !! @endcode
     !!
     !! @ingroup group_model_query

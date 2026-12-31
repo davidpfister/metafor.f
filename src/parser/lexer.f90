@@ -17,7 +17,9 @@
 !!   other dotted relational operators as `==`, `/=`, `<`, ...;
 !! - character literals reduced to their value (quotes removed, doubled
 !!   quotes made single);
-!! - CRLF line ends, a UTF-8 byte order mark, and `$` in names.
+!! - CRLF line ends, a UTF-8 byte order mark, and `$` in names;
+!! - kinds of character and logical literals (`ck_'x'`, `1_'x'`,
+!!   `.true._1`), the exponent letter `Q`, and `.nil.` (F2023).
 !!
 !! @par Design decisions
 !! The texts of all tokens share one character buffer, and token `i` is a
@@ -41,6 +43,7 @@
 !!        print '(i0,1x,a)', tl%kind(i), tl%str(i)
 !!    end do
 !!    ! real ( dp ) :: x = 1.0_dp, then T_EOS and T_EOF
+!!    ...
 !! @endcode
 !!
 !! 2. Find the end of the first statement:
@@ -49,6 +52,7 @@
 !!    do while (tl%kind(i) /= T_EOS)
 !!        i = i + 1
 !!    end do
+!!    ...
 !! @endcode
 module metafor_lexer
     use metafor_base, only: lower, &
@@ -100,6 +104,7 @@ module metafor_lexer
     !!    call tokenize('x = a .eq. b', tl)
     !!    print '(a)', tl%str(4)        ! ==
     !!    print '(i0)', tl%col(4)       ! 7
+    !!    ...
     !! @endcode
     !!
     !! @ingroup group_lexer
@@ -126,17 +131,17 @@ contains
     !!
     !! @ingroup group_lexer
     function token_str(self, i) result(s)
-        class(token_list), intent(in)   :: self
-        integer, intent(in)             :: i
-        character(:), allocatable       :: s
+        class(token_list), intent(in) :: self
+        integer, intent(in)           :: i
+        character(:), allocatable     :: s
 
         s = self%text(self%first(i):self%last(i))
     end function
 
     subroutine push(tl, kind, text, line, col)
-        type(token_list), intent(inout)   :: tl
-        integer, intent(in)               :: kind, line, col
-        character(*), intent(in)          :: text
+        type(token_list), intent(inout) :: tl
+        integer, intent(in)             :: kind, line, col
+        character(*), intent(in)        :: text
         !private
         integer, allocatable :: tmp(:)
         character(:), allocatable :: tbuf
@@ -205,7 +210,7 @@ contains
         character(*), intent(in) :: w
 
         select case (w)
-        case ('eq', 'ne', 'lt', 'le', 'gt', 'ge', 'and', 'or', 'not', 'eqv', 'neqv', 'true', 'false')
+        case ('eq', 'ne', 'lt', 'le', 'gt', 'ge', 'and', 'or', 'not', 'eqv', 'neqv', 'true', 'false', 'nil')
             is_dot_word = .true.
         case default
             is_dot_word = .false.
@@ -321,8 +326,8 @@ contains
     !!
     !! @ingroup group_lexer
     subroutine tokenize(src, tl)
-        character(*), intent(in)        :: src
-        type(token_list), intent(out)   :: tl
+        character(*), intent(in)      :: src
+        type(token_list), intent(out) :: tl
         !private
         character(:), allocatable :: clean
         integer :: i, k
@@ -342,10 +347,10 @@ contains
     end subroutine
 
     subroutine tokenize_text(src, tl)
-        character(*), intent(in)          :: src
-        type(token_list), intent(inout)   :: tl
+        character(*), intent(in)        :: src
+        type(token_list), intent(inout) :: tl
         !private
-        integer :: i, n, line, line_start, start, col, next
+        integer :: i, n, line, line_start, start, col, next, j, line2, start2
         character :: c, q
         character(:), allocatable :: word, buf, nm
         logical :: is_real, pp_warned
@@ -449,7 +454,8 @@ contains
                     end if
                 end if
                 if (i < n) then
-                    if (index('eEdD', src(i:i)) > 0) then
+                    ! E, D, and Q for REAL(16) (a GNU extension).
+                    if (index('eEdDqQ', src(i:i)) > 0) then
                         if (is_digit(src(i + 1:i + 1))) then
                             is_real = .true.
                             i = i + 1
@@ -474,6 +480,10 @@ contains
                             if (.not. is_name_char(src(i:i))) exit
                             i = i + 1
                         end do
+                    else if (.not. is_real .and. src(i:i) == '_' .and. index('"''', src(i + 1:i + 1)) > 0) then
+                        ! The kind of a character literal, 1_'text': the token
+                        ! keeps the "_" for the parser.
+                        i = i + 1
                     end if
                 end if
                 if (is_real) then
@@ -500,6 +510,23 @@ contains
                                 buf = buf // q
                                 i = i + 2
                                 cycle
+                            end if
+                            if (src(i + 1:i + 1) == '&' .and. rest_blank(src, i + 2)) then
+                                ! A doubled quote split by a continuation, 'it'& then
+                                ! &'s', is one quote, as gfortran reads it.
+                                j = i + 1
+                                line2 = line
+                                start2 = line_start
+                                call continue_line(src, j, line2, start2, .false.)
+                                if (j > 1 .and. j <= n) then
+                                    if (src(j - 1:j - 1) == '&' .and. src(j:j) == q) then
+                                        buf = buf // q
+                                        i = j + 1
+                                        line = line2
+                                        line_start = start2
+                                        cycle
+                                    end if
+                                end if
                             end if
                         end if
                         i = i + 1
@@ -539,6 +566,18 @@ contains
                 end if
                 select case (word)
                 case ('true', 'false')
+                    if (next < n) then
+                        if (src(next:next) == '_' .and. is_name_char(src(next + 1:next + 1))) then
+                            ! A kind: .true._1, .false._lk (the token is word_kind).
+                            start = next
+                            next = next + 1
+                            do while (next <= n)
+                                if (.not. is_name_char(src(next:next))) exit
+                                next = next + 1
+                            end do
+                            word = word // lower(src(start:next - 1))
+                        end if
+                    end if
                     call push(tl, T_LOGIC, word, line, col)
                 case ('eq'); call push(tl, T_OP, '==', line, col)
                 case ('ne'); call push(tl, T_OP, '/=', line, col)

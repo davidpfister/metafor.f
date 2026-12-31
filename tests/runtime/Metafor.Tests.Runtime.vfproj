@@ -30,6 +30,8 @@
 	<Files>
 		<Filter Name="generated">
 			<File RelativePath=".\src\generated\long_names__a_derived_type_whose_name_takes__41a47e9f.f90"/>
+			<File RelativePath=".\src\generated\records__record.f90"/>
+			<File RelativePath=".\src\generated\records__tag.f90"/>
 			<File RelativePath=".\src\generated\registry.f90"/>
 			<File RelativePath=".\src\generated\shapes__circle_t.f90"/>
 			<File RelativePath=".\src\generated\shapes__ring_t.f90"/>
@@ -47,6 +49,7 @@
 		</Filter>
 		<File RelativePath=".\src\user\basic_types.f90"/>
 		<File RelativePath=".\src\user\long_names.f90"/>
+		<File RelativePath=".\src\user\records.f90"/>
 		<File RelativePath=".\src\user\shapes.f90"/>
 		<File RelativePath=".\src\user\strings.f90"/>
 		<File RelativePath=".\test\test_runtime.f90"/>

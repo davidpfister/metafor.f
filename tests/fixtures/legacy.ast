@@ -5,6 +5,24 @@ FILE
       DECL integer
         ENTITY "$count"
           init: INT "0"
+    TYPEDEF "labeled_t" label=10
+      DECL real
+        ENTITY "x"
+    DECL integer
+      ENTITY "n"
+        init: INT "1"
+      ENTITY "m"
+        init: ARRAY_CONS
+          KWARG
+            repeat: INT "2"
+            value: INT "0"
+          INT "1"
+        shape: SHAPE
+          INT "3"
+    DECL real
+      kind: INT "16"
+      ENTITY "quad"
+        init: REAL "1.5q0"
     PROCEDURE "report" subroutine
       args: ARGLIST
         NAME "x"

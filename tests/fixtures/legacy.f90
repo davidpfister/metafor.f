@@ -6,6 +6,15 @@ module legacy
         integer :: $count = 0
     end type $record
 
+    ! labels on the statements of a type definition
+10  type :: labeled_t
+20      real :: x
+30  end type
+
+    ! old-style initialization and the exponent letter Q (GNU extensions)
+    integer n /1/, m(3) /2*0, 1/
+    real(16) quad /1.5q0/
+
 contains
 
     subroutine report(x)

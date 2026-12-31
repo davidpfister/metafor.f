@@ -58,12 +58,14 @@
 !!    do k = 1, size(changed)
 !!        print '(a)', changed(k)%s          ! a written file, or "-" and a removed one
 !!    end do
+!!    ...
 !! @endcode
 !!
 !! 2. Check that the generated code is up to date, without writing:
 !! @code{.f90}
 !!    call generate(m, 'src/generated', include, exclude, .true., changed, stat, msg)
 !!    if (size(changed) > 0) error stop 'run metafor to update the generated code'
+!!    ...
 !! @endcode
 !!
 !! 3. Select types by pattern and render one submodule:
@@ -73,6 +75,7 @@
 !!    ids = reflected_types(m, include, exclude)
 !!    text = render_type(m, ids(1))          ! submodule (metafor:registry) mf_shapes__circle_t
 !!    text = render_registry(m, ids)         ! submodule (metafor) registry
+!!    ...
 !! @endcode
 module metafor_generator
     use, intrinsic :: iso_fortran_env, only: int64

@@ -62,6 +62,7 @@
 !!    do k = 1, size(entries)
 !!        if (entries(k)%kind == ENTRY_FILE) print '(a)', entries(k)%name
 !!    end do
+!!    ...
 !! @endcode
 !!
 !! 2. Build paths:
@@ -69,6 +70,7 @@
 !!    print '(a)', join_path('src', 'metafor.f90')        ! src/metafor.f90
 !!    print '(a)', parent_directory('/a/b/c')             ! /a/b
 !!    print '(a)', absolute_path('src')                   ! <current directory>/src
+!!    ...
 !! @endcode
 !!
 !! 3. Walk a tree recursively, without following links:
@@ -88,6 +90,7 @@
 !!            end select                      ! ENTRY_OTHER (links) is skipped
 !!        end do
 !!    end subroutine
+!!    ...
 !! @endcode
 module metafor_fs
     use, intrinsic :: iso_c_binding
@@ -121,6 +124,7 @@ module metafor_fs
     !!    call list_directory('.', entries, stat)
     !!    print '(a)', pack([(entries(k)%name, k = 1, size(entries))], &
     !!                      entries%kind == ENTRY_DIR)  ! the subdirectories
+    !!    ...
     !! @endcode
     !!
     !! @ingroup group_fs

@@ -42,6 +42,7 @@
 !!    prod = new_node(N_BINARY, 1, 1)
 !!    nodes(prod)%op = OP_MUL; nodes(prod)%a = two; nodes(prod)%b = sum
 !!    print '(a)', expr_text(prod)          ! 2 * (n + 1)
+!!    ...
 !! @endcode
 !!
 !! 2. The bounds and rank of a DIMENSION, from the shape node of an entity:
@@ -49,6 +50,7 @@
 !!    ! real :: x(0:n, :)
 !!    print '(a)', shape_text(nodes(entity)%b)    ! 0:n, :
 !!    print '(i0)', shape_rank(nodes(entity)%b)   ! 2
+!!    ...
 !! @endcode
 module metafor_ast_text
     use metafor_ast
@@ -82,6 +84,7 @@ contains
             case (N_LOGIC)
                 s = merge('.true. ', '.false.', n%ival == 1)
                 s = trim(s)
+                if (n%a /= 0) s = s // '_' // nodes(n%a)%name
             case (N_STR)
                 s = quoted(n%name)
                 if (n%a /= 0) s = nodes(n%a)%name // '_' // s
@@ -94,9 +97,19 @@ contains
             case (N_BINARY)
                 s = binary_text(id)
             case (N_CALL)
-                s = n%name // '(' // list_text(id) // ')'
+                s = n%name
+                ! The type parameters of a structure constructor, t(k)(values).
+                if (n%d /= 0) s = s // '(' // list_text(n%d) // ')'
+                s = s // '(' // list_text(id) // ')'
+            case (N_COINDEX)
+                s = expr_text(n%a) // '[' // list_text(id) // ']'
             case (N_KWARG)
-                s = n%name // '=' // expr_text(n%a)
+                if (n%b /= 0) then
+                    ! A repeated value of DATA or an old-style initialization, r*c.
+                    s = expr_text(n%a) // '*' // expr_text(n%b)
+                else
+                    s = n%name // '=' // expr_text(n%a)
+                end if
             case (N_RANGE)
                 s = range_text(id)
             case (N_COMPONENT)
@@ -104,6 +117,10 @@ contains
                 if (n%nk > 0) s = s // '(' // list_text(id) // ')'
             case (N_SUBSTR)
                 s = expr_text(n%a) // '(' // expr_text(n%b) // ')'
+            case (N_COND)
+                s = '(' // cond_text(id) // ')'
+            case (N_MULTI)
+                s = '@' // expr_text(n%a)
             case (N_ARRAY_CONS)
                 s = '['
                 if (n%op == BASE_DERIVED) then
@@ -191,6 +208,24 @@ contains
     end function
 
     !> @cond
+    ! c1 ? e1 : c2 ? e2 : e, the kids of an N_COND; .nil. for an absent argument.
+    recursive function cond_text(id) result(s)
+        integer, intent(in)       :: id
+        character(:), allocatable :: s
+        !private
+        integer :: i
+
+        s = ''
+        do i = 1, nodes(id)%nk
+            if (i > 1) s = s // merge(' ? ', ' : ', mod(i, 2) == 0)
+            if (nodes(nodes(id)%kids(i))%kind == N_NAME .and. nodes(nodes(id)%kids(i))%name == '$nil') then
+                s = s // '.nil.'
+            else
+                s = s // expr_text(nodes(id)%kids(i))
+            end if
+        end do
+    end function
+
     recursive function range_text(id) result(s)
         integer, intent(in)       :: id
         character(:), allocatable :: s

@@ -42,6 +42,7 @@
 !!        if (failing) cycle               ! this file failed: go on with the next
 !!        ...
 !!    end do
+!!    ...
 !! @endcode
 !!
 !! 2. Report a problem from a stage of the front end:
@@ -49,6 +50,7 @@
 !!    call warn(line, col, 'preprocessor line skipped')
 !!    call die(line, col, 'expected ")"', EXIT_SOURCE_ERROR)
 !!    if (failing) return                  ! recover mode: unwind to the caller
+!!    ...
 !! @endcode
 !!
 !! 3. Small utilities:
@@ -56,6 +58,7 @@
 !!    print '(a)', lower('Circle_T')            ! circle_t
 !!    print '(a)', object_of('x%center%y')      ! x
 !!    print '(a)', int_str(42_i8)               ! 42
+!!    ...
 !! @endcode
 module metafor_base
     use, intrinsic :: iso_fortran_env, only: int32, &
@@ -112,6 +115,7 @@ module metafor_base
     !!        if (diags(i)%severity == SEV_ERROR) &
     !!            print '(a,":",i0,": ",a)', diags(i)%file, diags(i)%line, diags(i)%msg
     !!    end do
+    !!    ...
     !! @endcode
     !!
     !! @ingroup group_base

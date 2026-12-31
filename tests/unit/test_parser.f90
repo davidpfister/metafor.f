@@ -100,6 +100,9 @@ TESTPROGRAM(test_parser)
         use metafor_ast
         use metafor_parser, only: parse_source, &
                 spec_only
+        use metafor_ast_dump, only: dump_json, &
+                kind_name
+        use metafor_ast_text, only: expr_text
         use test_support, only: matches_golden
         use test_parser_helpers
 
@@ -116,7 +119,8 @@ TESTPROGRAM(test_parser)
                 'src/base.f90', 'src/parser/ast.f90', 'src/parser/lexer.f90', 'src/parser/parser.f90', &
                 'src/parser/ast_dump.f90', 'src/parser/ast_text.f90', 'src/text_buffer.f90', &
                 'src/sources.f90', 'src/model/model.f90', 'src/model/builder.f90', &
-                'src/model/dump.f90', 'src/model/query.f90', 'src/generator.f90', &
+                'src/model/dump.f90', 'src/model/query.f90', 'src/model/diagram.f90', &
+                'src/serial/json.f90', 'src/serial/xml.f90', 'src/serial/yaml.f90', 'src/generator.f90', &
                 'src/metafor.f90', 'tests/unit/test_support.f90']
         ! Generated reflection code (tests/runtime), parsed in full.
         character(*), parameter :: generated(*) = [character(64) :: &
@@ -127,7 +131,8 @@ TESTPROGRAM(test_parser)
                 '../../src/base.f90', '../../src/parser/ast.f90', '../../src/parser/lexer.f90', '../../src/parser/parser.f90', &
                 '../../src/parser/ast_dump.f90', '../../src/parser/ast_text.f90', '../../src/text_buffer.f90', &
                 '../../src/sources.f90', '../../src/model/model.f90', '../../src/model/builder.f90', &
-                '../../src/model/dump.f90', '../../src/model/query.f90', '../../src/generator.f90', &
+                '../../src/model/dump.f90', '../../src/model/query.f90', '../../src/model/diagram.f90', &
+                '../../src/serial/json.f90', '../../src/serial/xml.f90', '../../src/serial/yaml.f90', '../../src/generator.f90', &
                 '../../src/metafor.f90', 'test_support.f90']
         ! Generated reflection code (tests/runtime), parsed in full.
         character(*), parameter :: generated(*) = [character(64) :: &
@@ -231,6 +236,127 @@ TESTPROGRAM(test_parser)
                     'end module' // LF)
             ASSERT_FALSE(failing)
             ASSERT_EQ(nkids(root), 1)
+        END_TEST
+
+        ! A label on any statement (F2018 6.2.5): units, CONTAINS, interface
+        ! bodies, END statements. A doubled quote split by a continuation.
+        TEST('labels everywhere and a split doubled quote')
+            call clear_diags()
+            root = parse_source('1 module m' // LF // '2 interface' // LF // '3 subroutine s()' // LF // &
+                    '4 end subroutine' // LF // '5 end interface' // LF // &
+                    "6 character(*), parameter :: q = 'it'&" // LF // "    &'s'" // LF // &
+                    '7 contains' // LF // '8 integer function f()' // LF // '9 f = 1' // LF // &
+                    '10 end function' // LF // '11 end module' // LF)
+            ASSERT_FALSE(failing)
+            got = ''
+            do k = 1, node_count()
+                if (nodes(k)%kind == N_STR) got = nodes(k)%name
+            end do
+            ASSERT_STREQ(got, "it's")
+        END_TEST
+
+        ! F2023 in executable statements: conditional expressions and
+        ! arguments (.NIL. for an absent one), multiple subscripts.
+        TEST('F2023 conditional expressions and multiple subscripts')
+            spec_only = .false.
+            call clear_diags()
+            call set_source_name('f2023')
+            first = node_count() + 1
+            root = parse_source('subroutine s(m, v, x)' // LF // '  integer :: m(:, :), v(2)' // LF // &
+                    '  real, optional :: x' // LF // '  print *, (x > 0 ? x : x < 0 ? -x : 0.0)' // LF // &
+                    '  call t((present(x) ? x : .nil.))' // LF // '  print *, m(@v), m([1, 1]:[2, 2])' // LF // &
+                    'end subroutine' // LF)
+            spec_only = .true.
+            ASSERT_FALSE(failing)
+            got = ''
+            do k = first, node_count()
+                if (nodes(k)%kind == N_COND .or. nodes(k)%kind == N_MULTI) got = got // expr_text(k) // ';'
+            end do
+            ASSERT_STREQ(got, '(x > 0 ? x : x < 0 ? -x : 0.0);(present(x) ? x : .nil.);@v;')
+        END_TEST
+
+        ! Executable statements ported from sfort: DO CONCURRENT with a typed
+        ! header and locality, pointer assignment with bounds, coindexed
+        ! objects, SYNC, CRITICAL, LOCK, EVENT, NML= and mode specifiers,
+        ! PAUSE, and a structure constructor of a parameterized type.
+        TEST('DO CONCURRENT, coarrays, I/O modes and PDT constructors')
+            spec_only = .false.
+            call clear_diags()
+            call set_source_name('ported')
+            first = node_count() + 1
+            root = parse_source('subroutine s(c, t, m, lk)' // LF // &
+                    '  integer :: c[*], i, n, a(4), lk' // LF // '  real, target :: t(10)' // LF // &
+                    '  real, pointer :: p(:, :)' // LF // '  namelist /nl/ i, n' // LF // &
+                    '  do concurrent (integer(8) :: j = 1:4, j > 1) local(n) default(none) reduce(max: i)' // LF // &
+                    '    a(j) = j' // LF // '  end do' // LF // &
+                    '  p(1:2, 1:5) => t' // LF // '  c[1] = c[2] + 1' // LF // &
+                    '  sync images (*)' // LF // '  sync all (stat=n)' // LF // &
+                    '  outer: critical' // LF // '    i = 1' // LF // '  end critical outer' // LF // &
+                    '  lock (lk, stat=n)' // LF // '  event wait (lk, until_count=2)' // LF // &
+                    '  write (*, nml=nl)' // LF // "  write (*, '(f6.2)', decimal='comma', sign='plus') 1.5" // LF // &
+                    "  read (*, *, pad='no') i" // LF // &
+                    '  m = mat(4, 2)([1.0, 2.0])' // LF // "  pause 'first'" // LF // 'end subroutine' // LF)
+            spec_only = .true.
+            ASSERT_FALSE(failing)
+            got = ''
+            nsel = 0
+            do k = first, node_count()
+                select case (nodes(k)%kind)
+                case (N_DO_CONCURRENT, N_LOCALITY, N_SYNC, N_LOCK, N_EVENT)
+                    got = got // kind_name(nodes(k)%kind) // ';'
+                case (N_COINDEX)
+                    got = got // expr_text(k) // ';'
+                case (N_CALL)
+                    if (nodes(k)%d /= 0) got = got // expr_text(k) // ';'
+                case (N_PTR_ASSIGN)
+                    got = got // expr_text(nodes(k)%a) // ';'
+                case (N_BLOCK)
+                    if (nodes(k)%ival == 2) got = got // 'critical ' // nodes(k)%name // ';'
+                case (N_STOP)
+                    if (nodes(k)%ival == 2) got = got // 'pause;'
+                case (N_PRINT, N_READ)
+                    if (nodes(k)%modes /= 0) nsel = nsel + nkids(nodes(k)%modes)
+                    if (nodes(k)%a /= 0) then
+                        if (nodes(nodes(k)%a)%kind == N_NAME .and. nodes(nodes(k)%a)%ival == 1) got = got // 'nml;'
+                    end if
+                end select
+            end do
+            src = 'DO_CONCURRENT;LOCALITY;p(1:2, 1:5);c[1];c[2];SYNC;SYNC;critical outer;' // &
+                    'LOCK;EVENT;nml;mat(4, 2)([1.0, 2.0]);pause;'
+            ASSERT_STREQ(got, src)
+            ASSERT_EQ(nsel, 3)                       ! decimal=, sign=, pad=
+        END_TEST
+
+        ! Only the standard component selector %: p.x (a DEC extension) is an error.
+        TEST('a period is not a component selector')
+            spec_only = .false.
+            ok = fails_at('dot', 'subroutine s(u)' // LF // '  type(pt) :: u' // LF // &
+                    '  print *, u.x' // LF // 'end subroutine' // LF, 3)
+            spec_only = .true.
+            ASSERT_TRUE(ok)
+            spec_only = .false.
+            call clear_diags()
+            root = parse_source('subroutine s(u, w)' // LF // '  type(pt) :: u, w' // LF // &
+                    '  print *, u%x - w%y, u%x.eq.w%x' // LF // 'end subroutine' // LF)
+            spec_only = .true.
+            ASSERT_FALSE(failing)
+        END_TEST
+
+        ! The JSON dump: kinds, names, decoded fields, links by field name,
+        ! kids; names escaped.
+        TEST('JSON dump')
+            call clear_diags()
+            root = parse_source('module m' // LF // '  real(8), allocatable :: x(:)' // LF // &
+                    "  character(*), parameter :: q = 'a""b\'" // LF // 'end module' // LF)
+            ASSERT_FALSE(failing)
+            got = ''
+            call dump_json(root, got)
+            ASSERT_TRUE(index(got, '"kind": "MODULE", "name": "m", "line": 1, "col": 1') > 0)
+            ASSERT_TRUE(index(got, '"info": "real allocatable"') > 0)
+            ASSERT_TRUE(index(got, '"kind": {') > 0)
+            ASSERT_TRUE(index(got, '"shape": {') > 0)
+            ASSERT_TRUE(index(got, '"name": "a\"b\\"') > 0)
+            ASSERT_TRUE(got(len(got):) == LF)
         END_TEST
 
         ! Full parsing: a FORMAT with Hollerith fields over a continuation line

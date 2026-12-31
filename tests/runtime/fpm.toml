@@ -26,3 +26,8 @@ metafor = { path = "../.." }
 name       = "runtime"
 source-dir = "test"
 main       = "test_runtime.f90"
+
+[[test]]
+name       = "serial"
+source-dir = "test"
+main       = "test_serial.f90"

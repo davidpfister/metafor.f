@@ -127,7 +127,7 @@ fpm run metafor -- -o src/generated src/   # write the reflection code
 (fpm run metafor -- -o tests/runtime/src/generated tests/runtime/src/)
 (cd tests/runtime && fpm test)             # runtime API end to end
 (fpm run metafor -- -o examples/serialization/src/generated examples/serialization/src/)
-(cd examples/serialization && fpm run)     # JSON and XML serialization example
+(cd examples/serialization && fpm run)     # JSON, XML and YAML serialization example
 ```
 
 `metafor-ast` takes source files, folders (searched recursively for
@@ -227,6 +227,9 @@ The project was originally developed on Windows with Visual Studio 2019. The rep
 | `metafor-ast --model input...`           | Print the semantic model                                  |
 | `metafor-ast --full input...`            | Parse executable statements too                           |
 | `metafor-ast --list input...`            | Print the files the inputs name                           |
+| `metafor-ast --json input...`            | Print the syntax trees as JSON                            |
+| `metafor-ast --dot input...`             | Print a class diagram of the types (Graphviz DOT)         |
+| `metafor-ast --mermaid input...`         | Print a class diagram of the types (Mermaid)              |
 
 </center>
 
@@ -241,6 +244,7 @@ pattern without `::` matches the module name. Patterns compare in lower case.
 
 ```fortran
 use metafor
+...
 ```
 
 Print every field:
@@ -296,17 +300,22 @@ end select
 
 ### Examples
 
-[`examples/serialization`](https://github.com/davidpfister/metafor.f/tree/master/examples/serialization) writes any reflected type to
-JSON or XML and reads it back. It uses only `fields`, `get` and `set`; nothing
-in it is specific to the types it handles.
+The library comes with serializers that write any reflected type to JSON,
+XML or YAML and read it back: `metafor_json`, `metafor_xml` and
+`metafor_yaml`. Each is self-contained and uses only `fields`, `get`, `set`
+and `create`; nothing in them is specific to the types they handle.
 
 ```fortran
-use json_serializer, only: to_json, from_json
-use xml_serializer, only: to_xml, from_xml
+use metafor_json, only: to_json, from_json
+use metafor_xml, only: to_xml, from_xml
+use metafor_yaml, only: to_yaml, from_yaml
 
-text = to_json(lib)                    ! or to_xml(lib)
-call from_json(text, copy, stat, msg)  ! or from_xml; stat /= 0: msg says why
+text = to_json(lib)                    ! or to_xml(lib), to_yaml(lib)
+call from_json(text, copy, stat, msg)  ! or from_xml, from_yaml; stat /= 0: msg says why
+...
 ```
+
+[`examples/serialization`](https://github.com/davidpfister/metafor.f/tree/master/examples/serialization) uses them on a small library of books.
 
 It is a separate fpm package that depends on metafor:
 

@@ -66,7 +66,13 @@
 			<File RelativePath=".\model\model.f90"/>
 			<File RelativePath=".\model\builder.f90"/>
 			<File RelativePath=".\model\dump.f90"/>
+			<File RelativePath=".\model\diagram.f90"/>
 			<File RelativePath=".\model\query.f90"/>
+		</Filter>
+		<Filter Name="serial">
+			<File RelativePath=".\serial\json.f90"/>
+			<File RelativePath=".\serial\xml.f90"/>
+			<File RelativePath=".\serial\yaml.f90"/>
 		</Filter>
 		<File RelativePath=".\base.f90"/>
 		<File RelativePath=".\text_buffer.f90"/>

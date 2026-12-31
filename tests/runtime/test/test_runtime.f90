@@ -232,7 +232,7 @@ TESTPROGRAM(test_runtime)
             ! find_type by qualified or plain name, any case
             EXPECT_TRUE(associated(find_type('shapes::shape_t')))
             EXPECT_TRUE(associated(find_type('SIMPLE_TYPE4')))
-            EXPECT_EQ(size(registered_types()), 14)                 ! 14 types registered
+            EXPECT_EQ(size(registered_types()), 16)                 ! 16 types registered
             ! private components are not reflected
             EXPECT_EQ(field_count(s2), 0)
             EXPECT_EQ(field_count(vis), 0)

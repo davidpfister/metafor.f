@@ -42,6 +42,7 @@
 !!
 !!    root = parse_source('module m' // achar(10) // 'end module' // achar(10))
 !!    print '(a)', nodes(kid(root, 1))%name       ! m
+!!    ...
 !! @endcode
 !!
 !! 2. Parse the declarations of files, going on after an error:
@@ -57,6 +58,7 @@
 !!        end if
 !!        call build_file(model, root, files(k))
 !!    end do
+!!    ...
 !! @endcode
 module metafor_parser
     use metafor_base, only: die, &
@@ -93,7 +95,7 @@ module metafor_parser
             S_END_SELECT = 12, S_END_TYPE = 13, S_ELSEWHERE = 14, S_END_WHERE = 15, &
             S_END_INTERFACE = 16, S_END_BLOCK = 17, S_END_ASSOCIATE = 18, S_GUARD = 19, &
             S_END_FORALL = 20, S_END_SUBMODULE = 21, S_END_PROCEDURE = 22, S_END_ENUM = 23, &
-            S_END_BLOCK_DATA = 24, S_END_OTHER = 25, S_RANK = 26
+            S_END_BLOCK_DATA = 24, S_END_OTHER = 25, S_RANK = 26, S_END_CRITICAL = 27
 
     ! Inside the CONTAINS part of a program or procedure.
     integer :: internal_depth = 0
@@ -150,6 +152,8 @@ contains
             call skip_eos()
             if (failing) exit
             if (tk(0) == T_EOF) exit
+            ! A label on the first statement of a unit: nothing branches to it.
+            u = read_label()
             if (is_word(0, 'module') .and. tk(1) == T_NAME .and. tk(2) == T_EOS) then
                 u = parse_module()
             else if (is_word(0, 'submodule') .and. is_op(1, '(')) then
@@ -287,6 +291,7 @@ contains
                     call error_here('unexpected end of file: missing END ' // what)
                     return
                 end if
+                f = read_label()
                 stop_at = block_end()
                 if (stop_at == S_END_MODULE .or. stop_at == S_END_SUBMODULE .or. stop_at == S_END) exit
                 if (stop_at /= S_NONE) then
@@ -805,6 +810,8 @@ contains
                 block_end = S_END_ASSOCIATE
             else if (is_word(1, 'forall')) then
                 block_end = S_END_FORALL
+            else if (is_word(1, 'critical')) then
+                block_end = S_END_CRITICAL
             else if (spec_only) then
                 block_end = S_END_OTHER
             else
@@ -820,6 +827,7 @@ contains
         case ('endblock'); block_end = S_END_BLOCK
         case ('endassociate'); block_end = S_END_ASSOCIATE
         case ('endforall'); block_end = S_END_FORALL
+        case ('endcritical'); block_end = S_END_CRITICAL
         case ('elsewhere'); block_end = S_ELSEWHERE
         case ('case')
             if (is_op(1, '(') .or. is_word(1, 'default')) block_end = S_CASE
@@ -888,6 +896,7 @@ contains
         case (S_END_INTERFACE); call error_here('END INTERFACE without a matching INTERFACE')
         case (S_END_BLOCK); call error_here('END BLOCK without a matching BLOCK')
         case (S_END_ASSOCIATE); call error_here('END ASSOCIATE without a matching ASSOCIATE')
+        case (S_END_CRITICAL); call error_here('END CRITICAL without a matching CRITICAL')
         case (S_END_MODULE); call error_here('END MODULE without a matching MODULE')
         case (S_CONTAINS)
             call error_here('CONTAINS without a matching program or procedure')
@@ -921,6 +930,11 @@ contains
                     if (lbl /= 0) call add_stmt(parent, 0, lbl)
                 case (S_END_IF, S_END_SELECT)
                     block_end_label = lbl
+                case (S_END_MODULE, S_END_SUBMODULE, S_CONTAINS, S_END_TYPE, S_END_INTERFACE, S_END_ENUM, &
+                            S_END_BLOCK_DATA)
+                    ! Any statement may have a label (F2018 6.2.5); nothing can
+                    ! branch to these.
+                    continue
                 case default
                     if (lbl /= 0) call error_here('a label on this statement is not supported')
                 end select
@@ -977,6 +991,8 @@ contains
                     'namelist', 'common', 'equivalence', 'include', 'enum', 'enumeration', 'generic', 'format', &
                     'private', 'public', 'procedure')
             yes = .true.
+        case ('typeof', 'classof')
+            yes = is_op(1, '(')
         case ('abstract')
             yes = is_word(1, 'interface')
         case ('type')
@@ -1330,21 +1346,21 @@ contains
             p = p + 2
             if (.not. (is_word(0, 'do') .or. is_word(0, 'select') .or. is_word(0, 'selectcase') .or. &
                     is_word(0, 'block') .or. is_word(0, 'associate') .or. is_word(0, 'selecttype') .or. &
-                    is_word(0, 'if') .or. is_word(0, 'forall'))) &
+                    is_word(0, 'if') .or. is_word(0, 'forall') .or. is_word(0, 'critical'))) &
                     call error_here('a construct name must be on IF, DO, SELECT CASE, SELECT TYPE, BLOCK, ' // &
-                    'ASSOCIATE or FORALL' // found())
+                    'ASSOCIATE, FORALL or CRITICAL' // found())
         end if
         if (tk(0) /= T_NAME) call error_here('expected a statement' // found())
         if (is_op(1, '=') .or. is_op(1, '=>')) then
             s = parse_assignment()
             return
         end if
-        if (is_op(1, '(') .or. is_op(1, '%')) then
-            ! name(...) =, name(...)(i:j) =, name%comp(...)%comp = ...
+        if (is_op(1, '(') .or. is_op(1, '%') .or. is_op(1, '[')) then
+            ! name(...) =, name(...)(i:j) =, name%comp(...)%comp = ..., x[i] = ...
             j = 1
             do
                 if (failing) exit
-                if (is_op(j, '(')) then
+                if (is_op(j, '(') .or. is_op(j, '[')) then
                     j = after_parens(j)
                 else if (is_op(j, '%') .and. tk(j + 1) == T_NAME) then
                     j = j + 2
@@ -1399,6 +1415,9 @@ contains
         case ('class')
             if (.not. is_op(1, '(')) call error_here('expected ( after CLASS')
             s = parse_declaration()
+        case ('typeof', 'classof')
+            ! TYPEOF(x) and CLASSOF(x) (F2023): the declared type of x.
+            s = parse_declaration()
         case ('procedure')
             ! PROCEDURE(interface) [, attributes] :: names
             if (.not. is_op(1, '(')) call error_here('expected ( after PROCEDURE')
@@ -1444,6 +1463,22 @@ contains
         case ('errorstop')
             p = p + 1
             s = parse_stop(line, col, .true.)
+        case ('pause')
+            ! PAUSE [code] (deleted in F95): an N_STOP with ival = 2.
+            p = p + 1
+            s = parse_stop(line, col, .false.)
+            if (nodes(s)%b /= 0) call error_here('PAUSE has no QUIET=')
+            nodes(s)%ival = 2
+        case ('critical')
+            s = parse_critical(cname)
+        case ('sync', 'syncall', 'syncimages', 'syncmemory')
+            s = parse_sync()
+        case ('lock', 'unlock')
+            s = parse_lock()
+        case ('event')
+            s = parse_event()
+        case ('form', 'change', 'syncteam', 'endteam', 'formteam', 'changeteam')
+            call error_here('teams (FORM TEAM, CHANGE TEAM) are not supported yet')
         case ('continue')
             p = p + 1
             call expect_eos()
@@ -1711,8 +1746,8 @@ contains
         do
             if (failing) exit
             if (tk(j) == T_EOS .or. tk(j) == T_EOF) return
-            if (is_op(j, '(')) level = level + 1
-            if (is_op(j, ')')) then
+            if (is_op(j, '(') .or. is_op(j, '[')) level = level + 1
+            if (is_op(j, ')') .or. is_op(j, ']')) then
                 level = level - 1
                 if (level == 0) then
                     j = j + 1
@@ -1758,6 +1793,14 @@ contains
         integer :: lo, hi, st, l, c
 
         l = cur_line(); c = cur_col()
+        if (is_op(0, '@')) then
+            ! A multiple subscript (F2023): @v, or @lo:hi:stride.
+            p = p + 1
+            lo = parse_subscript()
+            e = new_node(N_MULTI, l, c)
+            nodes(e)%a = lo
+            return
+        end if
         lo = 0
         if (.not. is_op(0, ':') .and. .not. is_op(0, '::')) then
             lo = parse_expr()
@@ -1773,7 +1816,9 @@ contains
             st = parse_expr()
         else
             p = p + 1
-            if (.not. (is_op(0, ',') .or. is_op(0, ')') .or. is_op(0, ':'))) hi = parse_expr()
+            ! (lo:* ends a cosubscript list in ALLOCATE: the caller takes the "*".)
+            if (.not. (is_op(0, ',') .or. is_op(0, ')') .or. is_op(0, ':') .or. is_op(0, ']') .or. is_op(0, '*'))) &
+                    hi = parse_expr()
             if (is_op(0, ':')) then
                 p = p + 1
                 st = parse_expr()
@@ -1853,7 +1898,7 @@ contains
 
         line = cur_line()
         col = cur_col()
-        if (is_op(1, '(') .or. is_op(1, '%')) then
+        if (is_op(1, '(') .or. is_op(1, '%') .or. is_op(1, '[')) then
             target = parse_primary()
         else
             target = new_node(N_NAME, line, col)
@@ -1863,8 +1908,7 @@ contains
         if (is_op(0, '=>')) then
             ! Pointer assignment.
             p = p + 1
-            if (nodes(target)%kind == N_CALL) &
-                    call error_here('pointer assignment with bounds, as in p(1:n) => t, is not supported yet')
+            ! With bounds, p(lo:) => t or p(1:n) => t, the target is an N_CALL of them.
             value = parse_expr()
             call expect_eos()
             s = new_node(N_PTR_ASSIGN, line, col)
@@ -1879,6 +1923,140 @@ contains
         nodes(s)%a = target
         nodes(s)%b = value
     end function
+
+    ! [name:] CRITICAL [(STAT=, ERRMSG=)] ... END CRITICAL [name]: an N_BLOCK
+    ! with ival = 2.
+    recursive integer function parse_critical(cname) result(s)
+        character(*), intent(in) :: cname
+        !private
+        integer :: line, col, stop_at, a
+
+        line = cur_line()
+        col = cur_col()
+        s = new_node(N_BLOCK, line, col)
+        nodes(s)%name = cname
+        nodes(s)%ival = 2
+        p = p + 1
+        if (is_op(0, '(')) then
+            a = new_node(N_ARGLIST, cur_line(), cur_col())
+            nodes(s)%a = a
+            p = p + 1
+            call parse_args(a)
+        end if
+        call expect_eos()
+        call parse_block(s, stop_at)
+        if (failing) return
+        if (stop_at /= S_END_CRITICAL) then
+            if (stop_at == S_END_PROGRAM .or. stop_at == S_END) call stray_end(stop_at, 'CRITICAL', line, col)
+            call stray_end(stop_at)
+        end if
+        call end_construct('CRITICAL', cname)
+    end function
+
+    ! SYNC ALL [(...)], SYNC IMAGES (set [, ...]), SYNC MEMORY [(...)].
+    integer function parse_sync() result(s)
+        !private
+        character(:), allocatable :: what
+        integer :: k, v
+
+        s = new_node(N_SYNC, cur_line(), cur_col())
+        if (tx(0) == 'sync') then
+            p = p + 1
+            if (tk(0) /= T_NAME) call error_here('expected ALL, IMAGES or MEMORY after SYNC' // found())
+            what = tx(0)
+        else
+            what = tx(0)
+            what = what(5:)
+        end if
+        if (failing) return
+        p = p + 1
+        select case (what)
+        case ('all'); nodes(s)%op = 1
+        case ('images'); nodes(s)%op = 2
+        case ('memory'); nodes(s)%op = 3
+        case ('team'); call error_here('teams (SYNC TEAM) are not supported yet')
+        case default; call error_here('expected ALL, IMAGES or MEMORY after SYNC')
+        end select
+        if (failing) return
+        if (nodes(s)%op == 2 .and. .not. is_op(0, '(')) call error_here('SYNC IMAGES needs (image set)')
+        if (is_op(0, '(')) then
+            p = p + 1
+            if (nodes(s)%op == 2) then
+                if (is_op(0, '*')) then
+                    nodes(s)%ival = 1
+                    p = p + 1
+                else
+                    v = parse_expr()
+                    nodes(s)%a = v
+                end if
+                if (is_op(0, ',')) then
+                    p = p + 1
+                else
+                    call expect_op(')')
+                    call expect_eos()
+                    return
+                end if
+            end if
+            call parse_args(s)
+            do k = 1, nkids(s)
+                if (nodes(kid(s, k))%kind /= N_KWARG) then
+                    call fail(nodes(kid(s, k))%line, nodes(kid(s, k))%col, 'expected STAT= or ERRMSG=', &
+                            EXIT_SOURCE_ERROR)
+                    return
+                end if
+            end do
+        end if
+        call expect_eos()
+    end function
+
+    ! LOCK (lock-variable [, ACQUIRED_LOCK=, STAT=, ERRMSG=]) and UNLOCK.
+    integer function parse_lock() result(s)
+        s = new_node(N_LOCK, cur_line(), cur_col())
+        nodes(s)%op = merge(1, 2, tx(0) == 'lock')
+        p = p + 1
+        call parse_variable_and_specifiers(s, 'LOCK and UNLOCK need a lock variable')
+    end function
+
+    ! EVENT POST (event-variable [, STAT=, ERRMSG=]) and EVENT WAIT (...,
+    ! UNTIL_COUNT=).
+    integer function parse_event() result(s)
+        s = new_node(N_EVENT, cur_line(), cur_col())
+        p = p + 1
+        if (is_word(0, 'post')) then
+            nodes(s)%op = 1
+        else if (is_word(0, 'wait')) then
+            nodes(s)%op = 2
+        else
+            call error_here('expected POST or WAIT after EVENT' // found())
+            return
+        end if
+        p = p + 1
+        call parse_variable_and_specifiers(s, 'EVENT POST and EVENT WAIT need an event variable')
+    end function
+
+    ! (variable [, specifiers]) of LOCK, UNLOCK and EVENT: a = the variable,
+    ! kids = the N_KWARG specifiers.
+    subroutine parse_variable_and_specifiers(s, missing)
+        integer, intent(in)      :: s
+        character(*), intent(in) :: missing
+        !private
+        integer :: list, k
+
+        call expect_op('(')
+        if (failing) return
+        list = new_node(N_ARGLIST, cur_line(), cur_col())
+        call parse_args(list)
+        if (failing) return
+        if (nkids(list) == 0) then
+            call error_here(missing)
+            return
+        end if
+        nodes(s)%a = kid(list, 1)
+        do k = 2, nkids(list)
+            call add_kid(s, kid(list, k))
+        end do
+        call expect_eos()
+    end subroutine
 
     ! [name:] BLOCK, specification part, executable statements, END BLOCK [name].
     recursive integer function parse_block_construct(cname) result(s)
@@ -2011,6 +2189,25 @@ contains
         call add_kid(nodes(s)%branches, k)
     end subroutine
 
+    ! A mode specifier of READ or WRITE (DECIMAL=, SIGN=, POS=, ...), at its
+    ! keyword: an N_KWARG in the modes of s.
+    subroutine add_mode(s)
+        integer, intent(in) :: s
+        !private
+        integer :: k, v
+
+        if (nodes(s)%modes == 0) then
+            k = new_node(N_ARGLIST, cur_line(), cur_col())
+            nodes(s)%modes = k
+        end if
+        k = new_node(N_KWARG, cur_line(), cur_col())
+        nodes(k)%name = tx(0)
+        p = p + 2
+        v = parse_expr()
+        nodes(k)%a = v
+        call add_kid(nodes(s)%modes, k)
+    end subroutine
+
     ! A label in a GO TO, arithmetic IF or END=, ERR=, EOR= specifier.
     integer function label_value() result(lbl)
         !private
@@ -2041,6 +2238,7 @@ contains
                 call error_here('unexpected end of file: missing END INTERFACE')
                 return
             end if
+            f = read_label()
             if (block_end() == S_END_INTERFACE) exit
             if ((is_word(0, 'module') .and. is_word(1, 'procedure')) .or. is_word(0, 'procedure')) then
                 if (nodes(s)%name == '') call error_here('MODULE PROCEDURE needs a generic interface, ' // &
@@ -2534,7 +2732,12 @@ contains
             p = p + 1
             call expect_op('(')
             tname = ''
-            if (is_intrinsic_type_word(0)) then
+            if (is_word(0, 'type') .and. is_op(1, '(') .and. is_intrinsic_type_word(2)) then
+                ! PROCEDURE(TYPE(intrinsic-type-spec)) (F2008): as the type.
+                kw = tx(2)
+                call parse_type_spec(x, tname, kind_expr, la, lf, is_class)
+                tname = kw
+            else if (is_intrinsic_type_word(0)) then
                 kw = tx(0)
                 call parse_type_spec(x, tname, kind_expr, la, lf, is_class)
                 tname = kw
@@ -2564,6 +2767,10 @@ contains
             case ('dimension')
                 if (dims /= 0) call error_here('DIMENSION is given twice')
                 dims = parse_shape()
+            case ('rank')
+                ! RANK(n) (F2023): n deferred or assumed bounds, as DIMENSION(:, ...).
+                if (dims /= 0) call error_here('DIMENSION and RANK cannot both be given')
+                dims = parse_rank_clause()
             case ('codimension')
                 if (codims /= 0) call error_here('CODIMENSION is given twice')
                 codims = parse_coshape()
@@ -2702,6 +2909,14 @@ contains
                 p = p + 1
                 init = parse_expr()
                 nodes(e)%a = init
+            else if (is_op(0, '/') .and. .not. has_colons) then
+                ! Old-style initialization, integer n /1/ (a GNU extension).
+                if (iand(attrs, DECL_PARAMETER + DECL_POINTER + DECL_ALLOCATABLE) /= 0) &
+                        call error_here('old-style initialization is for variables, not PARAMETERs, ' // &
+                        'POINTERs or ALLOCATABLEs')
+                p = p + 1
+                init = old_style_init()
+                nodes(e)%a = init
             else if (iand(attrs, DECL_PARAMETER) /= 0) then
                 call error_here('PARAMETER "' // nodes(e)%name // '" requires an initializer')
             end if
@@ -2710,6 +2925,207 @@ contains
             p = p + 1
         end do
         call expect_eos()
+    end function
+
+    ! Moves the kids of node from to node to, leaving from without kids.
+    subroutine move_kids(from, to)
+        integer, intent(in) :: from, to
+        !private
+        integer :: k, c
+
+        do k = 1, nodes(from)%nk
+            c = nodes(from)%kids(k)
+            call add_kid(to, c)
+        end do
+        nodes(from)%nk = 0
+    end subroutine
+
+    ! Whether the parentheses at the current token hold a substring range
+    ! (a ":" at their level), as in a(i)(1:3), rather than the components of a
+    ! structure constructor, t(k)(values).
+    logical function substring_ahead() result(yes)
+        !private
+        integer :: j, depth
+
+        yes = .false.
+        depth = 0
+        j = 0
+        do
+            if (tk(j) == T_EOS .or. tk(j) == T_EOF) return
+            if (is_op(j, '(') .or. is_op(j, '[')) then
+                depth = depth + 1
+            else if (is_op(j, ')') .or. is_op(j, ']')) then
+                depth = depth - 1
+                if (depth == 0) return
+            else if (depth == 1 .and. (is_op(j, ':') .or. is_op(j, '::'))) then
+                yes = .true.
+                return
+            end if
+            j = j + 1
+        end do
+    end function
+
+    ! An image selector after designator d: d[i, j, STAT=s]; "*" as an N_RANGE
+    ! with ival = 1 (in ALLOCATE, a(n)[*]).
+    integer function parse_image_selector(d) result(e)
+        integer, intent(in) :: d
+        !private
+        integer :: x, kw, v
+
+        e = new_node(N_COINDEX, cur_line(), cur_col())
+        nodes(e)%a = d
+        call expect_op('[')
+        do
+            if (failing) return
+            if (tk(0) == T_NAME .and. is_op(1, '=')) then
+                kw = new_node(N_KWARG, cur_line(), cur_col())
+                nodes(kw)%name = tx(0)
+                p = p + 2
+                v = parse_expr()
+                nodes(kw)%a = v
+                call add_kid(e, kw)
+            else if (is_op(0, '*')) then
+                x = new_node(N_RANGE, cur_line(), cur_col())
+                nodes(x)%ival = 1
+                p = p + 1
+                call add_kid(e, x)
+            else
+                x = parse_subscript()
+                if (nodes(x)%kind == N_RANGE .and. is_op(0, '*')) then
+                    ! lo:* in ALLOCATE.
+                    p = p + 1
+                    nodes(x)%ival = 1
+                end if
+                call add_kid(e, x)
+            end if
+            if (.not. is_op(0, ',')) exit
+            p = p + 1
+        end do
+        call expect_op(']')
+    end function
+
+    ! The rest of a conditional expression, after "(" and its first condition
+    ! cond: "? e1 [: c2 ? e2] ... : e )".
+    recursive integer function parse_conditional(cond, l, c) result(e)
+        integer, intent(in) :: cond, l, c
+        !private
+        integer :: x
+
+        e = new_node(N_COND, l, c)
+        call add_kid(e, cond)
+        do
+            if (failing) return
+            call expect_op('?')
+            x = parse_expr()
+            call add_kid(e, x)
+            call expect_op(':')
+            x = parse_expr()
+            call add_kid(e, x)
+            if (.not. is_op(0, '?')) exit
+        end do
+        call expect_op(')')
+    end function
+
+    ! After RANK: (n), as the N_SHAPE of n bounds ":", deferred or assumed.
+    ! n is an integer literal or a named constant given an integer literal
+    ! earlier in the file (the latest such PARAMETER).
+    integer function parse_rank_clause() result(sh)
+        !private
+        integer :: rexpr, r, k, ios, line, col
+
+        sh = 0
+        line = cur_line()
+        col = cur_col()
+        call expect_op('(')
+        if (failing) return
+        rexpr = parse_expr()
+        call expect_op(')')
+        if (failing) return
+        r = -1
+        select case (nodes(rexpr)%kind)
+        case (N_INT)
+            call text_int(nodes(rexpr)%name, r, ios)
+            if (ios /= 0) r = -1
+        case (N_NAME)
+            r = parameter_value(nodes(rexpr)%name)
+        end select
+        if (r < 0 .or. r > 15) then
+            call fail(line, col, 'RANK needs an integer literal from 0 to 15, or a named constant given one', &
+                    EXIT_SOURCE_ERROR)
+            return
+        end if
+        sh = new_node(N_SHAPE, line, col)
+        do k = 1, r
+            call add_kid(sh, new_node(N_RANGE, line, col))
+        end do
+        if (r == 0) sh = 0
+    end function
+
+    ! The value of the latest integer PARAMETER name given an integer literal,
+    ! or -1.
+    integer function parameter_value(name) result(v)
+        character(*), intent(in) :: name
+        !private
+        integer :: d, k, e, ios
+
+        v = -1
+        do d = node_count(), 1, -1
+            if (nodes(d)%kind /= N_DECL) cycle
+            if (iand(nodes(d)%ival, int(DECL_PARAMETER, i8)) == 0) cycle
+            do k = 1, nodes(d)%nk
+                e = nodes(d)%kids(k)
+                if (nodes(e)%name /= name .or. nodes(e)%a == 0) cycle
+                if (nodes(nodes(e)%a)%kind /= N_INT) return
+                call text_int(nodes(nodes(e)%a)%name, v, ios)
+                if (ios /= 0) v = -1
+                return
+            end do
+        end do
+    end function
+
+    ! After the first "/" of an old-style initialization: constants, signed,
+    ! with repeats r*c as in DATA, then "/". One value without a repeat is the
+    ! initializer itself; otherwise an N_ARRAY_CONS of the values, a repeated
+    ! one as an N_KWARG (a = the count, b = the value), as in DATA.
+    integer function old_style_init() result(init)
+        !private
+        integer :: v, n, r, line, col
+
+        line = cur_line()
+        col = cur_col()
+        init = new_node(N_ARRAY_CONS, line, col)
+        do
+            if (failing) return
+            r = 0
+            if (tk(0) == T_INT .and. is_op(1, '*')) then
+                r = new_node(N_INT, cur_line(), cur_col())
+                nodes(r)%name = tx(0)
+                p = p + 2
+            end if
+            v = parse_unary_constant()
+            if (r /= 0) then
+                n = new_node(N_KWARG, nodes(r)%line, nodes(r)%col)
+                nodes(n)%a = r
+                nodes(n)%b = v
+                v = n
+            end if
+            call add_kid(init, v)
+            if (.not. is_op(0, ',')) exit
+            p = p + 1
+        end do
+        call expect_op('/')
+        if (nodes(init)%nk == 1 .and. nodes(nodes(init)%kids(1))%kind /= N_KWARG) init = nodes(init)%kids(1)
+    contains
+        integer function parse_unary_constant() result(c)
+            if (is_op(0, '-') .or. is_op(0, '+')) then
+                c = new_node(N_UNARY, cur_line(), cur_col())
+                nodes(c)%op = merge(OP_NEG, OP_PLUS, is_op(0, '-'))
+                p = p + 1
+                nodes(c)%a = parse_primary()
+            else
+                c = parse_primary()
+            end if
+        end function
     end function
 
     ! Whether ALLOCATE's "(" is followed by an intrinsic type-spec and "::".
@@ -2810,9 +3226,39 @@ contains
                 end if
             end if
             call expect_op(')')
+        case ('typeof', 'classof')
+            is_class = tx(0) == 'classof'
+            p = p + 1
+            call expect_op('(')
+            call type_of(expect_name('a variable name'))
+            call expect_op(')')
         case default
             call error_here('expected a type' // found())
         end select
+    contains
+        ! TYPEOF(name) (F2023): the type of the latest declaration of name in
+        ! the file, its kind and length (the nodes are shared).
+        subroutine type_of(name)
+            character(*), intent(in) :: name
+            !private
+            integer :: d, k
+
+            do d = node_count(), 1, -1
+                if (nodes(d)%kind /= N_DECL) cycle
+                do k = 1, nodes(d)%nk
+                    if (nodes(nodes(d)%kids(k))%name /= name) cycle
+                    base = nodes(d)%op
+                    kexpr = nodes(d)%a
+                    lexpr = nodes(d)%c
+                    lflags = int(iand(nodes(d)%ival, int(DECL_LEN_STAR + DECL_LEN_COLON, i8)))
+                    if (allocated(nodes(d)%name)) tname = nodes(d)%name
+                    is_class = is_class .or. iand(nodes(d)%ival, int(DECL_CLASS, i8)) /= 0
+                    if (base == BASE_PROCEDURE) call error_here('TYPEOF and CLASSOF take a data object')
+                    return
+                end do
+            end do
+            call error_here('TYPEOF and CLASSOF need "' // name // '" declared earlier in the file')
+        end subroutine
     end subroutine
 
     ! After "(" in a derived type specification: the type parameter values
@@ -3619,23 +4065,32 @@ contains
         end subroutine
     end function
 
-    ! FORALL (i = lo:hi[:stride], ... [, mask]) assignment, or the construct
-    ! of that header, statements and END FORALL [name].
-    recursive integer function parse_forall(cname) result(s)
-        character(*), intent(in) :: cname
+    ! The header of FORALL or DO CONCURRENT: ([integer [(kind)] ::] i = lo:hi
+    ! [:stride], ... [, mask]), into a and b of s.
+    subroutine parse_concurrent_header(s, what)
+        integer, intent(in)      :: s
+        character(*), intent(in) :: what
         !private
-        integer :: line, col, h, sp, e, stop_at, st
+        integer :: h, sp, e
 
-        line = cur_line()
-        col = cur_col()
-        s = new_node(N_FORALL, line, col)
-        nodes(s)%name = cname
-        p = p + 1
         call expect_op('(')
-        if (is_op(1, '::') .or. (is_word(0, 'integer') .and. is_op(1, '('))) &
-                call error_here('a type in a FORALL header, as in FORALL (INTEGER :: i = 1:n), is not supported yet')
+        if (failing) return
         h = new_node(N_FORALL_SPEC, cur_line(), cur_col())
         nodes(s)%a = h
+        if (is_word(0, 'integer') .and. (is_op(1, '::') .or. is_op(1, '('))) then
+            nodes(h)%ival = 1
+            p = p + 1
+            if (is_op(0, '(')) then
+                p = p + 1
+                if (is_word(0, 'kind') .and. is_op(1, '=')) p = p + 2
+                e = parse_expr()
+                nodes(h)%b = e
+                call expect_op(')')
+            end if
+            call expect_op('::')
+        else if (is_op(1, '::')) then
+            call error_here('the type in a ' // what // ' header must be INTEGER' // found())
+        end if
         do
             if (failing) exit
             if (tk(0) == T_NAME .and. is_op(1, '=')) then
@@ -3654,7 +4109,7 @@ contains
                 end if
                 call add_kid(h, sp)
             else
-                if (nkids(h) == 0) call error_here('expected an index, as in FORALL (i = 1:n)' // found())
+                if (nkids(h) == 0) call error_here('expected an index, as in ' // what // ' (i = 1:n)' // found())
                 e = parse_expr()
                 nodes(s)%b = e
                 exit
@@ -3663,6 +4118,90 @@ contains
             p = p + 1
         end do
         call expect_op(')')
+    end subroutine
+
+    ! The locality specifiers after the header of DO CONCURRENT (F2018, and
+    ! REDUCE F2023): LOCAL (list), LOCAL_INIT (list), SHARED (list), DEFAULT
+    ! (NONE) and REDUCE (op : list), in any order; an N_LOCALITY or 0.
+    integer function parse_locality() result(loc)
+        !private
+        integer :: which, op, item
+        character(:), allocatable :: word
+
+        loc = 0
+        do while (tk(0) == T_NAME .and. is_op(1, '('))
+            if (failing) return
+            if (loc == 0) loc = new_node(N_LOCALITY, cur_line(), cur_col())
+            word = tx(0)
+            p = p + 2
+            op = 0
+            select case (word)
+            case ('local'); which = LOC_LOCAL
+            case ('local_init'); which = LOC_LOCAL_INIT
+            case ('shared'); which = LOC_SHARED
+            case ('default')
+                if (.not. is_word(0, 'none')) call error_here('expected DEFAULT (NONE)' // found())
+                if (nodes(loc)%ival == 1) call error_here('DEFAULT (NONE) is given twice')
+                nodes(loc)%ival = 1
+                p = p + 1
+                call expect_op(')')
+                cycle
+            case ('reduce')
+                which = LOC_REDUCE
+                if (tk(0) == T_OP) then
+                    select case (tx(0))
+                    case ('+'); op = OP_ADD
+                    case ('*'); op = OP_MUL
+                    case ('.and.'); op = OP_AND
+                    case ('.or.'); op = OP_OR
+                    case ('.eqv.'); op = OP_EQV
+                    case ('.neqv.'); op = OP_NEQV
+                    end select
+                else if (tk(0) == T_NAME) then
+                    select case (tx(0))
+                    case ('max'); op = RED_MAX
+                    case ('min'); op = RED_MIN
+                    case ('iand'); op = RED_IAND
+                    case ('ior'); op = RED_IOR
+                    case ('ieor'); op = RED_IEOR
+                    end select
+                end if
+                if (op == 0) call error_here('expected a REDUCE operation: +, *, .AND., .OR., .EQV., .NEQV., ' // &
+                        'MAX, MIN, IAND, IOR or IEOR' // found())
+                p = p + 1
+                call expect_op(':')
+            case default
+                call error_here('expected LOCAL, LOCAL_INIT, SHARED, DEFAULT or REDUCE after the DO CONCURRENT ' // &
+                        'header, not "' // word // '"')
+                return
+            end select
+            do
+                if (failing) return
+                item = new_node(N_NAME, cur_line(), cur_col())
+                nodes(item)%name = expect_name('a variable')
+                nodes(item)%ival = which
+                nodes(item)%op = op
+                call add_kid(loc, item)
+                if (.not. is_op(0, ',')) exit
+                p = p + 1
+            end do
+            call expect_op(')')
+        end do
+    end function
+
+    ! FORALL (i = lo:hi[:stride], ... [, mask]) assignment, or the construct
+    ! of that header, statements and END FORALL [name].
+    recursive integer function parse_forall(cname) result(s)
+        character(*), intent(in) :: cname
+        !private
+        integer :: line, col, stop_at, st
+
+        line = cur_line()
+        col = cur_col()
+        s = new_node(N_FORALL, line, col)
+        nodes(s)%name = cname
+        p = p + 1
+        call parse_concurrent_header(s, 'FORALL')
         if (tk(0) /= T_EOS) then
             ! The FORALL statement: one assignment.
             if (cname /= '') call error_here('only a FORALL construct can have a name')
@@ -3714,8 +4253,14 @@ contains
             e = parse_expr()
             nodes(s)%a = e
             call expect_op(')')
+        else if (is_word(0, 'concurrent') .and. is_op(1, '(')) then
+            s = new_node(N_DO_CONCURRENT, line, col)
+            p = p + 1
+            call parse_concurrent_header(s, 'DO CONCURRENT')
+            e = parse_locality()
+            nodes(s)%c = e
         else if (is_word(0, 'concurrent')) then
-            call error_here('DO CONCURRENT is not supported yet')
+            call error_here('expected ( after DO CONCURRENT')
         else
             s = new_node(N_DO, line, col)
             var = new_node(N_NAME, cur_line(), cur_col())
@@ -3838,6 +4383,15 @@ contains
                     p = p + 2
                     call parse_format_spec(s)
                     have_fmt = .true.
+                case ('nml')
+                    ! NML=group: the group as the format (ival = 1).
+                    if (have_fmt) call error_here('a namelist READ or WRITE cannot have a format')
+                    p = p + 2
+                    v = new_node(N_NAME, cur_line(), cur_col())
+                    nodes(v)%name = expect_name('a namelist group name')
+                    nodes(v)%ival = 1
+                    nodes(s)%a = v
+                    have_fmt = .true.
                 case ('iostat')
                     p = p + 2
                     v = parse_expr()
@@ -3856,6 +4410,10 @@ contains
                     nodes(s)%op = v
                 case ('end', 'err', 'eor')
                     call add_branch(s)
+                case ('decimal', 'round', 'blank', 'pad', 'pos')
+                    call add_mode(s)
+                case ('sign', 'delim', 'leading_zero')
+                    call error_here(upper_kw(tx(0)) // '= is only for output, not READ')
                 case default
                     call error_here(upper_kw(tx(0)) // '= is not supported yet in READ')
                 end select
@@ -3919,6 +4477,15 @@ contains
                     p = p + 2
                     call parse_format_spec(s)
                     have_fmt = .true.
+                case ('nml')
+                    ! NML=group: the group as the format (ival = 1).
+                    if (have_fmt) call error_here('a namelist READ or WRITE cannot have a format')
+                    p = p + 2
+                    v = new_node(N_NAME, cur_line(), cur_col())
+                    nodes(v)%name = expect_name('a namelist group name')
+                    nodes(v)%ival = 1
+                    nodes(s)%a = v
+                    have_fmt = .true.
                 case ('iostat')
                     p = p + 2
                     v = parse_expr()
@@ -3933,6 +4500,10 @@ contains
                     nodes(s)%op = v
                 case ('err')
                     call add_branch(s)
+                case ('decimal', 'sign', 'round', 'delim', 'leading_zero', 'pos')
+                    call add_mode(s)
+                case ('blank', 'pad', 'size', 'eor', 'end')
+                    call error_here(upper_kw(tx(0)) // '= is only for input, not WRITE')
                 case default
                     call error_here(upper_kw(tx(0)) // '= is not supported yet in WRITE')
                 end select
@@ -4096,7 +4667,7 @@ contains
         if (len(t) < 3) return
         if (t(1:1) /= '.' .or. t(len(t):len(t)) /= '.') return
         select case (t)
-        case ('.and.', '.or.', '.not.', '.eqv.', '.neqv.')
+        case ('.and.', '.or.', '.not.', '.eqv.', '.neqv.', '.nil.')
             return
         end select
         is_defined_op = .true.
@@ -4294,11 +4865,18 @@ contains
 
     recursive integer function parse_primary() result(e)
         !private
-        integer :: l, c, sub, r, k_operand, save_p, re, im, kn
+        integer :: l, c, sub, r, k_operand, save_p, re, im, kn, u
         character(:), allocatable :: tok
 
         e = 0
         l = cur_line(); c = cur_col()
+        if (is_op(0, '.nil.')) then
+            ! .NIL. (F2023): an absent argument, in a conditional argument.
+            e = new_node(N_NAME, l, c)
+            nodes(e)%name = '$nil'
+            p = p + 1
+            return
+        end if
         if (is_defined_op(0)) then
             ! A defined unary operator has the highest precedence.
             e = new_node(N_UNARY, cur_line(), cur_col())
@@ -4311,8 +4889,19 @@ contains
         end if
         select case (tk(0))
         case (T_INT)
+            tok = tx(0)
+            if (tok(len(tok):) == '_' .and. tk(1) == T_STR) then
+                ! A character literal with an integer kind: 1_"text".
+                kn = new_node(N_INT, l, c)
+                nodes(kn)%name = tok(1:len(tok) - 1)
+                e = new_node(N_STR, l, c)
+                nodes(e)%name = tx(1)
+                nodes(e)%a = kn
+                p = p + 2
+                return
+            end if
             e = new_node(N_INT, l, c)
-            nodes(e)%name = tx(0)
+            nodes(e)%name = tok
             p = p + 1
         case (T_REAL)
             e = new_node(N_REAL, l, c)
@@ -4325,7 +4914,19 @@ contains
             p = p + 1
         case (T_LOGIC)
             e = new_node(N_LOGIC, l, c)
-            if (tx(0) == 'true') nodes(e)%ival = 1
+            tok = tx(0)
+            if (tok(1:4) == 'true') nodes(e)%ival = 1
+            u = index(tok, '_')
+            if (u > 0) then
+                ! A kind: .true._1 (N_INT) or .true._lk (N_NAME).
+                if (verify(tok(u + 1:), '0123456789') == 0) then
+                    kn = new_node(N_INT, l, c)
+                else
+                    kn = new_node(N_NAME, l, c)
+                end if
+                nodes(kn)%name = tok(u + 1:)
+                nodes(e)%a = kn
+            end if
             p = p + 1
         case (T_STR)
             e = new_node(N_STR, l, c)
@@ -4361,6 +4962,16 @@ contains
                 nodes(e)%name = tx(0)
                 p = p + 2
                 call parse_args(e)
+                if (is_op(0, '(') .and. .not. substring_ahead()) then
+                    ! t(type parameters)(components): a structure constructor
+                    ! of a parameterized derived type (d = the parameters).
+                    r = new_node(N_ARGLIST, l, c)
+                    call move_kids(e, r)
+                    nodes(e)%d = r
+                    p = p + 1
+                    call parse_args(e)
+                end if
+                if (is_op(0, '[')) e = parse_image_selector(e)
                 call parse_components(e)
                 if (is_op(0, '(')) then
                     ! A substring of an array element, as in names(i)(1:3).
@@ -4377,6 +4988,7 @@ contains
                 e = new_node(N_NAME, l, c)
                 nodes(e)%name = tx(0)
                 p = p + 1
+                if (is_op(0, '[')) e = parse_image_selector(e)
                 call parse_components(e)
             end if
         case default
@@ -4388,6 +5000,11 @@ contains
             else if (is_op(0, '(')) then
                 p = p + 1
                 e = parse_expr()
+                if (is_op(0, '?')) then
+                    ! A conditional expression (F2023): (c ? e : c ? e : e).
+                    e = parse_conditional(e, l, c)
+                    return
+                end if
                 if (is_op(0, ',')) then
                     ! (re, im) is a COMPLEX literal; otherwise an implied DO.
                     save_p = p
@@ -4468,7 +5085,7 @@ contains
     ! PRIVATE, EXTENDS(parent), ABSTRACT, BIND(C).
     recursive integer function parse_type_def() result(s)
         !private
-        integer :: line, col, d, stop_at, prm, b
+        integer :: line, col, d, stop_at, prm, b, lbl
         character(:), allocatable :: tname, attr
 
         line = cur_line()
@@ -4525,6 +5142,8 @@ contains
                 call error_here('unexpected end of file: missing END TYPE')
                 return
             end if
+            ! Any statement may have a label; nothing branches to these.
+            lbl = read_label()
             if (is_word(0, 'contains') .and. tk(1) == T_EOS) then
                 p = p + 2
                 call parse_bindings(s)
@@ -4577,7 +5196,7 @@ contains
     subroutine parse_bindings(t)
         integer, intent(in) :: t
         !private
-        integer :: b, nm, flags, pass_arg, iface
+        integer :: b, nm, flags, pass_arg, iface, lbl
         character(:), allocatable :: attr
 
         do
@@ -4588,6 +5207,7 @@ contains
                 call error_here('unexpected end of file: missing END TYPE')
                 return
             end if
+            lbl = read_label()
             if (block_end() == S_END_TYPE) exit
             if (tk(0) /= T_NAME) then
                 call error_here('expected a PROCEDURE binding' // found())

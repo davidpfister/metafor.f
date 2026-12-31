@@ -1,15 +1,17 @@
-!> A library written to JSON and XML, read back into empty objects, and
-!> written again: the texts must be the same. Then a few errors.
+!> A library written to JSON, XML and YAML, read back into empty objects,
+!> and written again: the texts must be the same. Then a few errors.
 program serialization
     use library_types, only: library, person, dp, i8
-    use json_serializer, only: to_json, from_json
-    use xml_serializer, only: to_xml, from_xml
+    use metafor_json, only: to_json, from_json
+    use metafor_xml, only: to_xml, from_xml
+    use metafor_yaml, only: to_yaml, from_yaml
     implicit none
 
-    type(library), target :: lib, from_j, from_x, bad
-    character(:), allocatable :: json, xml, msg
+    type(library), target :: lib, from_j, from_x, from_y, bad
+    character(:), allocatable :: json, xml, yaml, msg
     integer :: stat
     logical :: ok
+    character(*), parameter :: NL = new_line('a')
 
     lib%name = 'City "Central" library & archive'
     lib%visitors = 12345678901_i8
@@ -32,7 +34,7 @@ program serialization
     lib%books(2)%price = 0.1_dp
     lib%books(2)%available = .false.
     lib%books(2)%ratings = [3.0, 4.0, 3.5]
-    ! books(2)%chapters stays unallocated: null in JSON, left out of XML
+    ! books(2)%chapters stays unallocated: null in JSON and YAML, left out of XML
     lib%director = person('Ada Lovelace', 1815)
     lib%staff = [person('Grace Hopper', 1906), person('John Backus', 1924), &
             person('Frances Allen', 1932)]
@@ -61,6 +63,15 @@ program serialization
     call check('XML round trip', to_xml(from_x) == xml, 'texts differ')
     call check('JSON and XML agree', to_json(from_x) == json, 'texts differ')
 
+    ! ---- YAML ----------------------------------------------------------------
+    yaml = to_yaml(lib)
+    print '(/,a)', '--- to_yaml(lib)'
+    write(*, '(a)', advance='no') yaml
+    call from_yaml(yaml, from_y, stat, msg)
+    call check('from_yaml', stat == 0, msg)
+    call check('YAML round trip', to_yaml(from_y) == yaml, 'texts differ')
+    call check('JSON and YAML agree', to_json(from_y) == json, 'texts differ')
+
     ! ---- partial input and errors --------------------------------------------
     print '(/,a)', '--- partial input and errors'
     call from_json('{"name": "Annex", "books": [{"year": 2001}, {}]}', bad, stat, msg)
@@ -74,10 +85,18 @@ program serialization
     call report('wrong type', stat, msg)
     call from_json('{"books": [{}]}', bad, stat, msg)
     call report('wrong length', stat, msg)
-    call from_json('{"name": "x",' // new_line('a') // '  "year" 2001}', bad, stat, msg)
+    call from_json('{"name": "x",' // NL // '  "year" 2001}', bad, stat, msg)
     call report('bad JSON', stat, msg)
     call from_xml('<library><name>x</nom></library>', bad, stat, msg)
     call report('bad XML', stat, msg)
+    ! hand-written YAML: a sequence at the indentation of its key, comments
+    call from_yaml('# the annex' // NL // 'name: Annex   # renamed' // NL // 'books:' // NL // &
+            '- year: 2001' // NL // '- {}' // NL, bad, stat, msg)
+    call check('partial YAML', stat == 0 .and. bad%name == 'Annex' .and. bad%books(1)%year == 2001, msg)
+    call from_yaml('name: x' // NL // 'visitors: many' // NL, bad, stat, msg)
+    call report('wrong type (YAML)', stat, msg)
+    call from_yaml('name: x' // NL // '  year 2001' // NL, bad, stat, msg)
+    call report('bad YAML', stat, msg)
 
     if (.not. ok) error stop 1
 

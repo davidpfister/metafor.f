@@ -50,3 +50,16 @@ FILE
     TYPEDEF "visibility_type" [private components]
       DECL integer
         ENTITY "x"
+    DECL character
+      len: INT "3"
+      ENTITY "ascii"
+        init: STR "abc"
+          kind: INT "1"
+    DECL logical
+      kind: INT "1"
+      ENTITY "small"
+        init: LOGIC .true.
+          kind: INT "1"
+    DECL "real" procedure pointer
+      ENTITY "fn" [=>]
+        init: CALL "null"

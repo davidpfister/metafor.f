@@ -62,10 +62,6 @@
 			<File RelativePath=".\generated\registry.f90"/>
 		</Filter>
 		<File RelativePath=".\user\library_types.f90"/>
-		<File RelativePath=".\serial\json_serializer.f90"/>
-		<File RelativePath=".\serial\serial_doc.f90"/>
-		<File RelativePath=".\serial\serial_reflect.f90"/>
-		<File RelativePath=".\serial\xml_serializer.f90"/>
 	</Files>
 	<Globals/>
 </VisualStudioProject>

@@ -45,6 +45,7 @@
 !!    call add_kid(call, x)
 !!    call add_kid(call, y)
 !!    print '(i0)', nkids(call)                  ! 2
+!!    ...
 !! @endcode
 !!
 !! 2. Walk the program units of a parsed file:
@@ -54,6 +55,7 @@
 !!        u = kid(root, i)
 !!        if (nodes(u)%kind == N_MODULE) print '(a)', nodes(u)%name
 !!    end do
+!!    ...
 !! @endcode
 !!
 !! 3. Test an attribute bit of a declaration:
@@ -61,6 +63,7 @@
 !!    if (iand(nodes(decl)%ival, int(DECL_ALLOCATABLE, i8)) /= 0) then
 !!        ! an allocatable component or variable
 !!    end if
+!!    ...
 !! @endcode
 module metafor_ast
     use metafor_base, only: i8, &
@@ -304,7 +307,9 @@ module metafor_ast
     !! @ingroup group_ast_kinds
     integer, parameter, public :: N_IMPORT = 80, N_IMPLICIT = 81, N_ENUM = 82, N_NAMELIST = 83, &
             N_COMMON = 84, N_EQUIVALENCE = 85, N_INCLUDE = 86, N_ENTRY = 87, &
-            N_BIND = 88, N_SKIPPED = 89, N_SELECT_RANK = 90, N_RANK_CASE = 91
+            N_BIND = 88, N_SKIPPED = 89, N_SELECT_RANK = 90, N_RANK_CASE = 91, N_COND = 92, &
+            N_MULTI = 93, N_DO_CONCURRENT = 94, N_LOCALITY = 95, N_COINDEX = 96, N_SYNC = 97, &
+            N_LOCK = 98, N_EVENT = 99
     !> @var n_implicit
     !! Node kind: an IMPLICIT type rule (not interpreted).
     !! @ingroup group_ast_kinds
@@ -338,11 +343,44 @@ module metafor_ast
     !> @var n_rank_case
     !! Node kind: a RANK block of a SELECT RANK construct.
     !! @ingroup group_ast_kinds
+    !> @var n_cond
+    !! Node kind: a conditional expression (F2023), `(c ? a : b)`.
+    !! @ingroup group_ast_kinds
+    !> @var n_multi
+    !! Node kind: a multiple subscript (F2023), `@v`.
+    !! @ingroup group_ast_kinds
+    !> @var n_do_concurrent
+    !! Node kind: a DO CONCURRENT construct.
+    !! @ingroup group_ast_kinds
+    !> @var n_locality
+    !! Node kind: the locality specifiers of a DO CONCURRENT construct.
+    !! @ingroup group_ast_kinds
+    !> @var n_coindex
+    !! Node kind: a coindexed object, `x[i]`.
+    !! @ingroup group_ast_kinds
+    !> @var n_sync
+    !! Node kind: a SYNC ALL, SYNC IMAGES or SYNC MEMORY statement.
+    !! @ingroup group_ast_kinds
+    !> @var n_lock
+    !! Node kind: a LOCK or UNLOCK statement.
+    !! @ingroup group_ast_kinds
+    !> @var n_event
+    !! Node kind: an EVENT POST or EVENT WAIT statement.
+    !! @ingroup group_ast_kinds
+
+    !> Locality of a variable of DO CONCURRENT (the ival of the N_NAME kids of
+    !! an N_LOCALITY).
+    !! @ingroup group_ast_kinds
+    integer, parameter, public :: LOC_LOCAL = 1, LOC_LOCAL_INIT = 2, LOC_SHARED = 3, LOC_REDUCE = 4
+    !> REDUCE operations that are intrinsic functions (the op of a REDUCE
+    !! variable); the operators are `OP_ADD`, `OP_MUL`, `OP_AND`, ...
+    !! @ingroup group_ast_kinds
+    integer, parameter, public :: RED_MAX = 101, RED_MIN = 102, RED_IAND = 103, RED_IOR = 104, RED_IEOR = 105
 
     ! The largest node kind, for tables indexed by kind.
     !> The largest node kind, for tables indexed by kind.
     !! @ingroup group_ast_kinds
-    integer, parameter, public :: N_LAST = 91
+    integer, parameter, public :: N_LAST = 99
 
     ! Operators (node%op for N_UNARY and N_BINARY)
     !> Operator `+`.
@@ -682,7 +720,37 @@ module metafor_ast
     !           kids = statements).
     !   N_SKIPPED: in specification-only parsing, the executable statements of
     !           a unit (not parsed); line and col of the first one.
-    !   N_STR: a = N_NAME of a kind parameter (kind_"text") or 0.
+    !   N_STR: a = N_NAME (kind_"text") or N_INT (1_"text") of a kind, or 0.
+    !   N_COND: a conditional expression (F2023), (c1 ? e1 : c2 ? e2 : e):
+    !           kids = c1, e1, c2, e2, ..., e (an odd number). As an actual
+    !           argument a consequent may be N_NAME "$nil" (.NIL.: absent).
+    !   N_MULTI: a multiple subscript (F2023), @v or @lo:hi:st: a = v or an N_RANGE.
+    !   N_DO_CONCURRENT: name = construct name, a = N_FORALL_SPEC header (as for
+    !           N_FORALL), b = mask or 0, c = N_LOCALITY or 0, kids = statements.
+    !   N_FORALL, N_DO_CONCURRENT: the header N_FORALL_SPEC has ival = 1 when it
+    !           gives a type, (integer(8) :: i = 1:n), and b = the kind or 0.
+    !   N_LOCALITY: ival = 1 for DEFAULT(NONE); kids = N_NAME variables with
+    !           ival = LOC_*, and for REDUCE op = OP_ADD, OP_MUL, OP_AND, OP_OR,
+    !           OP_EQV, OP_NEQV or RED_*.
+    !   N_COINDEX: a coindexed object x[i, j]: a = the designator (x, a(2)),
+    !           kids = cosubscripts (an N_RANGE with ival = 1 for "*") and
+    !           N_KWARG (STAT=, TEAM=, ...).
+    !   N_SYNC: SYNC ALL (op 1), SYNC IMAGES (op 2; a = the image set, or 0
+    !           with ival = 1 for "*"), SYNC MEMORY (op 3); kids = N_KWARG
+    !           STAT= and ERRMSG=. N_LOCK: LOCK (op 1) or UNLOCK (op 2) of a;
+    !           N_EVENT: EVENT POST (op 1) or EVENT WAIT (op 2) of a; kids =
+    !           their N_KWARG specifiers. CRITICAL is an N_BLOCK with ival = 2
+    !           (a = N_ARGLIST of its STAT= and ERRMSG=, or 0).
+    !   N_CALL: d = N_ARGLIST of the type parameters of a structure constructor
+    !           of a parameterized type, t(k)(values), or 0.
+    !   N_READ, N_PRINT: modes = N_ARGLIST of N_KWARG mode specifiers (DECIMAL=,
+    !           ROUND=, SIGN=, BLANK=, PAD=, DELIM=, LEADING_ZERO=, POS=) or 0;
+    !           for NML=group, a = N_NAME of the group with ival = 1.
+    !   N_STOP: ival = 2 for PAUSE.
+    !   N_LOGIC: a = N_INT (.true._1) or N_NAME (.true._lk) of a kind, or 0.
+    !   N_ENTITY: a = the initializer; for an old-style initialization
+    !           (integer n /1/, m(2) /2*0/), the value alone or an N_ARRAY_CONS
+    !           of the values, a repeated one as an N_KWARG as in DATA.
     !   N_INT: also BOZ constants, name = the literal as written (ival = 1).
     !
     ! Field use by kind (from sfort):
@@ -803,6 +871,8 @@ module metafor_ast
     !! - `line`, `col`: where the node starts in the source;
     !! - `label`: the statement label, 0 for none; `branches`: for READ and
     !!   WRITE, an `N_ARGLIST` of `END=`, `ERR=` and `EOR=` specifiers;
+    !!   `modes`: for READ and WRITE, an `N_ARGLIST` of mode specifiers
+    !!   (`DECIMAL=`, `SIGN=`, ...);
     !! - `rval`: a real value, for the stages that need one.
     !!
     !! @section node_examples Examples
@@ -810,6 +880,7 @@ module metafor_ast
     !!    ! The type of the first component of a derived type definition
     !!    decl = kid(typedef, 1)
     !!    if (nodes(decl)%op == BASE_DERIVED) print '(a)', nodes(decl)%name
+    !!    ...
     !! @endcode
     !!
     !! @ingroup group_ast
@@ -824,6 +895,9 @@ module metafor_ast
         ! The statement label (0 for none); for READ and WRITE, an N_ARGLIST of
         ! N_KWARG branch specifiers (END=, ERR=, EOR=, ival = label) or 0.
         integer :: label = 0, branches = 0
+        ! For READ and WRITE, an N_ARGLIST of N_KWARG mode specifiers (DECIMAL=,
+        ! SIGN=, ...) or 0.
+        integer :: modes = 0
     end type
 
     !> The node pool: node `id` is `nodes(id)`; node 0 is the null node.
@@ -906,6 +980,7 @@ contains
         dst%nk = src%nk
         dst%label = src%label
         dst%branches = src%branches
+        dst%modes = src%modes
         if (allocated(src%name)) call move_alloc(src%name, dst%name)
         if (allocated(src%kids)) call move_alloc(src%kids, dst%kids)
     end subroutine

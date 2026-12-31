@@ -35,6 +35,12 @@ submodule (metafor) registry
         module function mf_make_long_names__a_derived_type_whose_name_takes__41a47e9f() result(d)
             class(type_descriptor), allocatable :: d
         end function mf_make_long_names__a_derived_type_whose_name_takes__41a47e9f
+        module function mf_make_records__tag() result(d)
+            class(type_descriptor), allocatable :: d
+        end function mf_make_records__tag
+        module function mf_make_records__record() result(d)
+            class(type_descriptor), allocatable :: d
+        end function mf_make_records__record
         module function mf_make_shapes__shape_t() result(d)
             class(type_descriptor), allocatable :: d
         end function mf_make_shapes__shape_t
@@ -53,7 +59,7 @@ contains
 
     module subroutine register_types(table)
         type(descriptor_slot), allocatable, intent(out) :: table(:)
-        allocate (table(14))
+        allocate (table(16))
         allocate (table(1)%d, source=mf_make_test_basic_types__simple_type())
         allocate (table(2)%d, source=mf_make_test_basic_types__simple_type2())
         allocate (table(3)%d, source=mf_make_test_basic_types__simple_type3())
@@ -64,10 +70,12 @@ contains
         allocate (table(8)%d, source=mf_make_test_basic_types__simple_type8())
         allocate (table(9)%d, source=mf_make_test_basic_types__visibility_type())
         allocate (table(10)%d, source=mf_make_long_names__a_derived_type_whose_name_takes__41a47e9f())
-        allocate (table(11)%d, source=mf_make_shapes__shape_t())
-        allocate (table(12)%d, source=mf_make_shapes__circle_t())
-        allocate (table(13)%d, source=mf_make_shapes__ring_t())
-        allocate (table(14)%d, source=mf_make_strings__strings_t())
+        allocate (table(11)%d, source=mf_make_records__tag())
+        allocate (table(12)%d, source=mf_make_records__record())
+        allocate (table(13)%d, source=mf_make_shapes__shape_t())
+        allocate (table(14)%d, source=mf_make_shapes__circle_t())
+        allocate (table(15)%d, source=mf_make_shapes__ring_t())
+        allocate (table(16)%d, source=mf_make_strings__strings_t())
     end subroutine register_types
 
 end submodule registry

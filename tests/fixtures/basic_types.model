@@ -23,3 +23,6 @@ module test_basic_types
     component character(len=:), allocatable :: a  [public]
   type visibility_type  [public]
     component integer :: x  [private]
+  variable character(len=3) :: ascii = 1_"abc"  [public]
+  variable logical(1) :: small = .true._1  [public]
+  variable procedure(real), pointer :: fn => null()  [public]

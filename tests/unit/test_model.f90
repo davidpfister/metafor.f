@@ -8,6 +8,7 @@
 !>    inherited components and bindings, accessibility, independence of the
 !>    order in which files are added.
 !>  - Queries (metafor_model_query).
+!>  - Class diagrams (metafor_model_diagram), DOT and Mermaid.
 module test_model_helpers
     use metafor_model
     use metafor_model_dump, only: dump_model
@@ -19,7 +20,7 @@ contains
 
     !> The dump of model m (as in the .model golden files).
     function model_text(m) result(text)
-        type(model), intent(in) :: m
+        type(model), intent(in)   :: m
         character(:), allocatable :: text
 
         text = ''
@@ -28,9 +29,9 @@ contains
 
     !> The component name declared by type t; 0 if none.
     integer function comp(m, t, name) result(v)
-        type(model), intent(in)   :: m
-        integer, intent(in)       :: t
-        character(*), intent(in)  :: name
+        type(model), intent(in)  :: m
+        integer, intent(in)      :: t
+        character(*), intent(in) :: name
 
         do v = m%types(t)%first_comp, m%types(t)%first_comp + m%types(t)%n_comp - 1
             if (m%vars(v)%name == name) return
@@ -39,9 +40,9 @@ contains
     end function
 
     integer function module_var(m, md, name) result(v)
-        type(model), intent(in)   :: m
-        integer, intent(in)       :: md
-        character(*), intent(in)  :: name
+        type(model), intent(in)  :: m
+        integer, intent(in)      :: md
+        character(*), intent(in) :: name
 
         do v = m%modules(md)%first_var, m%modules(md)%first_var + m%modules(md)%n_var - 1
             if (m%vars(v)%name == name) return
@@ -50,8 +51,8 @@ contains
     end function
 
     integer function dummy(m, proc, name) result(v)
-        type(model), intent(in)   :: m
-        character(*), intent(in)  :: proc, name
+        type(model), intent(in)  :: m
+        character(*), intent(in) :: proc, name
         !private
         integer :: p
 
@@ -122,6 +123,8 @@ TESTPROGRAM(test_model)
         use metafor_parser, only: spec_only
         use metafor_model
         use metafor_model_builder, only: resolve_model
+        use metafor_model_diagram, only: dot_diagram, &
+                mermaid_diagram
         use metafor_model_query, only: find, &
                 query_from_string, &
                 reflect_query, &
@@ -151,6 +154,7 @@ TESTPROGRAM(test_model)
         type(model) :: m, fm, r
         integer :: shape, circle, ring, point, log, v, base, hidden, dp, origin
         integer, allocatable :: ids(:)
+        character(:), allocatable :: text
         type(reflect_query) :: q
 
         update = .false.
@@ -313,6 +317,32 @@ TESTPROGRAM(test_model)
                 call resolve_model(r)
                 ASSERT_EQ(r%types(circle)%parent, r%find_type('geo_base', 'shape_t'))
             end if
+        END_TEST
+
+        TEST('diagrams')
+            text = ''
+            call mermaid_diagram(m, text)
+            ASSERT_TRUE(index(text, 'classDiagram') == 1)
+            ! abstract type, deferred and generic bindings
+            ASSERT_TRUE(index(text, '<<abstract>>') > 0)
+            ASSERT_TRUE(index(text, '+area_of()*') > 0)
+            ASSERT_TRUE(index(text, '+area() generic') > 0)
+            ! the parentheses of a type become ~
+            ASSERT_TRUE(index(text, '+radius : real~wp~') > 0)
+            ! generalization, composition, aggregation (pointer)
+            ASSERT_TRUE(index(text, 'shape_t <|-- circle_t') > 0)
+            ASSERT_TRUE(index(text, 'circle_t *-- point_t : focus') > 0)
+            ASSERT_TRUE(index(text, 'circle_t o-- shape_t : link') > 0)
+            ASSERT_TRUE(index(text, '+final(ring_final)') > 0)
+            text = ''
+            call dot_diagram(m, text)
+            ASSERT_TRUE(index(text, 'digraph classes {') == 1)
+            ASSERT_TRUE(index(text, 'subgraph "cluster_geo_shapes"') > 0)
+            ! record labels: <, > and | escaped, deferred binding = 0
+            ASSERT_TRUE(index(text, '\<\<abstract\>\>') > 0)
+            ASSERT_TRUE(index(text, '+area_of() = 0\l') > 0)
+            ASSERT_TRUE(index(text, '"circle_t" -> "shape_t" [arrowhead=empty];') > 0)
+            ASSERT_TRUE(index(text, '"circle_t" -> "shape_t" [dir=back, arrowtail=odiamond, label="link"];') > 0)
         END_TEST
     end block
 END_TESTPROGRAM

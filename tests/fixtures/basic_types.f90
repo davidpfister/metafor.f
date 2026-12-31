@@ -43,4 +43,10 @@ module test_basic_types
         integer :: x
     end type
 
+    ! kinds of character and logical literals
+    character(len=3) :: ascii = 1_'abc'
+    logical(1) :: small = .true._1
+    ! PROCEDURE(TYPE(intrinsic-type-spec))
+    procedure(type(real)), pointer :: fn => null()
+
 end module

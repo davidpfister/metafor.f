@@ -8,6 +8,40 @@ FILE
     ENUM "level_t" enumeration-type public
       ENTITY "low"
       ENTITY "high"
+    DECL integer parameter
+      ENTITY "two"
+        init: INT "2"
+    DECL real allocatable
+      dimension: SHAPE
+        RANGE
+        RANGE
+      ENTITY "grid"
+    DECL real allocatable
+      dimension: SHAPE
+        RANGE
+        RANGE
+      ENTITY "plane"
+    DECL integer parameter
+      ENTITY "mode"
+        init: COND
+          BINARY >
+            a: NAME "two"
+            b: INT "1"
+          INT "10"
+          INT "20"
+    DECL integer
+      ENTITY "mask"
+        init: CALL "int"
+          INT "z'ff'" boz
+    DECL real allocatable
+      ENTITY "copy"
+        shape: SHAPE
+          RANGE
+    TYPEDEF "holder_t"
+      DECL real allocatable
+        dimension: SHAPE
+          RANGE
+        ENTITY "values"
     PROCEDURE "add" function simple
       args: ARGLIST
         NAME "a"

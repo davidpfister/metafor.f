@@ -26,6 +26,7 @@
 !!    text = ''
 !!    call dump_model(m, text)
 !!    write (*, '(a)', advance='no') text
+!!    ...
 !! @endcode
 !!
 !! For a module with an extended type, the listing reads:
@@ -35,6 +36,7 @@
 !!   type circle_t extends(shape_t) -> shapes::shape_t  [public]
 !!     component real(dp) :: radius = 1.0  [public]
 !!     binding area => circle_area pass(self)  [public]
+!! ...
 !! @endcode
 module metafor_model_dump
     use metafor_model

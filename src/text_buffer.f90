@@ -26,6 +26,7 @@
 !!    call b%put('end module m' // new_line('a'))
 !!    text = ''
 !!    call b%append_to(text)
+!!    ...
 !! @endcode
 !!
 !! 2. A printer that appends to the text of its caller:
@@ -39,6 +40,7 @@
 !!        end do
 !!        call b%append_to(text)      ! text keeps what it held before
 !!    end subroutine
+!!    ...
 !! @endcode
 module metafor_text_buffer
     implicit none
@@ -63,6 +65,7 @@ module metafor_text_buffer
     !!    end do
     !!    listing = ''
     !!    call b%append_to(listing)
+    !!    ...
     !! @endcode
     !!
     !! @ingroup group_text_buffer

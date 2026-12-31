@@ -1,5 +1,10 @@
 module legacy
   type $record  [public]
     component integer :: $count = 0  [public]
+  type labeled_t  [public]
+    component real :: x  [public]
+  variable integer :: n = 1  [public]
+  variable integer :: m(3) = [2*0, 1]  [public]
+  variable real(16) :: quad = 1.5q0  [public]
   procedure report subroutine  [public]
     dummy real, intent(in) :: x

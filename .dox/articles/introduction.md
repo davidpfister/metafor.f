@@ -24,6 +24,7 @@ print *, field_names(c)                ! label center radius
 call set(c, 'radius', 2.0_dp)
 call invoke(c, 'move', 1.0_dp, 2.0_dp) ! call c%move(1.0_dp, 2.0_dp)
 call evaluate(c, 'area', a)            ! a = c%area()
+...
 @endcode
 
 The user's code is never modified. The generated code `use`s the user's

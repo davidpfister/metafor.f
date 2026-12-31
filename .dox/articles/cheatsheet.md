@@ -14,6 +14,9 @@
 | `metafor-ast --model input...`           | Print the semantic model                                  |
 | `metafor-ast --full input...`            | Parse executable statements too                           |
 | `metafor-ast --list input...`            | Print the files the inputs name                           |
+| `metafor-ast --json input...`            | Print the syntax trees as JSON                            |
+| `metafor-ast --dot input...`             | Print a class diagram of the types (Graphviz DOT)         |
+| `metafor-ast --mermaid input...`         | Print a class diagram of the types (Mermaid)              |
 
 An input is a source file, a folder (searched recursively for `.f90`, `.f95`,
 `.f03`, `.f08`, `.f18` and `.f23` files, skipping hidden folders and
@@ -26,6 +29,7 @@ pattern without `::` matches the module name. Patterns compare in lower case.
 
 @code{.f90}
 use metafor
+...
 @endcode
 
 ### Types
@@ -105,6 +109,7 @@ Test a flag:
 
 @code{.f90}
 if (iand(f(i)%flags, FIELD_SETTABLE) /= 0) call set(obj, f(i)%name, x)
+...
 @endcode
 
 Print every field:
@@ -114,6 +119,7 @@ f = fields(obj)
 do i = 1, size(f)
     print '(a," = ",a)', f(i)%name, value_text(get(obj, i))
 end do
+...
 @endcode
 
 Call only what can be called:
@@ -124,6 +130,7 @@ do i = 1, size(b)
     if (b(i)%callable .and. b(i)%kind == BINDING_SUBROUTINE .and. b(i)%min_args == 0) &
         call invoke(obj, b(i)%name)
 end do
+...
 @endcode
 
 Read a value of a known type:
@@ -134,6 +141,7 @@ select type (r => v%scalar)
 type is (real(dp))
     print *, r
 end select
+...
 @endcode
 
 ## Requirements and limits

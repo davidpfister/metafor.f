@@ -42,12 +42,14 @@
 !!        call reset_nodes()                 ! the tree is no longer needed
 !!    end do
 !!    call resolve_model(m)
+!!    ...
 !! @endcode
 !!
 !! 2. Add a file to a model already resolved:
 !! @code{.f90}
 !!    call build_file(m, parse_file('extra.f90'), 'extra.f90')
 !!    call resolve_model(m)                  ! links the new names too
+!!    ...
 !! @endcode
 module metafor_model_builder
     use iso_fortran_env, only: int64

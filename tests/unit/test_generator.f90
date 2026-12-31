@@ -73,11 +73,11 @@ TESTPROGRAM(test_generator)
         END_TEST
 
         TEST('golden: tests/runtime/src/generated')
-            sources = [character(40) :: USER // 'basic_types.f90', USER // 'long_names.f90', USER // 'shapes.f90', &
-                    USER // 'strings.f90']
+            sources = [character(40) :: USER // 'basic_types.f90', USER // 'long_names.f90', USER // 'records.f90', &
+                    USER // 'shapes.f90', USER // 'strings.f90']
             ASSERT_TRUE(load_model(m, sources))
             ids = reflected_types(m, none, none)
-            ASSERT_EQ(size(ids), 14)                                              ! reflected types
+            ASSERT_EQ(size(ids), 16)                                              ! reflected types
             do i = 1, size(ids)
                 t = ids(i)
                 path = OUT // type_id(m%modules(m%types(t)%module)%name, m%types(t)%name) // '.f90'
@@ -96,7 +96,7 @@ TESTPROGRAM(test_generator)
             ids = reflected_types(m, [name_entry('shapes')], [name_entry('*::ring_t')])
             ASSERT_EQ(size(ids), 2)                                               ! include a module, exclude a type
             ids = reflected_types(m, none, [name_entry('test_basic_types')])
-            ASSERT_EQ(size(ids), 5)                                               ! exclude a module
+            ASSERT_EQ(size(ids), 7)                                               ! exclude a module
         END_TEST
 
         TEST('kinds and callability')

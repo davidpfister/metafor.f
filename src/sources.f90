@@ -45,6 +45,7 @@
 !!    do k = 1, files%n
 !!        print '(a)', files%get(k)
 !!    end do
+!!    ...
 !! @endcode
 !!
 !! 2. Collect from several inputs; a file found twice is listed once:
@@ -53,6 +54,7 @@
 !!        call collect_sources(inputs(k)%chars, files, stat, msg)
 !!        if (stat /= 0) print '(a,": ",a)', inputs(k)%chars, msg
 !!    end do
+!!    ...
 !! @endcode
 !!
 !! 3. List the source folders of an fpm package:
@@ -61,6 +63,7 @@
 !!
 !!    call fpm_source_dirs('fpm.toml', dirs, stat, msg)
 !!    ! dirs: ./src, ./app, ./test, ... (those that exist)
+!!    ...
 !! @endcode
 module metafor_sources
     use metafor_fs, only: list_directory, &
@@ -97,6 +100,7 @@ module metafor_sources
     !!    print '(i0)', list%n              ! 2
     !!    print '(a)', list%get(2)          ! src/b.f90
     !!    print '(l1)', list%has('src/b.f90')  ! T
+    !!    ...
     !! @endcode
     !!
     !! @ingroup group_sources

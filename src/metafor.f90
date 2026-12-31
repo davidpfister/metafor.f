@@ -68,6 +68,7 @@
 !!    print '(a)', qualified_type_name(c)       ! shapes::circle_t
 !!    print '(*(a,1x))', field_names(c)         ! label center radius
 !!    print '(l1)', extends_type(c, 'shape_t')  ! T
+!!    ...
 !! @endcode
 !!
 !! 2. Read and set fields by name:
@@ -81,6 +82,7 @@
 !!    type is (real(dp))
 !!        r = 3.0_dp                            ! changes c%radius
 !!    end select
+!!    ...
 !! @endcode
 !!
 !! 3. Call bindings by name:
@@ -90,6 +92,7 @@
 !!    call invoke(c, 'grow')                    ! call c%grow()
 !!    call invoke(c, 'move', 1.0_dp, 2.0_dp)    ! call c%move(1.0_dp, 2.0_dp)
 !!    call evaluate(c, 'area', res)             ! res = c%area()
+!!    ...
 !! @endcode
 !!
 !! 4. Handle errors with stat, and walk every field:
@@ -104,6 +107,7 @@
 !!        v = get(c, i, stat=st)
 !!        print '(a," = ",a)', f(i)%declaration, value_text(v)
 !!    end do
+!!    ...
 !! @endcode
 module metafor
     use, intrinsic :: iso_fortran_env, only: compiler_version, int8, &
@@ -217,6 +221,7 @@ module metafor
     !!    do i = 1, size(f)
     !!        if (iand(f(i)%flags, FIELD_SETTABLE) /= 0) print '(a)', f(i)%name
     !!    end do
+    !!    ...
     !! @endcode
     !!
     !! @ingroup group_runtime
@@ -248,6 +253,7 @@ module metafor
     !!    do i = 1, size(b)
     !!        if (b(i)%callable) print '(a,1x,i0,"-",i0)', b(i)%name, b(i)%min_args, b(i)%max_args
     !!    end do
+    !!    ...
     !! @endcode
     !!
     !! @ingroup group_runtime
@@ -301,6 +307,7 @@ module metafor
     !!            print *, trim(name)
     !!        end select
     !!    end do
+    !!    ...
     !! @endcode
     !!
     !! @ingroup group_runtime
@@ -386,6 +393,7 @@ module metafor
     !!        print '(a," extends ",a)', d%qualified_name(), d%parent
     !!        print '(i0)', d%field_index('radius')
     !!    end if
+    !!    ...
     !! @endcode
     !!
     !! @ingroup group_runtime
@@ -437,6 +445,7 @@ module metafor
     !! @code{.f90}
     !!    ! In the generated registry:
     !!    allocate (table(1)%d, source=mf_make_shapes__circle_t())
+    !!    ...
     !! @endcode
     !!
     !! @ingroup group_runtime
@@ -1123,6 +1132,7 @@ contains
     !!    call create('circle_t', obj)                  ! default-initialized
     !!    call create('shapes::circle_t', obj, 2.0_dp)   ! circle_t(2.0_dp)
     !!    call create('shape_t', obj, stat=st)          ! META_NOT_CREATABLE
+    !!    ...
     !! @endcode
     !!
     !! @ingroup group_runtime
