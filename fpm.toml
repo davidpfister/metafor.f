@@ -1,8 +1,8 @@
 name = "metafor"
-version = "1.0.0"
+version = "1.1.0"
 license = "MIT"
 author = "davidpfister"
-maintainer = "david.pfister@ypso-facto.com"
+maintainer = "davidpfister"
 copyright = "Copyright 2026, davidpfister"
 
 [build]
