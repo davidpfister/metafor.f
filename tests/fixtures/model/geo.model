@@ -54,6 +54,9 @@ module geo_shapes
   procedure renamed subroutine  [public]
     use geo_base, only: pt => point_t
     dummy type(pt), intent(in) :: p -> geo_base::point_t
+  procedure renamed_result function  [public]
+    use geo_base, only: pt => point_t
+    result type(pt) :: r -> geo_base::point_t
 submodule (geo_shapes) geo_shapes_impl
   type scale_log_t  [private]
     component type(ring_t) :: last -> geo_shapes::ring_t  [public]

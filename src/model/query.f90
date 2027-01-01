@@ -12,10 +12,15 @@
 !! - for `type`: `name`, `module`, `parent` (the direct parent), `extends`
 !!   (any ancestor, also one outside the model), `abstract` and `public`;
 !! - for `procedure`: `name`, `module`, `kind` (`function`, `subroutine`)
-!!   and `result` (the type name or intrinsic type word of the result);
+!!   and `result` (the type name or intrinsic type word of the result).
+!!   A body written `module procedure name` has the kind and the result of
+!!   its interface, when that is in the model;
 !! - for `module`: `name` and `kind` (`module`, `submodule`, `program`);
 !! - values may be quoted, names compare in lower case, and booleans accept
-!!   `true`, `.true.`, `yes` and `1`;
+!!   `true`, `.true.`, `yes` and `1`, or `false`, `.false.`, `no` and `0`;
+!! - `parent`, `extends` and `result` take the name a type has where it is
+!!   defined, not a USE rename; a type outside the model is known only by
+!!   the name as written;
 !! - fluent helpers for the common queries, such as @ref
 !!   metafor_model_query::types_extending "types_extending".
 !!
@@ -25,8 +30,8 @@
 !! order of the model, which the caller uses with the model directly.
 !!
 !! @par Limitations
-!! An unknown key matches nothing, and a malformed query matches nothing
-!! rather than reporting an error. Filters are conjunctions only.
+!! An unknown key, a boolean that is neither true nor false and a malformed
+!! query match nothing rather than reporting an error. Filters are conjunctions only.
 !!
 !! @section model_query_examples Examples
 !!
@@ -218,8 +223,8 @@ contains
             case ('module'); yes = m%modules(ty%module)%name == lower(f%value)
             case ('parent'); yes = ty%parent_name /= '' .and. parent_name(m, t) == lower(f%value)
             case ('extends'); yes = ty%parent_name /= '' .and. ancestor_named(m, t, lower(f%value))
-            case ('abstract'); yes = truth(f%value) .eqv. iand(ty%attrs, TYPEATTR_ABSTRACT) /= 0
-            case ('public'); yes = truth(f%value) .eqv. ty%access == ACCESS_PUBLIC
+            case ('abstract'); yes = bool_is(f%value, iand(ty%attrs, TYPEATTR_ABSTRACT) /= 0)
+            case ('public'); yes = bool_is(f%value, ty%access == ACCESS_PUBLIC)
             case default; yes = .false.
             end select
         end associate
@@ -229,20 +234,23 @@ contains
         type(model), intent(in)    :: m
         integer, intent(in)        :: p
         type(filter), intent(in)   :: f
+        !private
+        integer :: d
 
+        d = declaration(m, p)
         associate(pr => m%procs(p))
             select case (f%key)
             case ('name'); yes = pr%name == lower(f%value)
             case ('module'); yes = m%modules(pr%module)%name == lower(f%value)
             case ('kind')
                 select case (lower(f%value))
-                case ('function'); yes = pr%kind == PROCKIND_FUNCTION
-                case ('subroutine'); yes = pr%kind == PROCKIND_SUBROUTINE
+                case ('function'); yes = m%procs(d)%kind == PROCKIND_FUNCTION
+                case ('subroutine'); yes = m%procs(d)%kind == PROCKIND_SUBROUTINE
                 case default; yes = .false.
                 end select
             case ('result')
                 yes = .false.
-                if (pr%result /= 0) yes = result_word(m%vars(pr%result)%ts) == lower(f%value)
+                if (m%procs(d)%result /= 0) yes = result_word(m, m%vars(m%procs(d)%result)%ts) == lower(f%value)
             case default; yes = .false.
             end select
         end associate
@@ -417,8 +425,62 @@ contains
         end if
     end function
 
-    !> The type name or intrinsic type word of a function result.
-    function result_word(ts) result(s)
+    !> The procedure that gives the kind and the result of p: for a body
+    !> written MODULE PROCEDURE name, its interface in the same unit or the
+    !> nearest host that has one; p itself otherwise, or when there is none.
+    integer function declaration(m, p) result(d)
+        type(model), intent(in)   :: m
+        integer, intent(in)       :: p
+        !private
+        integer :: i, md, steps
+
+        d = p
+        if (m%procs(p)%kind /= PROCKIND_MODULE_PROCEDURE) return
+        md = m%procs(p)%module
+        do steps = 1, 64
+            if (md == 0) return
+            do i = m%modules(md)%first_proc, m%modules(md)%first_proc + m%modules(md)%n_proc - 1
+                if (m%procs(i)%interface .and. iand(m%procs(i)%prefix, PREFIX_MODULE) /= 0 .and. &
+                        m%procs(i)%name == m%procs(p)%name) then
+                    d = i
+                    return
+                end if
+            end do
+            md = host_unit(m, md)
+        end do
+    end function
+
+    !> The parent submodule or ancestor module of a submodule; 0 for another
+    !> unit, or when the host is outside the model.
+    integer function host_unit(m, md) result(host)
+        type(model), intent(in)   :: m
+        integer, intent(in)       :: md
+        !private
+        integer :: colon
+
+        host = 0
+        if (m%modules(md)%kind /= UNIT_SUBMODULE) return
+        associate(parent => m%modules(md)%parent)
+            colon = index(parent, ':')
+            if (colon == 0) then
+                host = m%find_module(parent, UNIT_MODULE)
+                return
+            end if
+            ! Submodules of different modules may share a name: the ancestor
+            ! module must be the same too.
+            do host = 1, m%n_modules
+                if (m%modules(host)%kind /= UNIT_SUBMODULE) cycle
+                if (m%modules(host)%name /= parent(colon + 1:)) cycle
+                if (index(m%modules(host)%parent // ':', parent(:colon)) == 1) return
+            end do
+        end associate
+        host = 0
+    end function
+
+    !> The intrinsic type word of a function result, or its type name: the
+    !> resolved type's own name, else the name as written.
+    function result_word(m, ts) result(s)
+        type(model), intent(in)      :: m
         type(typespec), intent(in)   :: ts
         character(:), allocatable    :: s
 
@@ -428,15 +490,26 @@ contains
         case (TS_COMPLEX); s = 'complex'
         case (TS_LOGICAL); s = 'logical'
         case (TS_CHARACTER); s = 'character'
-        case (TS_TYPE, TS_CLASS, TS_PROCEDURE); s = ts%name
+        case (TS_TYPE, TS_CLASS, TS_PROCEDURE)
+            if (ts%type_ref > 0) then
+                s = m%types(ts%type_ref)%name
+            else
+                s = ts%name
+            end if
         case default; s = ''
         end select
     end function
 
-    logical function truth(v)
+    !> Whether the boolean word v stands for actual; never for another word.
+    logical function bool_is(v, actual) result(yes)
         character(*), intent(in) :: v
+        logical, intent(in)      :: actual
 
-        truth = any(lower(v) == ['true   ', '.true. ', 'yes    ', '1      '])
+        select case (lower(v))
+        case ('true', '.true.', 'yes', '1'); yes = actual
+        case ('false', '.false.', 'no', '0'); yes = .not. actual
+        case default; yes = .false.
+        end select
     end function
 
     function unquote(str) result(out)

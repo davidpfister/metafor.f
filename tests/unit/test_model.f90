@@ -284,11 +284,30 @@ TESTPROGRAM(test_model)
             ASSERT_STREQ(joined_types(m, ids), 'point_t shape_t')
             ids = find(m, 'type[abstract=true]')
             ASSERT_STREQ(joined_types(m, ids), 'shape_t')
+            ids = find(m, 'type[public=.FALSE.][module=geo_base]')
+            ASSERT_STREQ(joined_types(m, ids), 'hidden_t')
+            ids = find(m, 'type[abstract=no][module=geo_base]')
+            ASSERT_STREQ(joined_types(m, ids), 'point_t hidden_t')
+            ! a misspelt boolean matches nothing, neither true nor false
+            ids = find(m, 'type[public=ture]')
+            ASSERT_EQ(size(ids), 0)
+            ids = find(m, 'type[abstract=flase]')
+            ASSERT_EQ(size(ids), 0)
+            ids = find(m, 'type[public=]')
+            ASSERT_EQ(size(ids), 0)
             ! parent names the resolved type, not the rename
             ids = find(m, 'type[parent=shape_t]')
             ASSERT_STREQ(joined_types(m, ids), 'circle_t')
             ids = find(m, 'procedure[result=real][module=geo_shapes]')
             ASSERT_EQ(size(ids), 2)
+            ! result too names the resolved type, not the rename
+            ids = find(m, 'procedure[result=point_t]')
+            ASSERT_EQ(size(ids), 1)
+            if (size(ids) == 1) then
+                ASSERT_STREQ(m%procs(ids(1))%name, 'renamed_result')
+            end if
+            ids = find(m, 'procedure[result=pt]')
+            ASSERT_EQ(size(ids), 0)
             ids = procedures_where_name(m, 'ring_final')
             ASSERT_EQ(size(ids), 1)
             ids = find(m, 'module[kind=submodule]')
@@ -301,6 +320,24 @@ TESTPROGRAM(test_model)
             ASSERT_STREQ(q%entity, '')
             ! an unknown entity kind matches nothing
             ids = find(m, 'widget[name=x]')
+            ASSERT_EQ(size(ids), 0)
+        END_TEST
+
+        TEST('queries: separate module procedures')
+#ifdef _FPM
+            ASSERT_TRUE(load_model(fm, ['tests/fixtures/submodules.f90']))
+#else
+            ASSERT_TRUE(load_model(fm, ['../fixtures/submodules.f90']))
+#endif
+            ! a MODULE PROCEDURE body has the kind of its interface
+            ids = find(fm, 'procedure[name=translate][kind=subroutine]')
+            ASSERT_EQ(size(ids), 2)
+            ids = find(fm, 'procedure[name=translate][kind=function]')
+            ASSERT_EQ(size(ids), 0)
+            ! and its result, here two hosts up
+            ids = find(fm, 'procedure[module=geometry_origin][kind=function][result=point_t]')
+            ASSERT_EQ(size(ids), 1)
+            ids = find(fm, 'procedure[module=geometry_origin][result=real]')
             ASSERT_EQ(size(ids), 0)
         END_TEST
 

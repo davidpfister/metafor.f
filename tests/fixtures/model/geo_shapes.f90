@@ -62,6 +62,13 @@ contains
         print *, p%x
     end subroutine renamed
 
+    ! The result is a point_t under its local name.
+    function renamed_result() result(r)
+        use geo_base, only: pt => point_t
+        type(pt) :: r
+        r%x = 1
+    end function renamed_result
+
 end module geo_shapes
 
 submodule (geo_shapes) geo_shapes_impl
